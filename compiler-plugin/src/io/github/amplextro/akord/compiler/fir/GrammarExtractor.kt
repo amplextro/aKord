@@ -180,14 +180,21 @@ internal class GrammarExtractor(private val session: FirSession, private val own
             AkordNames.CHAR_IN -> {
                 // 範囲はリテラルに限る。使い回したい範囲は規則にすればいいし、IR で定数の比較として生成できる
                 val argument = arguments.single()
-                if (isCharRangeLiteral(argument)) {
-                    SingleChar(source)
-                } else {
-                    reporter.reportOn(argument.source, AkordErrors.NON_LITERAL_ARGUMENT)
-                    null
+                val range = readCharRange(argument)
+                when {
+                    range == null -> {
+                        reporter.reportOn(argument.source, AkordErrors.NON_LITERAL_ARGUMENT)
+                        null
+                    }
+                    range.isEmpty() -> {
+                        // 向きを間違えた範囲はどの文字にもマッチしない。直し方をメッセージで示す
+                        reporter.reportOn(argument.source, AkordErrors.EMPTY_CHAR_RANGE, range.last, range.first)
+                        null
+                    }
+                    else -> SingleChar(range, source)
                 }
             }
-            AkordNames.ANY_CHAR -> SingleChar(source)
+            AkordNames.ANY_CHAR -> SingleChar(range = null, source)
             AkordNames.EOF -> EndOfInput(source)
             AkordNames.PLUS, AkordNames.OR -> {
                 // 片方がダメでも、もう片方の診断は出したいので両方変換してから判定する
@@ -208,7 +215,8 @@ internal class GrammarExtractor(private val session: FirSession, private val own
                 if (count == null) reporter.reportOn(arguments.single().source, AkordErrors.INVALID_REPEAT_COUNT)
                 if (body == null || count == null) null else Repetition(body, count.first, count.last, source)
             }
-            AkordNames.AHEAD, AkordNames.NOT_AHEAD -> convert(arguments.single())?.let { Lookahead(it, source) }
+            AkordNames.AHEAD -> convert(arguments.single())?.let { Lookahead(it, negated = false, source) }
+            AkordNames.NOT_AHEAD -> convert(arguments.single())?.let { Lookahead(it, negated = true, source) }
             else -> unsupported()
         }
     }
@@ -225,13 +233,13 @@ internal class GrammarExtractor(private val session: FirSession, private val own
         return if (min >= 0 && max >= min && max >= 1) min..max else null
     }
 
-    /** `'0'..'9'` の形か。 */
-    private fun isCharRangeLiteral(expr: FirExpression): Boolean {
-        val call = expr as? FirFunctionCall ?: return false
-        if (call.calleeReference.toResolvedNamedFunctionSymbol()?.callableId != CHAR_RANGE_TO) return false
-        val first = call.dispatchReceiver ?: call.explicitReceiver
-        val last = call.arguments.singleOrNull()?.unwrapArgument()
-        return (first as? FirLiteralExpression)?.value is Char && (last as? FirLiteralExpression)?.value is Char
+    /** `'0'..'9'` を読む。両端が文字リテラルでなければ null。 */
+    private fun readCharRange(expr: FirExpression): CharRange? {
+        val call = expr as? FirFunctionCall ?: return null
+        if (call.calleeReference.toResolvedNamedFunctionSymbol()?.callableId != CHAR_RANGE_TO) return null
+        val first = ((call.dispatchReceiver ?: call.explicitReceiver) as? FirLiteralExpression)?.value as? Char ?: return null
+        val last = (call.arguments.singleOrNull()?.unwrapArgument() as? FirLiteralExpression)?.value as? Char ?: return null
+        return first..last
     }
 
     private fun readIntLiteral(expr: FirExpression?): Int? =

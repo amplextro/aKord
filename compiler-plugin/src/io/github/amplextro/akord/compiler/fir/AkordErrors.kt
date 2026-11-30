@@ -25,6 +25,7 @@ internal object AkordErrors : KtDiagnosticsContainer() {
     val UNSUPPORTED_GRAMMAR_EXPRESSION by error0<KtElement>()
     val NON_LITERAL_ARGUMENT by error0<KtElement>()
     val INVALID_REPEAT_COUNT by error0<KtElement>()
+    val EMPTY_CHAR_RANGE by error2<KtElement, Char, Char>()
     val INACCESSIBLE_RULE by error2<KtElement, String, String>()
     val RULE_FROM_LIBRARY by error0<KtElement>()
 
@@ -32,6 +33,7 @@ internal object AkordErrors : KtDiagnosticsContainer() {
     val LEFT_RECURSION by error1<KtElement, String>()
     val NULLABLE_REPETITION by error0<KtElement>()
     val UNREACHABLE_RULE by warning0<KtElement>(SourceElementPositioningStrategies.DECLARATION_NAME)
+    val UNREACHABLE_ALTERNATIVE by warning0<KtElement>()
 
     override fun getRendererFactory(): BaseDiagnosticRendererFactory = Renderers
 
@@ -61,6 +63,12 @@ internal object AkordErrors : KtDiagnosticsContainer() {
                 "A repeat count must be a positive integer literal or a range of non-negative integer literals like 2..4.",
             )
             it.put(
+                EMPTY_CHAR_RANGE,
+                "This range is empty, so it never matches anything. Did you mean ''{0}''..''{1}''?",
+                TO_STRING,
+                TO_STRING,
+            )
+            it.put(
                 INACCESSIBLE_RULE,
                 "Rule ''{0}'' is internal to grammar ''{1}''. Only the @Start rule of a grammar can be used from outside.",
                 TO_STRING,
@@ -73,6 +81,11 @@ internal object AkordErrors : KtDiagnosticsContainer() {
                 "This expression can match the empty string, so repeating it would never terminate.",
             )
             it.put(UNREACHABLE_RULE, "This rule is never used: it cannot be reached from the @Start rule.")
+            it.put(
+                UNREACHABLE_ALTERNATIVE,
+                "This alternative is never chosen: an earlier alternative always succeeds wherever this one would, " +
+                    "and a choice takes the first alternative that succeeds.",
+            )
         }
     }
 }

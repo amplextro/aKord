@@ -16,7 +16,7 @@ Kotlin コンパイラプラグイン（K2 / FIR）。コンパイラプラグ�
 
 できていること:
 
-- FIR checker による診断（左再帰、空の繰り返し、到達不能、アクセス制御、入口の数、DSL 以外の式など）
+- FIR checker による診断（左再帰、空の繰り返し、到達不能な規則と選択肢、空の範囲、アクセス制御、入口の数、DSL 以外の式など）
 - runtime のインタプリタと `Rule.matches(input)`
 - IR で規則ごとに再帰下降の判定関数 `規則名$match(input, pos): Int` を生成する
 - FIR で `@Grammar` の object に `matches(input)` を生やし、IR で本体を `start$match(input, 0) == input.length` にする
@@ -34,10 +34,8 @@ Kotlin コンパイラプラグイン（K2 / FIR）。コンパイラプラグ�
 
 この順番で進める（ユーザーと決めた優先順位）。
 
-1. 空の範囲（`charIn('9'..'0')`）の検出。`charIn` をリテラル必須にしたのでできるようになった
-2. PEG の選択で後ろが死んでいる警告（`lit("a") or lit("ab")`）
-3. キャプチャ（README の将来仕様）と、別モジュールの規則の参照（同じくらい）
-4. packrat 化
+1. キャプチャ（README の将来仕様）と、別モジュールの規則の参照（同じくらい）
+2. packrat 化
 
 ### まだ決めていないこと（勝手に決めずに聞く）
 
@@ -72,7 +70,7 @@ compiler-plugin/
   src/io/github/amplextro/akord/compiler/
     grammar/                 文法モデルと解析。FIR に依存しない普通の Kotlin
       GrammarModel.kt          RuleExpr（式の木）、RuleDef、GrammarModel
-      GrammarAnalysis.kt       nullable（最小不動点）、左再帰（グラフの閉路）、到達可能性
+      GrammarAnalysis.kt       nullable（最小不動点）、左再帰（グラフの閉路）、到達可能性、死んだ選択肢
     fir/                     FIR とのつなぎ
       GrammarExtractor.kt      規則の本体の呼び出し木 → RuleExpr。他の object の規則もたどる
       GrammarChecker.kt        @Grammar / @Ruleset のクラスを検査して診断を出す

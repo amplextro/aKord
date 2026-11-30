@@ -16,8 +16,8 @@ internal sealed interface RuleExpr {
 /** `lit('a')` / `lit("abc")` */
 internal data class Literal(val text: String, override val source: KtSourceElement?) : RuleExpr
 
-/** `charIn('0'..'9')` / `anyChar()` — 必ず1文字消費する */
-internal data class SingleChar(override val source: KtSourceElement?) : RuleExpr
+/** `charIn('0'..'9')` / `anyChar()` — 必ず1文字消費する。[range] が null なら `anyChar()`（どの文字でもいい）。 */
+internal data class SingleChar(val range: CharRange?, override val source: KtSourceElement?) : RuleExpr
 
 /** `eof()` — 何も消費しない */
 internal data class EndOfInput(override val source: KtSourceElement?) : RuleExpr
@@ -39,8 +39,8 @@ internal data class Repetition(
     override val source: KtSourceElement?,
 ) : RuleExpr
 
-/** `ahead(a)` / `notAhead(a)` — 何も消費しない */
-internal data class Lookahead(val body: RuleExpr, override val source: KtSourceElement?) : RuleExpr
+/** `ahead(a)` / `notAhead(a)`（[negated]）— 何も消費しない */
+internal data class Lookahead(val body: RuleExpr, val negated: Boolean, override val source: KtSourceElement?) : RuleExpr
 
 /**
  * @param isOwn いま検査している object 自身の規則か。参照をたどって読み込んだ他の object の規則は false。

@@ -55,6 +55,9 @@ internal object GrammarChecker : FirRegularClassChecker(MppCheckerKind.Common) {
         for (repetition in analysis.findNullableRepetitions()) {
             reporter.reportOn(repetition.body.source, AkordErrors.NULLABLE_REPETITION)
         }
+        for (alternative in analysis.findUnreachableAlternatives()) {
+            reporter.reportOn(alternative.source, AkordErrors.UNREACHABLE_ALTERNATIVE)
+        }
         if (isGrammar && startRules.size == 1) {
             for (rule in analysis.findUnreachableRules(startRules.single().symbol.callableId)) {
                 reporter.reportOn(rule.source, AkordErrors.UNREACHABLE_RULE)

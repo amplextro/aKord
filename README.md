@@ -88,11 +88,13 @@ VersionCode.matches("1.20.3") // true
 | `LEFT_RECURSION` | 直接・間接の左再帰。nullable な式や先読みの後ろに隠れているもの、object をまたぐものも含む |
 | `NULLABLE_REPETITION` | 空文字列にマッチしうる式の `many` / `some` |
 | `UNREACHABLE_RULE`（警告） | `@Grammar` の中で `@Start` から届かない規則 |
+| `UNREACHABLE_ALTERNATIVE`（警告） | 前の選択肢が必ず先に成功するので、決して選ばれない選択肢。`lit("a") or lit("ab")`、`opt(x) or y`、`charIn('a'..'z') or lit('x')` など。確実に言える形だけを拾う |
 | `INACCESSIBLE_RULE` | `@Grammar` の `@Start` 以外の規則を文法の外から呼んでいる |
 | `MISSING_START_RULE` / `MULTIPLE_START_RULES` / `START_IN_RULESET` | 入口の数がおかしい |
 | `MATCHES_IS_GENERATED` | `@Grammar` の中に `matches` という関数を書いている。`matches` はプラグインが生やすので予約されている（オーバーロードも不可） |
 | `NOT_AN_OBJECT` / `GRAMMAR_AND_RULESET` | アノテーションをつける対象がおかしい |
 | `UNSUPPORTED_GRAMMAR_EXPRESSION` | 規則の本体に DSL 以外の式がある |
+| `EMPTY_CHAR_RANGE` | `charIn('9'..'0')` のように向きが逆で、どの文字にもマッチしない範囲 |
 | `NON_LITERAL_ARGUMENT` / `INVALID_REPEAT_COUNT` | `lit` / `charIn` / 回数の引数がリテラルでない、値がおかしい |
 | `INVALID_RULE_DECLARATION` | 規則が引数を取る、本体が単一の式でない、`@Start` なのに `Rule` を返していない |
 | `RULE_FROM_LIBRARY` | コンパイル済みライブラリの規則を参照している（未対応） |

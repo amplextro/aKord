@@ -11,6 +11,7 @@ internal class LeftRecursion(val call: RuleRef, val cycle: List<CallableId>)
  * - nullable: その式が入力を1文字も消費せずに成功しうるか
  * - 左再帰: 入力を消費しないまま自分自身に戻ってくる呼び出し経路があるか
  * - 到達可能性: 開始規則からたどり着けるか
+ * - 死んだ選択肢: 前の選択肢が必ず先に成功するので、決して選ばれない選択肢
  */
 internal class GrammarAnalysis(private val grammar: GrammarModel) {
 
@@ -117,7 +118,123 @@ internal class GrammarAnalysis(private val grammar: GrammarModel) {
         return ownRules().filter { it.id !in reached }
     }
 
+    /**
+     * 決して選ばれない選択肢。`lit("a") or lit("ab")` の `lit("ab")` など。
+     *
+     * PEG の選択は前から試して最初に成功したものを使い、あとで続きが失敗しても戻ってこない。
+     * だから「後ろが成功するどんな位置でも、前も必ず成功する」なら、後ろは死んでいる。
+     * 完全な判定はできないので、確実に言える形（[covers]）だけを拾う。誤検出はしない。
+     *
+     * `a or b or c` は `(a or b) or c` という木になるので、平らにして並びとして見る。
+     */
+    fun findUnreachableAlternatives(): List<RuleExpr> = buildList {
+        fun walk(expr: RuleExpr) {
+            when (expr) {
+                is Choice -> {
+                    val alternatives = expr.alternatives()
+                    alternatives.forEachIndexed { i, later ->
+                        if (alternatives.subList(0, i).any { covers(it, later) }) add(later)
+                    }
+                    alternatives.forEach(::walk)
+                }
+                is Sequence -> { walk(expr.first); walk(expr.second) }
+                is Repetition -> walk(expr.body)
+                is Lookahead -> walk(expr.body)
+                is Literal, is SingleChar, is EndOfInput, is RuleRef -> {}
+            }
+        }
+        ownRules().forEach { walk(it.body) }
+    }
+
+    private fun Choice.alternatives(): List<RuleExpr> =
+        listOf(first, second).flatMap { if (it is Choice) it.alternatives() else listOf(it) }
+
+    /**
+     * [later] が成功する位置では、[earlier] も必ず成功するか。
+     *
+     * - [earlier] が失敗しない（`many(a)`、`opt(a)` など）
+     * - [earlier] が固定の文字の並び（`lit("a")`、`charIn('a'..'z')` …）で、[later] が成功するなら入力の先頭がその並びを満たしている
+     */
+    private fun covers(earlier: RuleExpr, later: RuleExpr): Boolean {
+        if (alwaysSucceeds(earlier)) return true
+        val shape = exactShape(earlier, emptySet()) ?: return false
+        val prefix = requiredPrefix(later, emptySet())
+        return shape.size <= prefix.size && shape.indices.all { shape[it].contains(prefix[it]) }
+    }
+
+    /**
+     * 必ず成功する（失敗しえない）規則の集合。nullable と同じく最小不動点で求める。
+     *
+     * nullable とは違う。`ahead(a)` や `eof()` は空にマッチしうるが、失敗もする。
+     */
+    private val alwaysSucceedingRules: Set<CallableId> = buildSet {
+        do {
+            var changed = false
+            for (rule in grammar.rules.values) {
+                if (rule.id !in this && alwaysSucceeds(rule.body, this)) {
+                    add(rule.id)
+                    changed = true
+                }
+            }
+        } while (changed)
+    }
+
+    private fun alwaysSucceeds(expr: RuleExpr): Boolean = alwaysSucceeds(expr, alwaysSucceedingRules)
+
+    private fun alwaysSucceeds(expr: RuleExpr, rules: Set<CallableId>): Boolean = when (expr) {
+        is Literal -> expr.text.isEmpty()
+        is SingleChar, is EndOfInput -> false
+        is RuleRef -> expr.rule in rules
+        is Sequence -> alwaysSucceeds(expr.first, rules) && alwaysSucceeds(expr.second, rules)
+        is Choice -> alwaysSucceeds(expr.first, rules) || alwaysSucceeds(expr.second, rules)
+        is Repetition -> expr.min == 0 || alwaysSucceeds(expr.body, rules)
+        is Lookahead -> !expr.negated && alwaysSucceeds(expr.body, rules)
+    }
+
+    /**
+     * [expr] が「入力の先頭がこの文字の並びを満たすときだけ成功し、ちょうどその長さを消費する」形なら、その並び。
+     * 文字と範囲を `+` でつないだもの（規則の呼び出しをはさんでもいい）だけが対象。
+     */
+    private fun exactShape(expr: RuleExpr, visiting: Set<CallableId>): List<CharClass>? = when (expr) {
+        is Literal -> expr.text.map { CharClass(it..it) }
+        is SingleChar -> listOf(CharClass(expr.range))
+        is Sequence -> exactShape(expr.first, visiting)?.let { first ->
+            exactShape(expr.second, visiting)?.let { second -> first + second }
+        }
+        is RuleRef -> grammar.rules[expr.rule]?.takeIf { expr.rule !in visiting }?.let { exactShape(it.body, visiting + expr.rule) }
+        is Choice, is Repetition, is Lookahead, is EndOfInput -> null
+    }
+
+    /**
+     * [expr] が成功するなら、入力の先頭が必ず満たしている文字の並び（先頭から分かる分だけ。空でもいい）。
+     * 実際より広く見積もるぶんには、[covers] の判定は安全側（死んでいると言わない側）に倒れる。
+     */
+    private fun requiredPrefix(expr: RuleExpr, visiting: Set<CallableId>): List<CharClass> = when (expr) {
+        is Literal, is SingleChar -> exactShape(expr, visiting).orEmpty()
+        is EndOfInput -> emptyList()
+        is Sequence -> exactShape(expr.first, visiting)?.let { it + requiredPrefix(expr.second, visiting) }
+            ?: requiredPrefix(expr.first, visiting)
+        // どちらが成功しても満たす条件: 位置ごとに 2 つの範囲を覆う範囲
+        is Choice -> requiredPrefix(expr.first, visiting).zip(requiredPrefix(expr.second, visiting), CharClass::hull)
+        is RuleRef -> grammar.rules[expr.rule]?.takeIf { expr.rule !in visiting }
+            ?.let { requiredPrefix(it.body, visiting + expr.rule) }.orEmpty()
+        // 1 回目は必ず本体がマッチする
+        is Repetition -> if (expr.min > 0) requiredPrefix(expr.body, visiting) else emptyList()
+        // `ahead(a)` が成功するなら、その位置から a がマッチする
+        is Lookahead -> if (expr.negated) emptyList() else requiredPrefix(expr.body, visiting)
+    }
+
     private fun ownRules(): List<RuleDef> = grammar.rules.values.filter { it.isOwn }
+}
+
+/** 1 文字ぶんの条件。[range] が null ならどの文字でもいい。 */
+private data class CharClass(val range: CharRange?) {
+    fun contains(other: CharClass): Boolean =
+        range == null || (other.range != null && range.first <= other.range.first && other.range.last <= range.last)
+
+    fun hull(other: CharClass): CharClass =
+        if (range == null || other.range == null) CharClass(null)
+        else CharClass(minOf(range.first, other.range.first)..maxOf(range.last, other.range.last))
 }
 
 private fun RuleExpr.forEachSubexpression(action: (RuleExpr) -> Unit) {

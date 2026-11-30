@@ -1,0 +1,17 @@
+/unreachableAlternative.kt:7:38: warning: This alternative is never chosen: an earlier alternative always succeeds wherever this one would, and a choice takes the first alternative that succeeds.
+
+/unreachableAlternative.kt:10:47: warning: This alternative is never chosen: an earlier alternative always succeeds wherever this one would, and a choice takes the first alternative that succeeds.
+
+/unreachableAlternative.kt:13:45: warning: This alternative is never chosen: an earlier alternative always succeeds wherever this one would, and a choice takes the first alternative that succeeds.
+
+/unreachableAlternative.kt:15:46: warning: This alternative is never chosen: an earlier alternative always succeeds wherever this one would, and a choice takes the first alternative that succeeds.
+
+/unreachableAlternative.kt:18:45: warning: This alternative is never chosen: an earlier alternative always succeeds wherever this one would, and a choice takes the first alternative that succeeds.
+
+/unreachableAlternative.kt:20:36: warning: This alternative is never chosen: an earlier alternative always succeeds wherever this one would, and a choice takes the first alternative that succeeds.
+
+/unreachableAlternative.kt:23:38: warning: This alternative is never chosen: an earlier alternative always succeeds wherever this one would, and a choice takes the first alternative that succeeds.
+
+/unreachableAlternative.kt:26:51: warning: This alternative is never chosen: an earlier alternative always succeeds wherever this one would, and a choice takes the first alternative that succeeds.
+
+/unreachableAlternative.kt:28:51: warning: This alternative is never chosen: an earlier alternative always succeeds wherever this one would, and a choice takes the first alternative that succeeds.
