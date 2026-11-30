@@ -1,0 +1,141 @@
+# aKord
+
+再帰のある文字列フォーマットを Kotlin の DSL で定義して、文法の間違いをコンパイル時に検出する
+Kotlin コンパイラプラグイン（K2 / FIR）。[Kotlin/compiler-plugin-template](https://github.com/Kotlin/compiler-plugin-template) がベース。
+
+```kotlin
+@Grammar
+object VersionCode {
+    @Start
+    fun code(): Rule = number() + (lit('.') + number()) * 2
+
+    fun number(): Rule = lit('0') or charIn('1'..'9') + many(Chars.digit())
+}
+```
+
+対象の Kotlin バージョン: **2.4.20**（コンパイラプラグイン API は非安定なので、他のバージョンでは動かない可能性が高い）
+
+## 仕様
+
+### 規則
+
+`@Grammar` / `@Ruleset` のついた object の中で `Rule` を返す関数は、すべて規則になる。規則ごとのアノテーションは要らない。
+`Rule` を返さない関数は規則ではないので、普通の関数として自由に書ける。
+
+### 2つの入れ物
+
+| | `@Grammar object` | `@Ruleset object` |
+|---|---|---|
+| 役割 | 1つのフォーマット | 複数のフォーマットで共有する部品置き場 |
+| 入口 | `@Start` をちょうど1つ | なし（`@Start` は置けない） |
+| 外から呼べる規則 | `@Start` だけ | Kotlin の可視性のとおり（既定で public） |
+| 入口から届かない規則 | 警告 | 許可 |
+
+継承はない（どちらも `object` 限定）。再利用は次の3通りで書く。
+
+| やりたいこと | 書き方 |
+|---|---|
+| 他のフォーマットを埋め込む | 相手の `@Start` を呼ぶ: `VersionCode.code() + ...` |
+| 既存のフォーマットを絞り込む | 先読みで条件を足す: `ahead(lit("https://")) + Uri.uri()` |
+| 部品を共有する | `@Ruleset` に置いて呼ぶ: `Chars.digit()` |
+
+絞り込みを先読みで書くと、後半が元のフォーマットそのものなので、必ず元のサブセットになる。
+
+### DSL
+
+| 式 | 意味 |
+|---|---|
+| `lit('a')` / `lit("abc")` | その文字・文字列 |
+| `charIn('0'..'9')` / `anyChar()` | 範囲内の1文字 / 任意の1文字 |
+| `eof()` | 入力の終わり（何も消費しない） |
+| `a + b` | 連接 |
+| `a or b` | 順序付き選択（a が成功したら b は試さない） |
+| `many(a)` / `some(a)` / `opt(a)` | 0回以上 / 1回以上 / 0か1回 |
+| `a * 3` / `a * (2..4)` | 回数指定の繰り返し |
+| `ahead(a)` / `notAhead(a)` | 肯定 / 否定の先読み（何も消費しない） |
+
+## いまできること
+
+FIR checker によるコンパイル時の診断:
+
+| 診断 | 内容 |
+|---|---|
+| `LEFT_RECURSION` | 直接・間接の左再帰。nullable な式や先読みの後ろに隠れているもの、object をまたぐものも含む |
+| `NULLABLE_REPETITION` | 空文字列にマッチしうる式の `many` / `some` |
+| `UNREACHABLE_RULE`（警告） | `@Grammar` の中で `@Start` から届かない規則 |
+| `INACCESSIBLE_RULE` | `@Grammar` の `@Start` 以外の規則を文法の外から呼んでいる |
+| `MISSING_START_RULE` / `MULTIPLE_START_RULES` / `START_IN_RULESET` | 入口の数がおかしい |
+| `NOT_AN_OBJECT` / `GRAMMAR_AND_RULESET` | アノテーションをつける対象がおかしい |
+| `UNSUPPORTED_GRAMMAR_EXPRESSION` | 規則の本体に DSL 以外の式がある |
+| `NON_LITERAL_ARGUMENT` / `INVALID_REPEAT_COUNT` | `lit` や回数の引数がリテラルでない、値がおかしい |
+| `INVALID_RULE_DECLARATION` | 規則が引数を取る、本体が単一の式でない、`@Start` なのに `Rule` を返していない |
+| `RULE_FROM_LIBRARY` | コンパイル済みライブラリの規則を参照している（未対応） |
+
+## まだないもの
+
+- IR 側（パーサーの生成）。いまは規則同士が再帰していると実行時にスタックオーバーフローする
+- runtime のインタプリタと `matches()`
+- 別モジュール（コンパイル済みライブラリ）の規則の参照。いまは `RULE_FROM_LIBRARY` でエラーにしている（この経路はテストもまだない）
+- IDE 上での動作確認
+- JS / Native ターゲット（テンプレから一時的に外してある）
+
+## 将来の仕様（未実装）
+
+### キャプチャ
+
+文法の中に `Match` という名前の interface を置くと、規則がマッチした部分を名前つきで取り出せるようにする。
+
+```kotlin
+@Grammar
+object VersionCode {
+    @Start
+    fun code() = major() + dot() + minor() + dot() + patch()
+    fun dot() = lit('.')
+    fun major() = number()
+    fun minor() = number()
+    fun patch() = number()
+    fun number() = lit('0') or charIn('1'..'9') + many(Chars.digit())
+
+    interface Match {
+        val major: String
+        val minor: String
+        val patch: String
+    }
+}
+
+val match = VersionCode.matchEntire("1.0.0") ?: return
+println(match.major) // "1"
+```
+
+- プロパティ名は規則名と一致させる。存在しない規則の名前はエラー
+- 型で「その規則が何回マッチするか」を宣言する
+  - `String` — 必ず1回
+  - `String?` — 0回か1回
+  - `List<String>` — 何回でも
+- 宣言した型と文法が合わなければコンパイルエラー（例: 3回マッチする `number` を `String` で宣言）
+- API は `Regex` に合わせる: `matches(s): Boolean` は判定だけ、`matchEntire(s): Match?` は失敗したら `null`
+
+型をプラグインが自動で決めるのではなくユーザーに書かせるのは、プラグインが宣言を生成する段階では
+まだ関数本体が解決されておらず、文法の中身から型を決められないため。checker の段階なら本体が見えるので、
+「書かれた型が文法と合っているか」の検証はできる。
+
+実装に必要なもの: 回数の解析（選択・繰り返し・再帰をまたいで数える）、実行時の記録
+（選択が失敗して戻るときに記録も巻き戻す）、`matchEntire` と `Match` の実装の生成。
+
+## モジュール
+
+- `runtime` — アノテーションと DSL
+- `compiler-plugin` — プラグイン本体
+  - `grammar/` — 文法モデルと解析（nullable、左再帰、到達可能性）。FIR に依存しない
+  - `fir/` — FIR から文法モデルを取り出す部分と checker、診断の定義
+- `gradle-plugin` — Gradle から適用するためのプラグイン（テンプレのまま）
+
+## テスト
+
+```
+./gradlew :compiler-plugin:test                   # 実行
+./gradlew :compiler-plugin:test -PupdateTestData  # 期待値を実際の出力で上書き
+```
+
+テストデータは `compiler-plugin/testData/diagnostics/`。`<!LEFT_RECURSION!>...<!>` が診断の出る範囲で、
+メッセージの全文は隣の `*.diag.txt` に入っている。

@@ -1,0 +1,11 @@
+/repeatCount.kt:13:29: error: A repeat count must be a positive integer literal or a range of non-negative integer literals like 2..4.
+
+/repeatCount.kt:13:39: error: A repeat count must be a positive integer literal or a range of non-negative integer literals like 2..4.
+
+/repeatCount.kt:13:50: error: A repeat count must be a positive integer literal or a range of non-negative integer literals like 2..4.
+
+/repeatCount.kt:13:65: error: A repeat count must be a positive integer literal or a range of non-negative integer literals like 2..4.
+
+/repeatCount.kt:13:80: error: A repeat count must be a positive integer literal or a range of non-negative integer literals like 2..4.
+
+/repeatCount.kt:13:99: error: A repeat count must be a positive integer literal or a range of non-negative integer literals like 2..4.

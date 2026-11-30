@@ -1,0 +1,5 @@
+/lookahead.kt:18:31: error: Left recursion: start -> start. This call is reached without consuming any input.
+
+/lookahead.kt:18:58: error: This expression can match the empty string, so repeating it would never terminate.
+
+/lookahead.kt:18:85: error: This expression can match the empty string, so repeating it would never terminate.

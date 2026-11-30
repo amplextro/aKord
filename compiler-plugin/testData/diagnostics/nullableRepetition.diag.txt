@@ -1,0 +1,5 @@
+/nullableRepetition.kt:7:30: error: This expression can match the empty string, so repeating it would never terminate.
+
+/nullableRepetition.kt:7:52: error: This expression can match the empty string, so repeating it would never terminate.
+
+/nullableRepetition.kt:7:69: error: This expression can match the empty string, so repeating it would never terminate.

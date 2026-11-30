@@ -1,0 +1,9 @@
+/leftRecursion.kt:7:24: error: Left recursion: expr -> expr. This call is reached without consuming any input.
+
+/leftRecursion.kt:15:21: error: Left recursion: a -> b -> c -> a. This call is reached without consuming any input.
+
+/leftRecursion.kt:17:21: error: Left recursion: b -> c -> a -> b. This call is reached without consuming any input.
+
+/leftRecursion.kt:19:39: error: Left recursion: c -> a -> b -> c. This call is reached without consuming any input.
+
+/leftRecursion.kt:26:33: error: Left recursion: expr -> expr. This call is reached without consuming any input.

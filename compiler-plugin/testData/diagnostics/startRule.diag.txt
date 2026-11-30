@@ -1,0 +1,5 @@
+/startRule.kt:5:1: error: A grammar needs exactly one rule marked with @Start.
+
+/startRule.kt:12:9: error: A grammar needs exactly one rule marked with @Start, but several were found.
+
+/startRule.kt:15:9: error: A grammar needs exactly one rule marked with @Start, but several were found.

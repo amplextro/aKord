@@ -1,0 +1,7 @@
+/crossObjectLeftRecursion.kt:8:24: error: Left recursion: ping -> Pong.pong -> ping. This call is reached without consuming any input.
+
+/crossObjectLeftRecursion.kt:14:40: error: Left recursion: pong -> Ping.ping -> pong. This call is reached without consuming any input.
+
+/crossObjectLeftRecursion.kt:19:21: error: Left recursion: a -> b -> a. This call is reached without consuming any input.
+
+/crossObjectLeftRecursion.kt:21:21: error: Left recursion: b -> a -> b. This call is reached without consuming any input.

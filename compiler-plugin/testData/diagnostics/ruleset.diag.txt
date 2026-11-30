@@ -1,0 +1,9 @@
+/ruleset.kt:7:9: error: A ruleset has no entry point, so @Start is not allowed here.
+
+/ruleset.kt:13:31: error: This expression can match the empty string, so repeating it would never terminate.
+
+/ruleset.kt:18:1: error: An object cannot be both a @Grammar and a @Ruleset.
+
+/ruleset.kt:24:1: error: @Grammar and @Ruleset can only be applied to objects.
+
+/ruleset.kt:29:1: error: @Grammar and @Ruleset can only be applied to objects.
