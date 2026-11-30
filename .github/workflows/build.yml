@@ -9,7 +9,8 @@ env:
 
 jobs:
   build:
-    runs-on: macos-latest
+    # いまは JVM だけなので Linux で足りる。Apple 向けのターゲットを足すときは、それに要るジョブだけ macOS で動かす
+    runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v4

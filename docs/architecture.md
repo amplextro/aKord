@@ -171,4 +171,5 @@ IR で足したアノテーションは、`IrPluginContext.metadataDeclarationRe
 - プラグインのテストには時間制限（既定 2 分、`-PtestTimeout=10s` で上書き）がある。生成コードのバグで終わらなくなっても
   失敗として返るよう、JUnit の設定で別スレッドで動かしている
 
-CI（`.github/workflows/build.yml`）は macOS + JDK 21 で `./gradlew build --continue` を回す。
+CI（`.github/workflows/build.yml`）は Linux（ubuntu-latest）+ JDK 21 で `./gradlew build --continue` を回す。
+いまは JVM だけなので Linux で足りる。Apple 向けのターゲットを足すときは、それに要るジョブだけ macOS で動かす。
