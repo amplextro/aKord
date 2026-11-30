@@ -30,6 +30,7 @@ internal object AkordErrors : KtDiagnosticsContainer() {
     val CAPTURE_TYPE_TOO_NARROW by error3<KtElement, String, String, String>()
     val CAPTURE_TYPE_TOO_WIDE by warning3<KtElement, String, String, String>()
     val INVALID_NESTED_CAPTURE by error2<KtElement, String, String>()
+    val NESTED_CAPTURE_FROM_LIBRARY by error1<KtElement, String>()
 
     // 規則の形
     val INVALID_RULE_DECLARATION by error1<KtElement, String>(SourceElementPositioningStrategies.DECLARATION_NAME)
@@ -92,6 +93,11 @@ internal object AkordErrors : KtDiagnosticsContainer() {
                 "Rule ''{0}'' matches {1}, so it can be declared as {2}.",
                 TO_STRING,
                 TO_STRING,
+                TO_STRING,
+            )
+            it.put(
+                NESTED_CAPTURE_FROM_LIBRARY,
+                "Capturing the Match of ''{0}'' is not supported yet: it is a grammar from a compiled library.",
                 TO_STRING,
             )
             it.put(INVALID_RULE_DECLARATION, "Invalid rule declaration: {0}.", TO_STRING)

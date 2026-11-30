@@ -3,6 +3,7 @@ package io.github.amplextro.akord.compiler.fir
 import io.github.amplextro.akord.compiler.grammar.Choice
 import io.github.amplextro.akord.compiler.grammar.EndOfInput
 import io.github.amplextro.akord.compiler.grammar.GrammarModel
+import io.github.amplextro.akord.compiler.grammar.LibraryRuleBody
 import io.github.amplextro.akord.compiler.grammar.Literal
 import io.github.amplextro.akord.compiler.grammar.Lookahead
 import io.github.amplextro.akord.compiler.grammar.Repetition
@@ -11,6 +12,7 @@ import io.github.amplextro.akord.compiler.grammar.RuleExpr
 import io.github.amplextro.akord.compiler.grammar.RuleRef
 import io.github.amplextro.akord.compiler.grammar.Sequence
 import io.github.amplextro.akord.compiler.grammar.SingleChar
+import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.diagnostics.DiagnosticContext
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.KtDiagnostic
@@ -21,6 +23,8 @@ import org.jetbrains.kotlin.fir.containingClassLookupTag
 import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
 import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
+import org.jetbrains.kotlin.fir.declarations.getAnnotationByClassId
+import org.jetbrains.kotlin.fir.declarations.getBooleanArgument
 import org.jetbrains.kotlin.fir.declarations.hasAnnotation
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
@@ -74,6 +78,9 @@ internal class GrammarExtractor(private val session: FirSession, private val own
     /** 変換中に見つけた、他の object の規則。あとで本体を読みにいく。 */
     private val foreignRules = LinkedHashMap<CallableId, FirNamedFunctionSymbol>()
 
+    /** 変換中に見つけた、別モジュールの規則。本体は読めないので、`@AkordRuleInfo` の性質だけを持つ。 */
+    private val libraryRules = LinkedHashMap<CallableId, RuleDef>()
+
     /** DSL として読めないものがあったら、その場で診断を出して null を返す。 */
     context(context: CheckerContext, reporter: DiagnosticReporter)
     fun extractModel(): GrammarModel? {
@@ -95,6 +102,7 @@ internal class GrammarExtractor(private val session: FirSession, private val own
             if (rule == null || silent.reported) return null
             rules[id] = rule
         }
+        rules.putAll(libraryRules)
 
         return GrammarModel(rules)
     }
@@ -153,9 +161,14 @@ internal class GrammarExtractor(private val session: FirSession, private val own
                 // 「この規則を外から呼んでいいか」は RuleAccessChecker が見るので、ここでは気にしない
                 @OptIn(SymbolInternals::class)
                 if (symbol.fir.body == null) {
-                    // コンパイル済みライブラリの規則は本体が読めないので、まだ解析できない
-                    reporter.reportOn(source, AkordErrors.RULE_FROM_LIBRARY)
-                    return null
+                    // コンパイル済みライブラリの規則は本体が読めない。ライブラリのコンパイル時にプラグインが付けた性質を使う。
+                    // 付いていなければ（プラグインを通さずにコンパイルされたなど）解析できない
+                    val info = readRuleInfo(symbol, source) ?: run {
+                        reporter.reportOn(source, AkordErrors.RULE_FROM_LIBRARY)
+                        return null
+                    }
+                    libraryRules[symbol.callableId] = RuleDef(symbol.callableId, info, isOwn = false, source)
+                    return RuleRef(symbol.callableId, source)
                 }
                 foreignRules[symbol.callableId] = symbol
             }
@@ -231,6 +244,13 @@ internal class GrammarExtractor(private val session: FirSession, private val own
         val min = readIntLiteral(call.dispatchReceiver ?: call.explicitReceiver) ?: return null
         val max = readIntLiteral(call.arguments.singleOrNull()?.unwrapArgument()) ?: return null
         return if (min >= 0 && max >= min && max >= 1) min..max else null
+    }
+
+    private fun readRuleInfo(symbol: FirNamedFunctionSymbol, source: KtSourceElement?): LibraryRuleBody? {
+        val annotation = symbol.getAnnotationByClassId(AkordNames.RULE_INFO, session) ?: return null
+        val nullable = annotation.getBooleanArgument(Name.identifier("nullable")) ?: return null
+        val alwaysSucceeds = annotation.getBooleanArgument(Name.identifier("alwaysSucceeds")) ?: return null
+        return LibraryRuleBody(nullable, alwaysSucceeds, source)
     }
 
     /** `'0'..'9'` を読む。両端が文字リテラルでなければ null。 */

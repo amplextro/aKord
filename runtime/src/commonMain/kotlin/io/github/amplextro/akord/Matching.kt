@@ -8,6 +8,15 @@ package io.github.amplextro.akord
 public fun Rule.matches(input: CharSequence): Boolean = Interpreter(input).match(this, 0) == input.length
 
 /**
+ * [input] の [pos] からこの式を試して、成功したら消費し終えた位置、失敗したら -1。
+ *
+ * 生成した判定関数が、別モジュール（コンパイル済みライブラリ）の規則を判定するのに使う。
+ * ライブラリの判定関数は IR にしかなく利用側からは見えないので、その部分だけインタプリタで判定する。
+ */
+@AkordInternalApi
+public fun Rule.matchAt(input: CharSequence, pos: Int): Int = Interpreter(input).match(this, pos)
+
+/**
  * [Rule] の木をそのまま解釈する、素朴な再帰下降の判定器。
  *
  * PEG の意味論どおり、選択は前から試して最初に成功したものを採用し、繰り返しは貪欲で戻らない。

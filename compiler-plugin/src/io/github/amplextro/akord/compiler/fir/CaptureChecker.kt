@@ -96,6 +96,11 @@ internal object CaptureChecker {
             val source = capture.property.returnTypeRef.source
 
             val nested = capture.nestedGrammar
+            if (nested != null && isFromLibrary(nested)) {
+                // ライブラリの Match$Impl は IR にしかなく、利用側から作れない
+                reporter.reportOn(source, AkordErrors.NESTED_CAPTURE_FROM_LIBRARY, nested.shortClassName.asString())
+                continue
+            }
             if (nested != null && !callsStartOf(bodyOf(id), nested)) {
                 reporter.reportOn(source, AkordErrors.INVALID_NESTED_CAPTURE, name, nested.shortClassName.asString())
                 continue
@@ -110,6 +115,12 @@ internal object CaptureChecker {
                     reporter.reportOn(source, AkordErrors.CAPTURE_TYPE_TOO_WIDE, name, count.describe(), narrowest)
             }
         }
+    }
+
+    context(context: CheckerContext)
+    private fun isFromLibrary(grammar: ClassId): Boolean {
+        val owner = context.session.symbolProvider.getClassLikeSymbolByClassId(grammar) ?: return false
+        return !owner.origin.fromSource
     }
 
     /** [body] が [grammar] の `@Start` の呼び出しそのものか。 */

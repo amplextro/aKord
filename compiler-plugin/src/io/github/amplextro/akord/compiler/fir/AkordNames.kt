@@ -39,5 +39,11 @@ internal object AkordNames {
     val CAPTURE_RESET = dsl("reset")
     val CAPTURE_RECORD = dsl("record")
 
+    /** ライブラリの規則の性質。ライブラリ側のコンパイル時に IR で付けて、利用側の FIR で読む。 */
+    val RULE_INFO = ClassId(PACKAGE, Name.identifier("AkordRuleInfo"))
+
+    /** ライブラリの規則をインタプリタで途中の位置から判定する。 */
+    val MATCH_AT = dsl("matchAt")
+
     private fun dsl(name: String) = CallableId(PACKAGE, Name.identifier(name))
 }

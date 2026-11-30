@@ -22,3 +22,17 @@ public annotation class AkordInternalApi
  */
 @AkordInternalApi
 public fun ruleRef(name: String, body: () -> Rule): Rule = RuleRef(name, body)
+
+/**
+ * 規則の性質。コンパイラプラグインがライブラリ側のコンパイル時に規則の関数に付け、利用側のコンパイル時に読む。
+ *
+ * コンパイル済みのライブラリは関数本体が読めないので、利用側の解析（左再帰、空の繰り返し、死んだ選択肢）に要る
+ * 性質だけをここで受け渡す。モジュールの依存は循環しないので、ライブラリの規則が利用側の規則を呼ぶことはなく、これで足りる。
+ *
+ * @param nullable 入力を消費せずに成功しうるか
+ * @param alwaysSucceeds 失敗しえないか
+ */
+@AkordInternalApi
+@Retention(AnnotationRetention.BINARY)
+@Target(AnnotationTarget.FUNCTION)
+public annotation class AkordRuleInfo(val nullable: Boolean, val alwaysSucceeds: Boolean)

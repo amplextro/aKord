@@ -14,6 +14,8 @@ class DifferentialHelperProvider(testServices: TestServices) : AdditionalSourceP
         module: TestModule,
         testModuleStructure: TestModuleStructure,
     ): List<TestFile> {
+        // 複数モジュールのテストでは、使う側（main）にだけ足す。全部に足すと同じ関数が依存先にもあって呼び出しが曖昧になる
+        if (module.name != "main") return emptyList()
         // testData はテストのリソースなので、クラスパスから読める
         val helper = javaClass.getResource("/helpers/differential.kt") ?: error("helpers/differential.kt is not on the classpath")
         return listOf(helper.toTestFile())

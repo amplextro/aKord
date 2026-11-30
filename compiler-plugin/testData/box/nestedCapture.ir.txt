@@ -110,6 +110,8 @@ FILE fqName:<root> fileName:/nestedCapture.kt
           GET_VAR 'val tmp_4: kotlin.Int declared in <root>.Chars.digit$match' type=kotlin.Int origin=null
     FUN name:alpha visibility:public modality:FINAL returnType:io.github.amplextro.akord.Rule
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Chars
+      annotations:
+        AkordRuleInfo(nullable = false, alwaysSucceeds = false)
       BLOCK_BODY
         RETURN type=kotlin.Nothing from='public final fun alpha (): io.github.amplextro.akord.Rule declared in <root>.Chars'
           CALL 'public final fun charIn (range: kotlin.ranges.CharRange): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
@@ -118,6 +120,8 @@ FILE fqName:<root> fileName:/nestedCapture.kt
               ARG other: CONST Char type=kotlin.Char value='z'
     FUN name:digit visibility:public modality:FINAL returnType:io.github.amplextro.akord.Rule
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Chars
+      annotations:
+        AkordRuleInfo(nullable = false, alwaysSucceeds = false)
       BLOCK_BODY
         RETURN type=kotlin.Nothing from='public final fun digit (): io.github.amplextro.akord.Rule declared in <root>.Chars'
           CALL 'public final fun charIn (range: kotlin.ranges.CharRange): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
@@ -467,6 +471,8 @@ FILE fqName:<root> fileName:/nestedCapture.kt
           GET_VAR 'val tmp_11: kotlin.Int declared in <root>.HttpsUrl.url$match' type=kotlin.Int origin=null
     FUN name:uri visibility:public modality:FINAL returnType:io.github.amplextro.akord.Rule
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.HttpsUrl
+      annotations:
+        AkordRuleInfo(nullable = false, alwaysSucceeds = false)
       BLOCK_BODY
         RETURN type=kotlin.Nothing from='public final fun uri (): io.github.amplextro.akord.Rule declared in <root>.HttpsUrl'
           CALL 'public final fun ruleRef (name: kotlin.String, body: kotlin.Function0<io.github.amplextro.akord.Rule>): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
@@ -481,6 +487,7 @@ FILE fqName:<root> fileName:/nestedCapture.kt
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.HttpsUrl
       annotations:
         Start
+        AkordRuleInfo(nullable = false, alwaysSucceeds = false)
       BLOCK_BODY
         RETURN type=kotlin.Nothing from='public final fun url (): io.github.amplextro.akord.Rule declared in <root>.HttpsUrl'
           CALL 'public final fun plus (<this>: io.github.amplextro.akord.Rule, other: io.github.amplextro.akord.Rule): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=PLUS
@@ -933,6 +940,8 @@ FILE fqName:<root> fileName:/nestedCapture.kt
           GET_VAR 'val tmp_29: kotlin.Int declared in <root>.Param.value$match' type=kotlin.Int origin=null
     FUN name:key visibility:public modality:FINAL returnType:io.github.amplextro.akord.Rule
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Param
+      annotations:
+        AkordRuleInfo(nullable = false, alwaysSucceeds = false)
       BLOCK_BODY
         RETURN type=kotlin.Nothing from='public final fun key (): io.github.amplextro.akord.Rule declared in <root>.Param'
           CALL 'public final fun some (body: io.github.amplextro.akord.Rule): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
@@ -948,6 +957,7 @@ FILE fqName:<root> fileName:/nestedCapture.kt
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Param
       annotations:
         Start
+        AkordRuleInfo(nullable = false, alwaysSucceeds = false)
       BLOCK_BODY
         RETURN type=kotlin.Nothing from='public final fun param (): io.github.amplextro.akord.Rule declared in <root>.Param'
           CALL 'public final fun plus (<this>: io.github.amplextro.akord.Rule, other: io.github.amplextro.akord.Rule): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=PLUS
@@ -972,6 +982,8 @@ FILE fqName:<root> fileName:/nestedCapture.kt
                         ARG <this>: GET_VAR '<this>: <root>.Param declared in <root>.Param.param' type=<root>.Param origin=IMPLICIT_ARGUMENT
     FUN name:value visibility:public modality:FINAL returnType:io.github.amplextro.akord.Rule
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Param
+      annotations:
+        AkordRuleInfo(nullable = true, alwaysSucceeds = true)
       BLOCK_BODY
         RETURN type=kotlin.Nothing from='public final fun value (): io.github.amplextro.akord.Rule declared in <root>.Param'
           CALL 'public final fun many (body: io.github.amplextro.akord.Rule): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
@@ -1488,6 +1500,8 @@ FILE fqName:<root> fileName:/nestedCapture.kt
           GET_VAR 'val tmp_44: kotlin.Int declared in <root>.Query.query$match' type=kotlin.Int origin=null
     FUN name:fragment visibility:public modality:FINAL returnType:io.github.amplextro.akord.Rule
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Query
+      annotations:
+        AkordRuleInfo(nullable = false, alwaysSucceeds = false)
       BLOCK_BODY
         RETURN type=kotlin.Nothing from='public final fun fragment (): io.github.amplextro.akord.Rule declared in <root>.Query'
           CALL 'public final fun ruleRef (name: kotlin.String, body: kotlin.Function0<io.github.amplextro.akord.Rule>): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
@@ -1500,6 +1514,8 @@ FILE fqName:<root> fileName:/nestedCapture.kt
                       ARG <this>: GET_OBJECT 'CLASS OBJECT name:Param modality:FINAL visibility:public superTypes:[kotlin.Any]' type=<root>.Param
     FUN name:item visibility:public modality:FINAL returnType:io.github.amplextro.akord.Rule
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Query
+      annotations:
+        AkordRuleInfo(nullable = false, alwaysSucceeds = false)
       BLOCK_BODY
         RETURN type=kotlin.Nothing from='public final fun item (): io.github.amplextro.akord.Rule declared in <root>.Query'
           CALL 'public final fun ruleRef (name: kotlin.String, body: kotlin.Function0<io.github.amplextro.akord.Rule>): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
@@ -1514,6 +1530,7 @@ FILE fqName:<root> fileName:/nestedCapture.kt
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Query
       annotations:
         Start
+        AkordRuleInfo(nullable = false, alwaysSucceeds = false)
       BLOCK_BODY
         RETURN type=kotlin.Nothing from='public final fun query (): io.github.amplextro.akord.Rule declared in <root>.Query'
           CALL 'public final fun plus (<this>: io.github.amplextro.akord.Rule, other: io.github.amplextro.akord.Rule): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=PLUS
@@ -2323,6 +2340,8 @@ FILE fqName:<root> fileName:/nestedCapture.kt
           GET_VAR 'val tmp_91: kotlin.Int declared in <root>.Uri.uri$match' type=kotlin.Int origin=null
     FUN name:authority visibility:public modality:FINAL returnType:io.github.amplextro.akord.Rule
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Uri
+      annotations:
+        AkordRuleInfo(nullable = false, alwaysSucceeds = false)
       BLOCK_BODY
         RETURN type=kotlin.Nothing from='public final fun authority (): io.github.amplextro.akord.Rule declared in <root>.Uri'
           CALL 'public final fun some (body: io.github.amplextro.akord.Rule): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
@@ -2339,6 +2358,8 @@ FILE fqName:<root> fileName:/nestedCapture.kt
                 ARG c: CONST Char type=kotlin.Char value='.'
     FUN name:path visibility:public modality:FINAL returnType:io.github.amplextro.akord.Rule
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Uri
+      annotations:
+        AkordRuleInfo(nullable = false, alwaysSucceeds = false)
       BLOCK_BODY
         RETURN type=kotlin.Nothing from='public final fun path (): io.github.amplextro.akord.Rule declared in <root>.Uri'
           CALL 'public final fun some (body: io.github.amplextro.akord.Rule): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
@@ -2356,6 +2377,8 @@ FILE fqName:<root> fileName:/nestedCapture.kt
                             ARG <this>: GET_OBJECT 'CLASS OBJECT name:Chars modality:FINAL visibility:public superTypes:[kotlin.Any]' type=<root>.Chars
     FUN name:scheme visibility:public modality:FINAL returnType:io.github.amplextro.akord.Rule
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Uri
+      annotations:
+        AkordRuleInfo(nullable = false, alwaysSucceeds = false)
       BLOCK_BODY
         RETURN type=kotlin.Nothing from='public final fun scheme (): io.github.amplextro.akord.Rule declared in <root>.Uri'
           CALL 'public final fun some (body: io.github.amplextro.akord.Rule): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
@@ -2371,6 +2394,7 @@ FILE fqName:<root> fileName:/nestedCapture.kt
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Uri
       annotations:
         Start
+        AkordRuleInfo(nullable = false, alwaysSucceeds = false)
       BLOCK_BODY
         RETURN type=kotlin.Nothing from='public final fun uri (): io.github.amplextro.akord.Rule declared in <root>.Uri'
           CALL 'public final fun plus (<this>: io.github.amplextro.akord.Rule, other: io.github.amplextro.akord.Rule): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=PLUS

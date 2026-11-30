@@ -1,0 +1,7 @@
+/main.kt:35:38: error: Left recursion: expr -> expr. This call is reached without consuming any input.
+
+/main.kt:37:33: error: This expression can match the empty string, so repeating it would never terminate.
+
+/main.kt:40:42: warning: This alternative is never chosen: an earlier alternative always succeeds wherever this one would, and a choice takes the first alternative that succeeds.
+
+/main.kt:55:19: error: Capturing the Match of 'Word' is not supported yet: it is a grammar from a compiled library.

@@ -40,6 +40,7 @@ internal class GrammarAnalysis(private val grammar: GrammarModel) {
         is Literal -> expr.text.isEmpty()
         is SingleChar -> false
         is EndOfInput -> true
+        is LibraryRuleBody -> expr.nullable
         is RuleRef -> expr.rule in nullableRules
         is Sequence -> isNullable(expr.first, nullableRules) && isNullable(expr.second, nullableRules)
         is Choice -> isNullable(expr.first, nullableRules) || isNullable(expr.second, nullableRules)
@@ -54,7 +55,7 @@ internal class GrammarAnalysis(private val grammar: GrammarModel) {
      * 「まだ1文字も消費していない位置」になる。
      */
     private fun leftCalls(expr: RuleExpr): List<RuleRef> = when (expr) {
-        is Literal, is SingleChar, is EndOfInput -> emptyList()
+        is Literal, is SingleChar, is EndOfInput, is LibraryRuleBody -> emptyList()
         is RuleRef -> listOf(expr)
         is Sequence -> leftCalls(expr.first) + if (isNullable(expr.first)) leftCalls(expr.second) else emptyList()
         is Choice -> leftCalls(expr.first) + leftCalls(expr.second)
@@ -141,7 +142,7 @@ internal class GrammarAnalysis(private val grammar: GrammarModel) {
                 is Sequence -> { walk(expr.first); walk(expr.second) }
                 is Repetition -> walk(expr.body)
                 is Lookahead -> walk(expr.body)
-                is Literal, is SingleChar, is EndOfInput, is RuleRef -> {}
+                is Literal, is SingleChar, is EndOfInput, is RuleRef, is LibraryRuleBody -> {}
             }
         }
         ownRules().forEach { walk(it.body) }
@@ -180,11 +181,12 @@ internal class GrammarAnalysis(private val grammar: GrammarModel) {
         } while (changed)
     }
 
-    private fun alwaysSucceeds(expr: RuleExpr): Boolean = alwaysSucceeds(expr, alwaysSucceedingRules)
+    fun alwaysSucceeds(expr: RuleExpr): Boolean = alwaysSucceeds(expr, alwaysSucceedingRules)
 
     private fun alwaysSucceeds(expr: RuleExpr, rules: Set<CallableId>): Boolean = when (expr) {
         is Literal -> expr.text.isEmpty()
         is SingleChar, is EndOfInput -> false
+        is LibraryRuleBody -> expr.alwaysSucceeds
         is RuleRef -> expr.rule in rules
         is Sequence -> alwaysSucceeds(expr.first, rules) && alwaysSucceeds(expr.second, rules)
         is Choice -> alwaysSucceeds(expr.first, rules) || alwaysSucceeds(expr.second, rules)
@@ -203,7 +205,7 @@ internal class GrammarAnalysis(private val grammar: GrammarModel) {
             exactShape(expr.second, visiting)?.let { second -> first + second }
         }
         is RuleRef -> grammar.rules[expr.rule]?.takeIf { expr.rule !in visiting }?.let { exactShape(it.body, visiting + expr.rule) }
-        is Choice, is Repetition, is Lookahead, is EndOfInput -> null
+        is Choice, is Repetition, is Lookahead, is EndOfInput, is LibraryRuleBody -> null
     }
 
     /**
@@ -212,7 +214,7 @@ internal class GrammarAnalysis(private val grammar: GrammarModel) {
      */
     private fun requiredPrefix(expr: RuleExpr, visiting: Set<CallableId>): List<CharClass> = when (expr) {
         is Literal, is SingleChar -> exactShape(expr, visiting).orEmpty()
-        is EndOfInput -> emptyList()
+        is EndOfInput, is LibraryRuleBody -> emptyList()
         is Sequence -> exactShape(expr.first, visiting)?.let { it + requiredPrefix(expr.second, visiting) }
             ?: requiredPrefix(expr.first, visiting)
         // どちらが成功しても満たす条件: 位置ごとに 2 つの範囲を覆う範囲
@@ -260,7 +262,8 @@ internal class GrammarAnalysis(private val grammar: GrammarModel) {
         expr: RuleExpr,
         known: Map<CallableId, Map<CallableId, MatchCount>>,
     ): Map<CallableId, MatchCount>? = when (expr) {
-        is Literal, is SingleChar, is EndOfInput -> emptyMap()
+        // ライブラリの規則の中に、この文法のキャプチャする規則が出てくることはない
+        is Literal, is SingleChar, is EndOfInput, is LibraryRuleBody -> emptyMap()
         is RuleRef -> known[expr.rule]?.let { add(it, mapOf(expr.rule to MatchCount.ONCE)) }
         is Sequence -> countsOf(expr.first, known)?.let { first -> countsOf(expr.second, known)?.let { add(first, it) } }
         is Choice -> {
@@ -308,7 +311,7 @@ private data class CharClass(val range: CharRange?) {
 private fun RuleExpr.forEachSubexpression(action: (RuleExpr) -> Unit) {
     action(this)
     when (this) {
-        is Literal, is SingleChar, is EndOfInput, is RuleRef -> {}
+        is Literal, is SingleChar, is EndOfInput, is RuleRef, is LibraryRuleBody -> {}
         is Sequence -> { first.forEachSubexpression(action); second.forEachSubexpression(action) }
         is Choice -> { first.forEachSubexpression(action); second.forEachSubexpression(action) }
         is Repetition -> body.forEachSubexpression(action)

@@ -43,6 +43,17 @@ internal data class Repetition(
 internal data class Lookahead(val body: RuleExpr, val negated: Boolean, override val source: KtSourceElement?) : RuleExpr
 
 /**
+ * 別モジュール（コンパイル済みライブラリ）の規則の本体。中身は読めないので、ライブラリのコンパイル時に
+ * プラグインが付けた `@AkordRuleInfo` の性質だけを持つ。
+ * ライブラリの規則は利用側の規則を呼ばない（モジュールの依存は循環しない）ので、解析にはこれで足りる。
+ */
+internal data class LibraryRuleBody(
+    val nullable: Boolean,
+    val alwaysSucceeds: Boolean,
+    override val source: KtSourceElement?,
+) : RuleExpr
+
+/**
  * @param isOwn いま検査している object 自身の規則か。参照をたどって読み込んだ他の object の規則は false。
  *              診断は自分の規則についてだけ出す（他の object の分は、その object の検査で出る）。
  */

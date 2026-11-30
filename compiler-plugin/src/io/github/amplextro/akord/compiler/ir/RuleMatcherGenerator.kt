@@ -64,6 +64,7 @@ internal class RuleMatcherGenerator(
     private val context: IrPluginContext,
     private val capture: CaptureSymbols,
     private val captures: CaptureTable,
+    private val matchAt: IrSimpleFunctionSymbol,
 ) {
     private val irBuiltIns = context.irBuiltIns
     private val intType = irBuiltIns.intType
@@ -120,12 +121,8 @@ internal class RuleMatcherGenerator(
         }
     }
 
-    /** 規則の本体の式。`fun f() = e` も `fun f(): Rule { return e }` も IR では「`return e` だけのブロック」になる。 */
-    private fun IrSimpleFunction.ruleExpression(): IrExpression = when (val body = body) {
-        is IrBlockBody -> (body.statements.single() as IrReturn).value
-        is IrExpressionBody -> body.expression
-        else -> error("aKord: unexpected body of rule ${name}: $body")
-    }
+    private fun IrSimpleFunction.ruleExpression(): IrExpression =
+        ruleExpressionOrNull() ?: error("aKord: unexpected body of rule ${name}: $body")
 
     /**
      * 式 1 つ分の判定コードを組み立てる。どの式も「`pos` から試して、次の位置か -1 を返す Int の式」になる。
@@ -141,7 +138,9 @@ internal class RuleMatcherGenerator(
         fun IrBuilderWithScope.emit(rule: IrExpression, pos: IrValueDeclaration): IrExpression {
             val call = rule as? IrCall ?: error("aKord: unexpected grammar expression: $rule")
             val callee = call.symbol.owner
-            if (callee.isRule()) return callMatcher(callee, pos)
+            if (callee.isRule()) {
+                return if (callee in matchers) callMatcher(callee, pos) else callLibraryRule(callee, pos)
+            }
 
             val args = call.arguments
             return when (callee.dslName()) {
@@ -173,6 +172,17 @@ internal class RuleMatcherGenerator(
                 arguments[1] = irGet(input)
                 arguments[2] = irGet(pos)
                 arguments[3] = irGet(log)
+            }
+
+        /**
+         * 別モジュールの規則。判定関数は IR にしかなく見えないので、`Lib.rule().matchAt(input, pos)` でインタプリタに任せる。
+         * ライブラリの規則の中にこの文法のキャプチャする規則が出てくることはないので、記録は渡さなくていい。
+         */
+        private fun IrBuilderWithScope.callLibraryRule(rule: IrSimpleFunction, pos: IrValueDeclaration): IrExpression =
+            irCall(matchAt).apply {
+                arguments[0] = irCall(rule.symbol).apply { arguments[0] = irGetObject(rule.parentAsClass.symbol) }
+                arguments[1] = irGet(input)
+                arguments[2] = irGet(pos)
             }
 
         /** `pos + n <= length && input[pos] == c0 && input[pos + 1] == c1 ...` なら `pos + n`。 */
@@ -326,25 +336,25 @@ private fun IrSimpleFunction.regularParameters(): Triple<IrValueParameter, IrVal
 }
 
 /** runtime の DSL 関数（`io.github.amplextro.akord` のトップレベル関数）なら、その名前。 */
-private fun IrSimpleFunction.dslName(): String? {
+internal fun IrSimpleFunction.dslName(): String? {
     val pkg = parent as? IrPackageFragment ?: return null
     return if (pkg.packageFqName == AkordNames.RULE.packageFqName) name.asString() else null
 }
 
-private fun readLiteral(expr: IrExpression?): String = when (val value = (expr as? IrConst)?.value) {
+internal fun readLiteral(expr: IrExpression?): String = when (val value = (expr as? IrConst)?.value) {
     is Char -> value.toString()
     is String -> value
     else -> error("aKord: the argument of lit must be a literal: $expr")
 }
 
 /** `3` か `2..4`。checker が値の範囲まで確かめている。 */
-private fun readRepeatCount(expr: IrExpression): Pair<Int, Int> {
+internal fun readRepeatCount(expr: IrExpression): Pair<Int, Int> {
     if (expr is IrConst) return expr.constValue<Int>().let { it to it }
     val range = expr as? IrCall ?: error("aKord: unexpected repeat count: $expr")
     return range.arguments[0].constValue<Int>() to range.arguments[1].constValue<Int>()
 }
 
-private inline fun <reified T> IrExpression?.constValue(): T =
+internal inline fun <reified T> IrExpression?.constValue(): T =
     (this as? IrConst)?.value as? T ?: error("aKord: expected a ${T::class.simpleName} literal: $this")
 
 /** `CharSequence.length` と `CharSequence.get(index)`。 */

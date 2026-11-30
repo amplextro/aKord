@@ -22,6 +22,7 @@ Kotlin コンパイラプラグイン（K2 / FIR）。コンパイラプラグ�
 - FIR で `@Grammar` の object に `matches(input)` を生やし、IR で本体を `start$match(input, 0) == input.length` にする
 - IR で規則の本体の中の規則呼び出しを `ruleRef("Owner.name") { 呼び出し }` に書き換えて、`Rule` の値（インタプリタ）でも
   再帰する文法を動かす
+- 別モジュールの規則: `@AkordRuleInfo` で性質を渡して解析し、判定はその部分だけインタプリタ
 - キャプチャ: `interface Match` があれば FIR で `matchEntire(input): Match?` を生やし、checker で型と回数を照合、
   IR で判定関数に記録（`CaptureLog`）を通して `Match$Impl` を生成する。別の文法の `Match` の入れ子
   （`val uri: Uri.Match`）は、記録をその規則の範囲で絞ったビュー
@@ -37,8 +38,7 @@ Kotlin コンパイラプラグイン（K2 / FIR）。コンパイラプラグ�
 
 この順番で進める（ユーザーと決めた優先順位）。
 
-1. 別モジュールの規則の参照
-2. packrat 化
+1. packrat 化
 
 ### まだ決めていないこと（勝手に決めずに聞く）
 
@@ -86,6 +86,7 @@ compiler-plugin/
       MatchesGenerator.kt      @Grammar の object に matches / matchEntire の宣言を生やす
       CaptureChecker.kt        interface Match の形と、プロパティの型と回数の照合
     ir/                      IR の生成と書き換え。AkordIrGenerationExtension が順番を決めている
+      RuleInfoAnnotator.kt        規則に @AkordRuleInfo を付ける。IR の本体を grammar/ のモデルに読み直して解析する
       RuleMatcherGenerator.kt     規則ごとの判定関数 規則名$match を足す。規則の本体の呼び出し木を直接読む
       CaptureSymbols.kt           CaptureLog まわりのシンボルと、キャプチャする規則の番号（モジュールで一意）
       MatchEntireGenerator.kt     matchEntire の本体と Match$Impl（IR にしかない実装クラス）。別の文法の Match$Impl も
@@ -136,9 +137,12 @@ gradle-plugin/               Gradle から適用するためのプラグイン�
 - **キャプチャ: プロパティは自分の規則だけ。** 他の文法の中身は、その文法の `Match` を入れ子にして取る。
   名前で直接取れると `@Grammar` の内部の規則が公開 API になってしまう
 - **キャプチャの型: 狭ければエラー、広ければ警告。** 型は `String` / `String?` / `List<String>` だけ
-- **別モジュールの規則の参照は、いまはエラー（`RULE_FROM_LIBRARY`）。** 本体が読めないため。
-  ただしモジュールの依存は循環しないので、左再帰の閉路が別モジュールをまたぐことはない。
-  参照先が「空にマッチしうるか」さえ分かれば解析できる見込み
+- **別モジュールの規則: 性質は隠しアノテーションで渡す。** ライブラリのコンパイル時に IR で `@AkordRuleInfo(nullable, alwaysSucceeds)`
+  を付け、利用側の FIR が読む。モジュールの依存は循環しないので、左再帰の閉路が別モジュールをまたぐことはなく、これで足りる。
+  付いていなければ `RULE_FROM_LIBRARY`
+- **別モジュールの規則: 判定はそこだけインタプリタ。** `Lib.rule().matchAt(input, pos)`。ライブラリの `$match` を直接呼ぶ案は、
+  シグネチャがライブラリの ABI になり、バージョンがずれると実行時に壊れるので却下
+- **ライブラリの文法の `Match` の入れ子は、いまはエラー（`NESTED_CAPTURE_FROM_LIBRARY`）。** `Match$Impl` が利用側から見えないため
 
 ## 実装上の注意
 
@@ -188,6 +192,11 @@ gradle-plugin/               Gradle から適用するためのプラグイン�
   （`irCall(symbol, 型)`）。`T` のまま残ると IR の検証エラー（`references a type parameter`）になる
 - 生成関数に記録（`CaptureLog?`）を通すとき、null の分岐は生成コードに書かず、runtime の null でも呼べる拡張関数
   （`mark` / `reset` / `record`）に任せている
+- IR で足したアノテーションは、`declaration.annotations += ...` だけだとクラスファイルには出るが、Kotlin のメタデータの
+  「アノテーションあり」のフラグが立たず、別モジュールの FIR が読まない。
+  `pluginContext.metadataDeclarationRegistrar.addMetadataVisibleAnnotationsToElement(...)` で登録する。
+  同じ registrar に `registerFunctionAsMetadataVisible` もある（IR で足した関数をメタデータに載せる。いまは使っていない）
+- 2.4.20 の IR のアノテーションは `IrAnnotation`。`irAnnotation(constructorSymbol)` で作る（`irCallConstructor` ではない）
 - IR の呼び出しの引数は `arguments[i]` で、dispatch / extension receiver も 0 番目から数える（`matches(<this>, input)`）
 - 2.4.20 にはラムダを作るヘルパーがない。`buildFun`（origin `LOCAL_FUNCTION_FOR_LAMBDA`、名前 `SpecialNames.ANONYMOUS`、
   可視性 `LOCAL`、親は囲む関数）と `IrFunctionExpressionImpl`（origin `LAMBDA`、型 `functionN(0).typeWith(戻り値)`）で手で組む
@@ -204,6 +213,8 @@ gradle-plugin/               Gradle から適用するためのプラグイン�
   `git checkout` で戻すと、まだコミットしていない変更まで消える
 - 生成コードを変えたら、わざとバグを入れて差分テストが落ちることも確かめると安心（charIn の端、先読みの位置、
   空の本体の繰り返しで確認済み）
+- `// MODULE: lib` / `// MODULE: main(lib)` で複数モジュールのテストが書ける。診断テストでも box テストでも、依存先はプラグインを
+  通してコンパイル済みの扱いになる（本体が読めない）。差分テストの共通関数は `main` にだけ足している
 - テストクラスは `build/test-gen` に自動生成される。`testData/diagnostics/` などにファイルを足すだけでいい
 - テスト対象のコードは runtime を `import io.github.amplextro.akord.*` で使える
 

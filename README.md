@@ -77,6 +77,18 @@ VersionCode.matches("1.20.3") // true
 書き換えて、判定の途中で必要になるまで展開を遅らせている。
 `ruleRef` は生成コードのための API なので、`@AkordInternalApi`（opt-in 必須）で直接は使えないようにしてある。
 
+### 別モジュールの規則
+
+コンパイル済みライブラリの `@Ruleset` の規則や `@Grammar` の `@Start` も、同じモジュールの規則と同じように呼べる。
+ライブラリも aKord のプラグインを通してコンパイルされている必要がある。
+
+- 解析: ライブラリの規則は本体が読めないので、ライブラリのコンパイル時にプラグインが規則に残した性質
+  （空にマッチしうるか、失敗しうるか）を使う。左再帰、空の繰り返し、失敗しない前の選択肢による死んだ選択肢は、
+  ライブラリの規則をはさんでも検出できる。中身の文字までは渡らないので、文字列の接頭辞や範囲の包含による死んだ選択肢は検出しない
+- 判定: 生成コードからライブラリの規則を判定するところだけ、`Rule` の値をインタプリタで判定する
+  （ライブラリの判定コードは利用側から見えないため）
+- キャプチャ: 自分の規則なら、中でライブラリの規則を使っていても取れる。ライブラリの文法の `Match` の入れ子はまだできない
+
 ### キャプチャ
 
 文法の中に `Match` という名前の interface を置くと、規則がマッチした部分を名前つきで取り出せる。
@@ -151,6 +163,7 @@ HttpsUrl.matchEntire(s)?.uri?.authority
 - `matches` による判定（`@Grammar` は生成した再帰下降のコード、`Rule` の値は runtime のインタプリタ）
 - 再帰する文法
 - キャプチャ（`interface Match` と `matchEntire`。別の文法の `Match` の入れ子も）
+- 別モジュール（コンパイル済みライブラリ）の規則の参照
 - FIR checker によるコンパイル時の診断:
 
 | 診断 | 内容 |
@@ -167,7 +180,8 @@ HttpsUrl.matchEntire(s)?.uri?.authority
 | `EMPTY_CHAR_RANGE` | `charIn('9'..'0')` のように向きが逆で、どの文字にもマッチしない範囲 |
 | `NON_LITERAL_ARGUMENT` / `INVALID_REPEAT_COUNT` | `lit` / `charIn` / 回数の引数がリテラルでない、値がおかしい |
 | `INVALID_RULE_DECLARATION` | 規則が引数を取る、本体が単一の式でない、`@Start` なのに `Rule` を返していない |
-| `RULE_FROM_LIBRARY` | コンパイル済みライブラリの規則を参照している（未対応） |
+| `RULE_FROM_LIBRARY` | aKord のプラグインを通さずにコンパイルされたライブラリの規則を参照している |
+| `NESTED_CAPTURE_FROM_LIBRARY` | コンパイル済みライブラリの文法の `Match` を入れ子にしている（未対応） |
 | `CAPTURE_TYPE_TOO_NARROW` / `CAPTURE_TYPE_TOO_WIDE`（警告） | `Match` のプロパティの型が、規則のマッチする回数に対して狭い / 広い |
 | `UNKNOWN_CAPTURE` / `INVALID_CAPTURE_TYPE` | `Match` のプロパティ名がその文法の規則名でない / 型が `String`・`String?`・`List<String>`（`String` の代わりに別の文法の `Match` も可）でない |
 | `INVALID_NESTED_CAPTURE` | 別の文法の `Match` を型にした規則の本体が、その文法の `@Start` の呼び出しそのものでない |
@@ -177,7 +191,7 @@ HttpsUrl.matchEntire(s)?.uri?.authority
 ## まだないもの
 
 - packrat 化（結果のメモ化）。いまは選択の失敗が重なる文法で、入力長に対して指数時間になりうる
-- 別モジュール（コンパイル済みライブラリ）の規則の参照。いまは `RULE_FROM_LIBRARY` でエラーにしている（この経路はテストもまだない）
+- コンパイル済みライブラリの文法の `Match` の入れ子
 - IDE 上での動作確認
 - JS / Native ターゲット（テンプレから一時的に外してある）
 
