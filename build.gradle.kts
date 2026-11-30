@@ -6,5 +6,5 @@ plugins {
 
 allprojects {
     group = "io.github.amplextro.akord"
-    version = "0.1.0-SNAPSHOT"
+    version = "0.9.0"
 }

@@ -1,0 +1,31 @@
+// README の冒頭の例がそのまま動くこと。README を直したらこちらも合わせる
+import io.github.amplextro.akord.*
+
+@Ruleset
+object Chars {
+    fun digit(): Rule = charIn('0'..'9')
+}
+
+@Grammar
+object Version {
+    @Start
+    fun version(): Rule = major() + lit('.') + minor() + opt(lit('-') + label())
+
+    fun major(): Rule = number()
+    fun minor(): Rule = number()
+    fun label(): Rule = some(charIn('a'..'z') or Chars.digit())
+    fun number(): Rule = lit('0') or charIn('1'..'9') + many(Chars.digit())
+
+    interface Match {
+        val major: String
+        val minor: String
+        val label: String?
+    }
+}
+
+fun box(): String {
+    if (!Version.matches("1.20")) return "1.20 should match"
+    if (Version.matchEntire("1.20-rc1")?.label != "rc1") return "label should be rc1"
+    if (Version.matches("01.2")) return "01.2 should not match"
+    return "OK"
+}
