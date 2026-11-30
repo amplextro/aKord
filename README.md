@@ -99,7 +99,6 @@ VersionCode.matches("1.20.3") // true
 
 ## まだないもの
 
-- 生成コードとインタプリタの結果が一致することを確かめる差分テスト
 - packrat 化（結果のメモ化）。いまは選択の失敗が重なる文法で、入力長に対して指数時間になりうる
 - 別モジュール（コンパイル済みライブラリ）の規則の参照。いまは `RULE_FROM_LIBRARY` でエラーにしている（この経路はテストもまだない）
 - IDE 上での動作確認
@@ -170,3 +169,6 @@ println(match.major) // "1"
   メッセージの全文は隣の `*.diag.txt` に入っている
 - `compiler-plugin/testData/box/` — プラグインを通してコンパイルし、実行して `box()` が `"OK"` を返すか見るテスト。
   隣の `*.fir.txt` / `*.ir.txt` は FIR と IR のダンプで、生成した宣言や書き換えの結果もここで固定している
+- `compiler-plugin/testData/differential/` — 差分テスト。同じ文法を生成コード（`Grammar.matches`）とインタプリタ
+  （`Grammar.start().matches`）で判定して、結果が一致するかを見る。入力は小さなアルファベットで作れる短い文字列を全部と、
+  手で足した長めの文字列。比べる関数は `testData/helpers/differential.kt` にあり、各テストに追加のソースとして差し込まれる

@@ -22,7 +22,8 @@ Kotlin コンパイラプラグイン（K2 / FIR）。コンパイラプラグ�
 - FIR で `@Grammar` の object に `matches(input)` を生やし、IR で本体を `start$match(input, 0) == input.length` にする
 - IR で規則の本体の中の規則呼び出しを `ruleRef("Owner.name") { 呼び出し }` に書き換えて、`Rule` の値（インタプリタ）でも
   再帰する文法を動かす
-- テスト: 診断（`testData/diagnostics/`）、box（`testData/box/`）、runtime のインタプリタ（`runtime/src/commonTest/`）
+- テスト: 診断（`testData/diagnostics/`）、box（`testData/box/`）、差分（`testData/differential/`）、
+  runtime のインタプリタ（`runtime/src/commonTest/`）
 
 まだないもの:
 
@@ -31,12 +32,12 @@ Kotlin コンパイラプラグイン（K2 / FIR）。コンパイラプラグ�
 
 ## 次にやること
 
-この順番で進める。
+この順番で進める（ユーザーと決めた優先順位）。
 
-1. **差分テスト** — 同じ入力でインタプリタと生成コードの結果が一致するか。IR 生成のバグはここで捕まえる。
-   「`@Grammar` の `matches` は生成コード、`Rule.matches` はインタプリタ」と API を分けずに済ませている前提がこれ
-2. 余力があれば: キャプチャ（README の将来仕様）、PEG の選択で後ろが死んでいる警告
-   （`lit("a") or lit("ab")`）、別モジュールの規則の参照、packrat 化
+1. 空の範囲（`charIn('9'..'0')`）の検出。`charIn` をリテラル必須にしたのでできるようになった
+2. PEG の選択で後ろが死んでいる警告（`lit("a") or lit("ab")`）
+3. キャプチャ（README の将来仕様）と、別モジュールの規則の参照（同じくらい）
+4. packrat 化
 
 ### まだ決めていないこと（勝手に決めずに聞く）
 
@@ -50,6 +51,7 @@ Kotlin コンパイラプラグイン（K2 / FIR）。コンパイラプラグ�
 ./gradlew :compiler-plugin:test                    # プラグインのテスト（診断と box）
 ./gradlew :compiler-plugin:test --tests "*JvmDiagnosticTestGenerated.testLeftRecursion"
 ./gradlew :compiler-plugin:test --tests "*JvmBoxTestGenerated.testArithmetic"
+./gradlew :compiler-plugin:test --tests "*JvmDifferentialTestGenerated*"
 ./gradlew :runtime:jvmTest                          # インタプリタのテスト
 ./gradlew :compiler-plugin:test -PupdateTestData   # 期待値を実際の出力で上書き
 ```
@@ -85,6 +87,8 @@ compiler-plugin/
       MatchesBodyGenerator.kt     生やした matches の本体
   testData/diagnostics/      診断テスト。*.kt と *.diag.txt
   testData/box/              実行するテスト。box() が "OK" を返すか。*.fir.txt / *.ir.txt はダンプ
+  testData/differential/     差分テスト。生成コードとインタプリタの結果を比べる。ダンプは取らない
+  testData/helpers/          差分テストに差し込む共通のソース（differential.kt）
   test-fixtures/             テスト基盤（テンプレ由来）
 gradle-plugin/               Gradle から適用するためのプラグイン（テンプレのまま、未検証）
 ```
@@ -174,7 +178,12 @@ gradle-plugin/               Gradle から適用するためのプラグイン�
 - 診断テストのデータは `// RUN_PIPELINE_TILL: FRONTEND` で始める。診断の範囲は `<!NAME!>...<!>`
 - メッセージの全文は `*.diag.txt` に出る（`RENDER_DIAGNOSTICS_FULL_TEXT`）。文面もテストで固定している
 - box テストは `fun box(): String` が `"OK"` を返せば成功。失敗時はどの入力で外れたかを返すように書く
-- テストクラスは `build/test-gen` に自動生成される。`testData/diagnostics/` や `testData/box/` にファイルを足すだけでいい
+- 差分テストは `differential(名前, アルファベット, 最大長, Grammar::matches, { Grammar.start().matches(it) })` を並べて
+  `allOk(...)` を返す。アルファベットには文法に出てくる文字と、どこにも出てこない文字を混ぜる。
+  全部受理か全部拒否だと失敗にしているので、そうなるなら `extra` に受理される長めの入力を足す
+- 生成コードを変えたら、わざとバグを入れて差分テストが落ちることも確かめると安心（charIn の端、先読みの位置、
+  空の本体の繰り返しで確認済み）
+- テストクラスは `build/test-gen` に自動生成される。`testData/diagnostics/` などにファイルを足すだけでいい
 - テスト対象のコードは runtime を `import io.github.amplextro.akord.*` で使える
 
 ## 規約
