@@ -39,6 +39,9 @@ internal object AkordNames {
     val CAPTURE_RESET = dsl("reset")
     val CAPTURE_RECORD = dsl("record")
 
+    /** 生成コード専用の API の印（RequiresOptIn）。 */
+    val INTERNAL_API = ClassId(PACKAGE, Name.identifier("AkordInternalApi"))
+
     /** ライブラリの規則の性質。ライブラリ側のコンパイル時に IR で付けて、利用側の FIR で読む。 */
     val RULE_INFO = ClassId(PACKAGE, Name.identifier("AkordRuleInfo"))
 

@@ -55,3 +55,6 @@ object Sentence {
         val word: <!NESTED_CAPTURE_FROM_LIBRARY!>Word.Match<!>
     }
 }
+
+// ライブラリの判定関数はメタデータに載っているが、@Deprecated(HIDDEN) で利用者からは見えない
+fun direct(): Int = Lib.<!UNRESOLVED_REFERENCE!>`digit$match`<!>("1", 0, null)

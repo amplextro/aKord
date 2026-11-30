@@ -5,3 +5,5 @@
 /main.kt:40:42: warning: This alternative is never chosen: an earlier alternative always succeeds wherever this one would, and a choice takes the first alternative that succeeds.
 
 /main.kt:55:19: error: Capturing the Match of 'Word' is not supported yet: it is a grammar from a compiled library.
+
+/main.kt:60:25: error: Unresolved reference 'digit$match'.

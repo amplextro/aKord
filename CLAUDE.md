@@ -22,7 +22,7 @@ Kotlin コンパイラプラグイン（K2 / FIR）。コンパイラプラグ�
 - FIR で `@Grammar` の object に `matches(input)` を生やし、IR で本体を `start$match(input, 0) == input.length` にする
 - IR で規則の本体の中の規則呼び出しを `ruleRef("Owner.name") { 呼び出し }` に書き換えて、`Rule` の値（インタプリタ）でも
   再帰する文法を動かす
-- 別モジュールの規則: `@AkordRuleInfo` で性質を渡して解析し、判定はその部分だけインタプリタ
+- 別モジュールの規則: `@AkordRuleInfo` で性質を渡して解析し、判定はライブラリの `$match` を直接呼ぶ
 - キャプチャ: `interface Match` があれば FIR で `matchEntire(input): Match?` を生やし、checker で型と回数を照合、
   IR で判定関数に記録（`CaptureLog`）を通して `Match$Impl` を生成する。別の文法の `Match` の入れ子
   （`val uri: Uri.Match`）は、記録をその規則の範囲で絞ったビュー
@@ -140,8 +140,10 @@ gradle-plugin/               Gradle から適用するためのプラグイン�
 - **別モジュールの規則: 性質は隠しアノテーションで渡す。** ライブラリのコンパイル時に IR で `@AkordRuleInfo(nullable, alwaysSucceeds)`
   を付け、利用側の FIR が読む。モジュールの依存は循環しないので、左再帰の閉路が別モジュールをまたぐことはなく、これで足りる。
   付いていなければ `RULE_FROM_LIBRARY`
-- **別モジュールの規則: 判定はそこだけインタプリタ。** `Lib.rule().matchAt(input, pos)`。ライブラリの `$match` を直接呼ぶ案は、
-  シグネチャがライブラリの ABI になり、バージョンがずれると実行時に壊れるので却下
+- **別モジュールの規則: ライブラリの `$match` を直接呼ぶ。** ライブラリ側で `registerFunctionAsMetadataVisible` でメタデータに載せ、
+  `@Deprecated(HIDDEN)` と `@AkordInternalApi` の両方で利用者から隠す。記録は null を渡す（キャプチャの番号がモジュールの中でしか
+  一意でないため）。`$match` が見つからない・シグネチャが違うときは `Lib.rule().matchAt(input, pos)` でインタプリタに落とす。
+  （最初は ABI になるのを嫌ってインタプリタだけにしたが、ユーザーの判断で直接呼ぶほうに切り替えた。予備としてインタプリタを残している）
 - **ライブラリの文法の `Match` の入れ子は、いまはエラー（`NESTED_CAPTURE_FROM_LIBRARY`）。** `Match$Impl` が利用側から見えないため
 
 ## 実装上の注意
@@ -195,7 +197,9 @@ gradle-plugin/               Gradle から適用するためのプラグイン�
 - IR で足したアノテーションは、`declaration.annotations += ...` だけだとクラスファイルには出るが、Kotlin のメタデータの
   「アノテーションあり」のフラグが立たず、別モジュールの FIR が読まない。
   `pluginContext.metadataDeclarationRegistrar.addMetadataVisibleAnnotationsToElement(...)` で登録する。
-  同じ registrar に `registerFunctionAsMetadataVisible` もある（IR で足した関数をメタデータに載せる。いまは使っていない）
+  同じ registrar の `registerFunctionAsMetadataVisible` で、IR で足した関数（`$match`）をメタデータに載せている。
+  載せた関数は利用側では `IR_EXTERNAL_DECLARATION_STUB` のクラスのメンバーとして `functions` から引ける
+- ライブラリから読んだ型と組み込みの型は同じインスタンスとは限らない。シグネチャはクラス名と null 許容で比べる
 - 2.4.20 の IR のアノテーションは `IrAnnotation`。`irAnnotation(constructorSymbol)` で作る（`irCallConstructor` ではない）
 - IR の呼び出しの引数は `arguments[i]` で、dispatch / extension receiver も 0 番目から数える（`matches(<this>, input)`）
 - 2.4.20 にはラムダを作るヘルパーがない。`buildFun`（origin `LOCAL_FUNCTION_FOR_LAMBDA`、名前 `SpecialNames.ANONYMOUS`、
