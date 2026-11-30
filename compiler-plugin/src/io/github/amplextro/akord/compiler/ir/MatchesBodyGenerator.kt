@@ -9,7 +9,8 @@ import org.jetbrains.kotlin.ir.builders.irCall
 import org.jetbrains.kotlin.ir.builders.irEquals
 import org.jetbrains.kotlin.ir.builders.irGet
 import org.jetbrains.kotlin.ir.builders.irInt
-import org.jetbrains.kotlin.ir.builders.irNull
+import org.jetbrains.kotlin.ir.builders.irBoolean
+import org.jetbrains.kotlin.ir.builders.irCallConstructor
 import org.jetbrains.kotlin.ir.builders.irReturn
 import org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin
 import org.jetbrains.kotlin.ir.declarations.IrParameterKind
@@ -29,6 +30,7 @@ import org.jetbrains.kotlin.ir.visitors.IrElementTransformerVoid
 internal class MatchesBodyGenerator(
     private val context: IrPluginContext,
     private val matchers: RuleMatcherGenerator,
+    private val symbols: StateSymbols,
 ) : IrElementTransformerVoid() {
     private val charSequence = CharSequenceSymbols(context)
 
@@ -48,7 +50,8 @@ internal class MatchesBodyGenerator(
                 arguments[0] = irGet(receiver)
                 arguments[1] = irGet(input)
                 arguments[2] = irInt(0)
-                arguments[3] = irNull() // 判定だけなので記録しない
+                // 判定だけなのでキャプチャは記録しない。メモには使う
+                arguments[3] = irCallConstructor(symbols.constructor.symbol, emptyList()).apply { arguments[0] = irBoolean(false) }
             }
             +irReturn(irEquals(end, charSequence.length(this, irGet(input))))
         }

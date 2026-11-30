@@ -47,6 +47,10 @@ internal object AkordErrors : KtDiagnosticsContainer() {
     val UNREACHABLE_RULE by warning0<KtElement>(SourceElementPositioningStrategies.DECLARATION_NAME)
     val UNREACHABLE_ALTERNATIVE by warning0<KtElement>()
 
+    // メモ
+    val MEMOIZE_ON_NON_RULE by error0<KtElement>()
+    val REDUNDANT_MEMOIZE by warning0<KtElement>()
+
     override fun getRendererFactory(): BaseDiagnosticRendererFactory = Renderers
 
     // 引数のあるメッセージは MessageFormat を通るので、シングルクォートは '' と書く
@@ -132,6 +136,8 @@ internal object AkordErrors : KtDiagnosticsContainer() {
                 "This expression can match the empty string, so repeating it would never terminate.",
             )
             it.put(UNREACHABLE_RULE, "This rule is never used: it cannot be reached from the @Start rule.")
+            it.put(MEMOIZE_ON_NON_RULE, "@Memoize can only be applied to a rule: a function returning Rule in a @Grammar or @Ruleset object.")
+            it.put(REDUNDANT_MEMOIZE, "This rule is already memoized: the enclosing object is declared with memoize = true.")
             it.put(
                 UNREACHABLE_ALTERNATIVE,
                 "This alternative is never chosen: an earlier alternative always succeeds wherever this one would, " +

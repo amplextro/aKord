@@ -24,7 +24,7 @@ Kotlin コンパイラプラグイン（K2 / FIR）。コンパイラプラグ�
   再帰する文法を動かす
 - 別モジュールの規則: `@AkordRuleInfo` で性質を渡して解析し、判定はライブラリの `$match` を直接呼ぶ
 - キャプチャ: `interface Match` があれば FIR で `matchEntire(input): Match?` を生やし、checker で型と回数を照合、
-  IR で判定関数に記録（`CaptureLog`）を通して `Match$Impl` を生成する。別の文法の `Match` の入れ子
+  IR で判定関数に記録（`MatchState`）を通して `Match$Impl` を生成する。別の文法の `Match` の入れ子
   （`val uri: Uri.Match`）は、記録をその規則の範囲で絞ったビュー。ライブラリの文法の `Match` も入れ子にできる
 - テスト: 診断（`testData/diagnostics/`）、box（`testData/box/`）、差分（`testData/differential/`）、
   runtime のインタプリタ（`runtime/src/commonTest/`）
@@ -36,9 +36,7 @@ Kotlin コンパイラプラグイン（K2 / FIR）。コンパイラプラグ�
 
 ## 次にやること
 
-この順番で進める（ユーザーと決めた優先順位）。
-
-1. packrat 化
+決めた順番のものは全部終わった。次はユーザーと決める。
 
 ### まだ決めていないこと（勝手に決めずに聞く）
 
@@ -57,6 +55,9 @@ Kotlin コンパイラプラグイン（K2 / FIR）。コンパイラプラグ�
 ./gradlew :compiler-plugin:test -PupdateTestData   # 期待値を実際の出力で上書き
 ```
 
+プラグインのテストには時間制限（既定 2 分）がある。生成コードのバグで終わらなくなっても失敗として返る。
+JUnit の設定で別スレッドで動かしているので、割り込みを確かめない CPU のループでも止まる。`-PtestTimeout=10s` で上書きできる。
+
 `-PupdateTestData` は、期待値を書き換えた回は失敗として報告される。もう一度普通に実行して通ることを確認する。
 書き換わった `<!...!>` マーカーと `.diag.txt`、box テストの `.fir.txt` / `.ir.txt` は必ず目で見て、意図どおりか確かめる。
 
@@ -69,7 +70,7 @@ runtime/                     アノテーション（@Grammar @Ruleset @Start）
   Rule.kt                      Rule（式の木）と DSL。RuleRef は遅延参照
   Matching.kt                  Rule.matches とインタプリタ
   AkordInternalApi.kt          生成コード専用の API（ruleRef）
-  CaptureLog.kt                キャプチャの記録。生成コード専用
+  MatchState.kt                判定 1 回分の状態（キャプチャの記録とメモ）。生成コード専用
 compiler-plugin/
   src/io/github/amplextro/akord/compiler/
     grammar/                 文法モデルと解析。FIR に依存しない普通の Kotlin
@@ -84,11 +85,12 @@ compiler-plugin/
       AkordNames.kt            runtime 側の宣言の ClassId / CallableId
       AkordCheckersExtension.kt checker の登録
       MatchesGenerator.kt      @Grammar の object に matches / matchEntire の宣言を生やす
+      MemoizeChecker.kt        @Memoize の付け方
       CaptureChecker.kt        interface Match の形と、プロパティの型と回数の照合
     ir/                      IR の生成と書き換え。AkordIrGenerationExtension が順番を決めている
       RuleInfoAnnotator.kt        規則に @AkordRuleInfo を付ける。IR の本体を grammar/ のモデルに読み直して解析する
       RuleMatcherGenerator.kt     規則ごとの判定関数 規則名$match を足す。規則の本体の呼び出し木を直接読む
-      CaptureSymbols.kt           CaptureLog まわりのシンボルと、キャプチャの一覧（記録のキー = 規則の完全修飾名）
+      StateSymbols.kt             MatchState まわりのシンボルと、キャプチャの一覧（記録のキー = 規則の完全修飾名）
       MatchEntireGenerator.kt     matchEntire の本体と Match$Impl（IR にしかない実装クラス）。別の文法の Match$Impl も
                                   作るので、先に全部のクラスを用意してから getter を入れる（2 パス）
       LazyRuleCallTransformer.kt  規則の本体の中の規則呼び出し → ruleRef { ... }
@@ -143,6 +145,12 @@ gradle-plugin/               Gradle から適用するためのプラグイン�
 - **別モジュールの規則: ライブラリの `$match` を直接呼ぶ。** ライブラリ側で `registerFunctionAsMetadataVisible` でメタデータに載せ、
   `@Deprecated(HIDDEN)` と `@AkordInternalApi` の両方で利用者から隠す。記録もそのまま渡す。`$match` が見つからない・シグネチャが違うときは `Lib.rule().matchAt(input, pos)` でインタプリタに落とす。
   （最初は ABI になるのを嫌ってインタプリタだけにしたが、ユーザーの判断で直接呼ぶほうに切り替えた。予備としてインタプリタを残している）
+- **メモは規則に付く（`@Memoize`、`@Grammar(memoize = true)` / `@Ruleset(memoize = true)`）。** ユーザー指定にしたのは、単純な文法では
+  気にしなくてよく、欲しいときに付けられるのがちょうどいいから。規則単位にしたのは、`@Ruleset` の一部の規則だけ覚えたいケースがあるから。
+  「呼ぶ側の文法が、呼び出しを全部覚える」案もあったが、粒度が文法全体に限られるので却下。ライブラリの規則を覚えるかはライブラリの作者が決め、
+  呼ぶ側は自分の規則で包めば覚えられる。名前は PEG を知らない人にも通じる `memoize`。
+  「規則ごとのアノテーションはなし」は「どの関数が規則か」の話で、`@Memoize` は規則に付ける任意の飾りなので別物
+- **インタプリタは覚えない。** 素朴なままのほうが、差分テストの答え合わせ役として信用できる
 - **キャプチャの記録のキーは規則の完全修飾名（`lib.Uri.authority`）。** クラスパスの中で一意なので、別モジュールの記録が混ざってもぶつからない
 - **ライブラリの文法の `Match` の入れ子: 実装は利用側で作る。** `Match` は public な interface で、プロパティ名 = 規則名なので、
   キーが分かる。ライブラリの `Match$Impl` を借りない（ABI を増やさない）。中身はライブラリの `$match` が記録する。
@@ -194,8 +202,10 @@ gradle-plugin/               Gradle から適用するためのプラグイン�
   最後に `addFakeOverrides(IrTypeSystemContextImpl(irBuiltIns))`
 - ジェネリックな関数（`nestedSingle<T>`）を IR で呼ぶときは、`typeArguments` だけでなく呼び出し式の型も具体的な型にする
   （`irCall(symbol, 型)`）。`T` のまま残ると IR の検証エラー（`references a type parameter`）になる
-- 生成関数に記録（`CaptureLog?`）を通すとき、null の分岐は生成コードに書かず、runtime の null でも呼べる拡張関数
-  （`mark` / `reset` / `record`）に任せている
+- 判定関数には判定 1 回分の状態（`MatchState`）を必ず渡す。`matches` も作って渡す（記録しない設定で）。
+  `@Memoize` の規則は記録を取らない判定でもメモの表を使うので、null にはできない
+- FIR で読むアノテーションの引数は、省略されてデフォルト値になったものは引数の表に載らない
+  （`getBooleanArgument` が null）。`memoize` は null を false として扱う
 - IR で足したアノテーションは、`declaration.annotations += ...` だけだとクラスファイルには出るが、Kotlin のメタデータの
   「アノテーションあり」のフラグが立たず、別モジュールの FIR が読まない。
   `pluginContext.metadataDeclarationRegistrar.addMetadataVisibleAnnotationsToElement(...)` で登録する。

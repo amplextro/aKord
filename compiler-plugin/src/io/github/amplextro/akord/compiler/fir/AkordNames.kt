@@ -33,11 +33,11 @@ internal object AkordNames {
     /** IR が規則呼び出しを書き換える先の、遅延参照。 */
     val RULE_REF = dsl("ruleRef")
 
-    /** キャプチャの記録と、null でも呼べる操作。生成した判定関数が使う。 */
-    val CAPTURE_LOG = ClassId(PACKAGE, Name.identifier("CaptureLog"))
-    val CAPTURE_MARK = dsl("mark")
-    val CAPTURE_RESET = dsl("reset")
-    val CAPTURE_RECORD = dsl("record")
+    /** 判定 1 回分の状態（キャプチャの記録とメモ）。生成した判定関数が受け渡す。 */
+    val MATCH_STATE = ClassId(PACKAGE, Name.identifier("MatchState"))
+
+    /** 規則の判定結果を覚える。`@Grammar(memoize = true)` / `@Ruleset(memoize = true)` は中の規則全部に付けたのと同じ。 */
+    val MEMOIZE = ClassId(PACKAGE, Name.identifier("Memoize"))
 
     /** 生成コード専用の API の印（RequiresOptIn）。 */
     val INTERNAL_API = ClassId(PACKAGE, Name.identifier("AkordInternalApi"))

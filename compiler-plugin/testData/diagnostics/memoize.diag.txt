@@ -1,0 +1,5 @@
+/memoize.kt:10:5: error: @Memoize can only be applied to a rule: a function returning Rule in a @Grammar or @Ruleset object.
+
+/memoize.kt:20:5: warning: This rule is already memoized: the enclosing object is declared with memoize = true.
+
+/memoize.kt:24:1: error: @Memoize can only be applied to a rule: a function returning Rule in a @Grammar or @Ruleset object.

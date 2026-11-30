@@ -88,6 +88,12 @@ tasks.test {
 
     systemProperty("idea.ignore.disabled.plugins", "true")
     systemProperty("idea.home.path", rootDir)
+
+    // 生成コードのバグ（メモが効かない、ループが止まらないなど）でテストが終わらなくなるのを防ぐ。
+    // 割り込みを確かめない CPU のループも止められるよう、テストを別スレッドで動かして時間切れで失敗にする。
+    // -PtestTimeout=10s のように上書きできる
+    systemProperty("junit.jupiter.execution.timeout.default", providers.gradleProperty("testTimeout").getOrElse("2m"))
+    systemProperty("junit.jupiter.execution.timeout.thread.mode.default", "SEPARATE_THREAD")
 }
 
 kotlin {

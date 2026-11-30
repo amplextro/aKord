@@ -16,6 +16,7 @@ import org.jetbrains.kotlin.ir.builders.declarations.addValueParameter
 import org.jetbrains.kotlin.ir.builders.declarations.buildClass
 import org.jetbrains.kotlin.ir.builders.declarations.buildFun
 import org.jetbrains.kotlin.ir.builders.irBlockBody
+import org.jetbrains.kotlin.ir.builders.irBoolean
 import org.jetbrains.kotlin.ir.builders.irCall
 import org.jetbrains.kotlin.ir.builders.irCallConstructor
 import org.jetbrains.kotlin.ir.builders.irDelegatingConstructorCall
@@ -61,9 +62,9 @@ import org.jetbrains.kotlin.name.SpecialNames
  * [MatchesGenerator] が生やした `matchEntire(input)` に本体を入れ、`Match` の実装クラス `Match$Impl` を足す。
  *
  * ```
- * val log = CaptureLog()
- * if (start$match(input, 0, log) != input.length) return null
- * return Match$Impl(input, log, 0, input.length)
+ * val state = MatchState(recording = true)
+ * if (start$match(input, 0, state) != input.length) return null
+ * return Match$Impl(input, state, 0, input.length)
  * ```
  *
  * `Match$Impl` は記録のうち `from`〜`to` の範囲を見るビュー。各プロパティの getter は、getter が呼ばれたときに
@@ -76,14 +77,14 @@ import org.jetbrains.kotlin.name.SpecialNames
 internal class MatchEntireGenerator(
     private val context: IrPluginContext,
     private val matchers: RuleMatcherGenerator,
-    private val capture: CaptureSymbols,
+    private val symbols: StateSymbols,
     private val captures: CaptureTable,
 ) : IrElementTransformerVoid() {
     private val irBuiltIns = context.irBuiltIns
     private val intType = irBuiltIns.intType
     private val charSequence = CharSequenceSymbols(context)
     private val charSequenceType = irBuiltIns.charSequenceClass.owner.defaultType
-    private val logType = capture.logClass.owner.defaultType
+    private val stateType = symbols.stateType
 
     /** 文法 → その `Match$Impl`。 */
     private val implementations = LinkedHashMap<IrClass, Implementation>()
@@ -121,21 +122,23 @@ internal class MatchEntireGenerator(
         val input = declaration.parameters.single { it.kind == IrParameterKind.Regular }
 
         declaration.body = DeclarationIrBuilder(context, declaration.symbol).irBlockBody {
-            val log = irTemporary(irCallConstructor(capture.constructor.symbol, emptyList()), "log")
+            val state = irTemporary(irCallConstructor(symbols.constructor.symbol, emptyList()).apply {
+                arguments[0] = irBoolean(true) // キャプチャを記録する
+            }, "state")
             val length = irTemporary(charSequence.length(this, irGet(input)), "length")
             val end = irCall(matcher.symbol).apply {
                 arguments[0] = irGet(receiver)
                 arguments[1] = irGet(input)
                 arguments[2] = irInt(0)
-                arguments[3] = irGet(log)
+                arguments[3] = irGet(state)
             }
             +irIfThen(irBuiltIns.unitType, irNotEquals(end, irGet(length)), irReturn(irNull()))
-            +irReturn(implementation.create(this, irGet(input), irGet(log), irInt(0), irGet(length)))
+            +irReturn(implementation.create(this, irGet(input), irGet(state), irInt(0), irGet(length)))
         }
         return declaration
     }
 
-    /** `class Match$Impl(input: CharSequence, log: CaptureLog, from: Int, to: Int) : Match`。プロパティはまだ空。 */
+    /** `class Match$Impl(input: CharSequence, state: MatchState, from: Int, to: Int) : Match`。プロパティはまだ空。 */
     private fun declareImplementation(holder: IrClass, match: IrClass, implName: Name): Implementation {
         val impl = context.irFactory.buildClass {
             name = implName
@@ -149,7 +152,7 @@ internal class MatchEntireGenerator(
         impl.superTypes = listOf(match.defaultType)
         impl.createThisReceiverParameter()
 
-        val fields = listOf(INPUT to charSequenceType, LOG to logType, FROM to intType, TO to intType)
+        val fields = listOf(INPUT to charSequenceType, STATE to stateType, FROM to intType, TO to intType)
             .map { (name, type) -> impl.addField(name, type, DescriptorVisibilities.PRIVATE) }
         val constructor = impl.addConstructor {
             isPrimary = true
@@ -167,8 +170,8 @@ internal class MatchEntireGenerator(
     }
 
     /**
-     * `override val major: String get() = log.single(id, input, from, to)`。
-     * 入れ子なら `override val uri: Uri.Match get() = log.nestedSingle(id, from, to) { s, e -> Uri.Match$Impl(input, log, s, e) }`。
+     * `override val major: String get() = state.single(id, input, from, to)`。
+     * 入れ子なら `override val uri: Uri.Match get() = state.nestedSingle(id, from, to) { s, e -> Uri.Match$Impl(input, state, s, e) }`。
      */
     private fun addCaptureProperty(implementation: Implementation, entry: CaptureEntry) {
         val impl = implementation.cls
@@ -185,13 +188,13 @@ internal class MatchEntireGenerator(
         getter.overriddenSymbols = listOf(overridden.symbol)
         getter.parameters += getter.createDispatchReceiverParameterWithClassParent()
         val self = getter.dispatchReceiverParameter!!
-        val (input, log, from, to) = implementation.fields
+        val (input, state, from, to) = implementation.fields
 
         getter.body = DeclarationIrBuilder(context, getter.symbol).irBlockBody {
             fun field(field: IrField) = irGetField(irGet(self), field)
             // 入れ子の読み出しはジェネリック（`nestedSingle<T>`）なので、呼び出し式の型も具体的な型にしておく
-            val read = irCall(capture.readerFor(entry), overridden.returnType).apply {
-                arguments[0] = field(log)
+            val read = irCall(symbols.readerFor(entry), overridden.returnType).apply {
+                arguments[0] = field(state)
                 arguments[1] = irString(entry.key)
                 val nested = entry.nested
                 if (nested == null) {
@@ -209,7 +212,7 @@ internal class MatchEntireGenerator(
         }
     }
 
-    /** `{ s: Int, e: Int -> Uri.Match$Impl(this.input, this.log, s, e) }`。2.4.20 にはラムダを作るヘルパーがないので手で組む。 */
+    /** `{ s: Int, e: Int -> Uri.Match$Impl(this.input, this.state, s, e) }`。2.4.20 にはラムダを作るヘルパーがないので手で組む。 */
     private fun IrBuilderWithScope.createLambda(
         parent: IrSimpleFunction,
         target: Implementation,
@@ -229,8 +232,8 @@ internal class MatchEntireGenerator(
         val start = lambda.addValueParameter(FROM, intType)
         val end = lambda.addValueParameter(TO, intType)
         lambda.body = DeclarationIrBuilder(context, lambda.symbol).irBlockBody {
-            val (input, log) = outer.fields
-            +irReturn(target.create(this, irGetField(irGet(self), input), irGetField(irGet(self), log), irGet(start), irGet(end)))
+            val (input, state) = outer.fields
+            +irReturn(target.create(this, irGetField(irGet(self), input), irGetField(irGet(self), state), irGet(start), irGet(end)))
         }
         val type = irBuiltIns.functionN(2).typeWith(intType, intType, resultType)
         return IrFunctionExpressionImpl(startOffset, endOffset, type, lambda, IrStatementOrigin.LAMBDA)
@@ -244,10 +247,10 @@ internal class MatchEntireGenerator(
     private fun IrClass.isInModule(module: IrModuleFragment): Boolean = fileOrNull?.module == module
 
     private class Implementation(val cls: IrClass, val constructor: IrConstructor, val fields: List<IrField>) {
-        fun create(builder: IrBuilderWithScope, input: IrExpression, log: IrExpression, from: IrExpression, to: IrExpression) =
+        fun create(builder: IrBuilderWithScope, input: IrExpression, state: IrExpression, from: IrExpression, to: IrExpression) =
             builder.irCallConstructor(constructor.symbol, emptyList()).apply {
                 arguments[0] = input
-                arguments[1] = log
+                arguments[1] = state
                 arguments[2] = from
                 arguments[3] = to
             }
@@ -255,7 +258,7 @@ internal class MatchEntireGenerator(
 
     private companion object {
         val INPUT: Name = Name.identifier("input")
-        val LOG: Name = Name.identifier("log")
+        val STATE: Name = Name.identifier("state")
         val FROM: Name = Name.identifier("from")
         val TO: Name = Name.identifier("to")
     }

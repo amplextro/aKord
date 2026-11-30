@@ -15,7 +15,6 @@ import org.jetbrains.kotlin.ir.types.classFqName
 import org.jetbrains.kotlin.ir.types.classOrNull
 import org.jetbrains.kotlin.ir.types.isMarkedNullable
 import org.jetbrains.kotlin.ir.types.makeNotNull
-import org.jetbrains.kotlin.ir.types.makeNullable
 import org.jetbrains.kotlin.ir.types.typeOrNull
 import org.jetbrains.kotlin.ir.util.constructors
 import org.jetbrains.kotlin.ir.util.defaultType
@@ -26,15 +25,21 @@ import org.jetbrains.kotlin.ir.util.kotlinFqName
 import org.jetbrains.kotlin.ir.util.parentAsClass
 import org.jetbrains.kotlin.ir.util.parentClassOrNull
 
-/** runtime の `CaptureLog` まわり。 */
-internal class CaptureSymbols(
-    val logClass: IrClassSymbol,
-    val mark: IrSimpleFunctionSymbol,
-    val reset: IrSimpleFunctionSymbol,
-    val record: IrSimpleFunctionSymbol,
-) {
-    val nullableLogType: IrType = logClass.owner.defaultType.makeNullable()
-    val constructor = logClass.owner.constructors.single { it.parameters.isEmpty() }
+/** runtime の `MatchState`（判定 1 回分の状態: キャプチャの記録とメモ）まわり。 */
+internal class StateSymbols(val stateClass: IrClassSymbol) {
+    private val owner = stateClass.owner
+    val stateType: IrType = owner.defaultType
+
+    /** `MatchState(recording)` */
+    val constructor = owner.constructors.single()
+
+    val mark = member("mark")
+    val reset = member("reset")
+    val record = member("record")
+    val recall = member("recall")
+    val memoize = member("memoize")
+
+    private fun member(name: String): IrSimpleFunctionSymbol = owner.functions.single { it.name.asString() == name }.symbol
 
     /** 型の形に合わせた読み出し。`String` なら `single` / `optional` / `all`、入れ子なら `nestedSingle` など。 */
     fun readerFor(capture: CaptureEntry): IrSimpleFunctionSymbol {
@@ -43,20 +48,12 @@ internal class CaptureSymbols(
             CaptureKind.OPTIONAL -> "optional"
             CaptureKind.LIST -> "all"
         }
-        val qualified = if (capture.nested == null) name else "nested" + name.replaceFirstChar(Char::uppercase)
-        return logClass.owner.functions.single { it.name.asString() == qualified }.symbol
+        return member(if (capture.nested == null) name else "nested" + name.replaceFirstChar(Char::uppercase))
     }
 
     companion object {
-        fun find(context: IrPluginContext): CaptureSymbols? {
-            val finder = context.finderForBuiltins()
-            return CaptureSymbols(
-                logClass = finder.findClass(AkordNames.CAPTURE_LOG) ?: return null,
-                mark = finder.findFunctions(AkordNames.CAPTURE_MARK).singleOrNull() ?: return null,
-                reset = finder.findFunctions(AkordNames.CAPTURE_RESET).singleOrNull() ?: return null,
-                record = finder.findFunctions(AkordNames.CAPTURE_RECORD).singleOrNull() ?: return null,
-            )
-        }
+        fun find(context: IrPluginContext): StateSymbols? =
+            context.finderForBuiltins().findClass(AkordNames.MATCH_STATE)?.let(::StateSymbols)
     }
 }
 

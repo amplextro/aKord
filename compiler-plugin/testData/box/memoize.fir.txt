@@ -1,0 +1,70 @@
+FILE: memoize.kt
+    @R|io/github/amplextro/akord/Grammar|() public final object Nested : R|kotlin/Any| {
+        private constructor(): R|Nested| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|io/github/amplextro/akord/Start|() public final fun start(): R|io/github/amplextro/akord/Rule| {
+            ^start this@R|/Nested|.R|/Nested.expr|()
+        }
+
+        @R|io/github/amplextro/akord/Memoize|() public final fun expr(): R|io/github/amplextro/akord/Rule| {
+            ^expr R|io/github/amplextro/akord/lit|(Char(()).R|io/github/amplextro/akord/plus|(this@R|/Nested|.R|/Nested.expr|()).R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/lit|(Char()))).R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/lit|(Char(a))).R|io/github/amplextro/akord/or|(R|io/github/amplextro/akord/lit|(Char(()).R|io/github/amplextro/akord/plus|(this@R|/Nested|.R|/Nested.expr|()).R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/lit|(Char()))).R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/lit|(Char(b)))).R|io/github/amplextro/akord/or|(R|io/github/amplextro/akord/lit|(Char(x)))
+        }
+
+        public final fun matches(input: R|kotlin/CharSequence|): R|kotlin/Boolean|
+
+    }
+    @R|io/github/amplextro/akord/Grammar|(memoize = Boolean(true) [evaluated = Boolean(true)]) public final object Replay : R|kotlin/Any| {
+        private constructor(): R|Replay| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|io/github/amplextro/akord/Start|() public final fun start(): R|io/github/amplextro/akord/Rule| {
+            ^start this@R|/Replay|.R|/Replay.item|().R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/lit|(Char(!))).R|io/github/amplextro/akord/or|(this@R|/Replay|.R|/Replay.item|().R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/lit|(Char(?))))
+        }
+
+        public final fun item(): R|io/github/amplextro/akord/Rule| {
+            ^item this@R|/Replay|.R|/Replay.word|().R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/many|(R|io/github/amplextro/akord/lit|(Char(,)).R|io/github/amplextro/akord/plus|(this@R|/Replay|.R|/Replay.word|())))
+        }
+
+        public final fun word(): R|io/github/amplextro/akord/Rule| {
+            ^word R|io/github/amplextro/akord/some|(R|io/github/amplextro/akord/charIn|(Char(a).R|kotlin/Char.rangeTo|(Char(z))))
+        }
+
+        public abstract interface Match : R|kotlin/Any| {
+            public abstract val item: R|kotlin/String|
+                public get(): R|kotlin/String|
+
+            public abstract val word: R|kotlin/collections/List<kotlin/String>|
+                public get(): R|kotlin/collections/List<kotlin/String>|
+
+        }
+
+        public final fun matches(input: R|kotlin/CharSequence|): R|kotlin/Boolean|
+
+        public final fun matchEntire(input: R|kotlin/CharSequence|): R|Replay.Match?|
+
+    }
+    private final fun expect(name: R|kotlin/String|, actual: R|kotlin/Any?|, expected: R|kotlin/Any?|): R|kotlin/String?| {
+        ^expect when () {
+            ==(R|<local>/actual|, R|<local>/expected|) ->  {
+                Null(null)
+            }
+            else ->  {
+                <strcat>(R|<local>/name|, String(: expected ), R|<local>/expected|, String( but was ), R|<local>/actual|)
+            }
+        }
+
+    }
+    public final fun box(): R|kotlin/String| {
+        lval depth: R|kotlin/Int| = Int(200)
+        lval deep: R|kotlin/String| = String(().R|kotlin/text/repeat|(R|<local>/depth|).R|kotlin/String.plus|(String(x)).R|kotlin/String.plus|(String()b).R|kotlin/text/repeat|(R|<local>/depth|))
+        lval replay: R|Replay.Match| = Q|Replay|.R|/Replay.matchEntire|(String(ab,cd?)) ?: ^box String(Replay should match)
+        lval problems: R|kotlin/collections/List<kotlin/String>| = R|kotlin/collections/listOfNotNull|<R|kotlin/String|>(vararg(R|/expect|(String(deep), Q|Nested|.R|/Nested.matches|(R|<local>/deep|), Boolean(true)), R|/expect|(String(deep mismatch), Q|Nested|.R|/Nested.matches|(R|<local>/deep|.R|kotlin/text/dropLast|(Int(1)).R|kotlin/String.plus|(String(c))), Boolean(false)), R|/expect|(String(item), R|<local>/replay|.R|/Replay.Match.item|, String(ab,cd)), R|/expect|(String(word), R|<local>/replay|.R|/Replay.Match.word|, R|kotlin/collections/listOf|<R|kotlin/String|>(vararg(String(ab), String(cd)))), R|/expect|(String(first alternative), Q|Replay|.R|/Replay.matchEntire|(String(ab!))?.{ $subj$.R|/Replay.Match.word| }, R|kotlin/collections/listOf|<R|kotlin/String|>(String(ab)))))
+        ^box R|<local>/problems|.R|kotlin/collections/joinToString|<R|kotlin/String|>(String(
+)).R|kotlin/text/ifEmpty|<R|kotlin/String|, R|kotlin/String|>(<L> = ifEmpty@fun <anonymous>(): R|kotlin/String| <inline=Inline, kind=AT_MOST_ONCE>  {
+            ^ String(OK)
+        }
+        )
+    }

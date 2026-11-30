@@ -24,7 +24,7 @@ class AkordIrGenerationExtension : IrGenerationExtension {
         // runtime が古くて見つからないときは、何もしない（FIR 側で規則を使っている時点で runtime は必ずある）
         val ruleRef = finder.findFunctions(AkordNames.RULE_REF).singleOrNull() ?: return
 
-        val capture = CaptureSymbols.find(pluginContext) ?: return
+        val symbols = StateSymbols.find(pluginContext) ?: return
         val ruleInfo = finder.findClass(AkordNames.RULE_INFO) ?: return
         val matchAt = finder.findFunctions(AkordNames.MATCH_AT).singleOrNull() ?: return
 
@@ -35,10 +35,10 @@ class AkordIrGenerationExtension : IrGenerationExtension {
         val captures = CaptureTable()
         moduleFragment.allClasses().forEach(captures::register)
 
-        val matchers = RuleMatcherGenerator(pluginContext, capture, captures, matchAt)
+        val matchers = RuleMatcherGenerator(pluginContext, symbols, captures, matchAt)
         matchers.generate(moduleFragment)
-        moduleFragment.transform(MatchesBodyGenerator(pluginContext, matchers), null)
-        val matchEntire = MatchEntireGenerator(pluginContext, matchers, capture, captures)
+        moduleFragment.transform(MatchesBodyGenerator(pluginContext, matchers, symbols), null)
+        val matchEntire = MatchEntireGenerator(pluginContext, matchers, symbols, captures)
         matchEntire.generateImplementations(moduleFragment)
         moduleFragment.transform(matchEntire, null)
         moduleFragment.transform(LazyRuleCallTransformer(pluginContext, ruleRef), null)

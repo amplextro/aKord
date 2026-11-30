@@ -7,6 +7,8 @@ import io.github.amplextro.akord.*
 
 @Ruleset
 object Parts {
+    // 覚えるかどうかはライブラリ側が決める。利用側の生成コードから呼ばれても覚える
+    @Memoize
     fun digit(): Rule = charIn('0'..'9')
     fun sign(): Rule = opt(lit('-') or lit('+'))
     fun word(): Rule = some(charIn('a'..'b')) + notAhead(lit('!'))

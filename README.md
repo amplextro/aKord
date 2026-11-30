@@ -77,6 +77,30 @@ VersionCode.matches("1.20.3") // true
 書き換えて、判定の途中で必要になるまで展開を遅らせている。
 `ruleRef` は生成コードのための API なので、`@AkordInternalApi`（opt-in 必須）で直接は使えないようにしてある。
 
+### 結果を覚える（メモ化）
+
+PEG の判定は、選択の前の選択肢が途中まで同じ規則を使ってから失敗すると、後ろの選択肢が同じ位置でその規則をやり直す。
+これが入れ子で重なると、入力長に対して指数時間になる。規則に `@Memoize` を付けると、1 回の判定の中で
+同じ位置でのその規則の結果を覚えておき、二度目からは判定しない（packrat パーサーと同じ仕組み）。
+
+```kotlin
+@Ruleset
+object Inline {
+    @Memoize            // この規則だけ覚える
+    fun emphasis(): Rule = ...
+}
+
+@Grammar(memoize = true) // 中の規則を全部覚える
+object Doc { ... }
+```
+
+- 覚えるぶんメモリ（規則の数 × 入力長）と表を引く手間がかかるので、単純な文法では付けないほうが速い。必要な規則にだけ付ける
+- `@Ruleset(memoize = true)` も同じ意味
+- 覚えるのは規則の側。どこから呼ばれても、その規則の結果は覚えられる。別モジュールの規則を覚えるかどうかはライブラリの作者が決める。
+  呼ぶ側で覚えたいときは、自分の規則で包む（`@Memoize fun inline() = lib.Markdown.inline()`）
+- キャプチャとも組み合わせられる（覚えた結果を使うときは、そのとき記録したキャプチャも積み直す）
+- `Rule` の値をインタプリタで判定するとき（`VersionCode.code().matches(s)`）は覚えない
+
 ### 別モジュールの規則
 
 コンパイル済みライブラリの `@Ruleset` の規則や `@Grammar` の `@Start` も、同じモジュールの規則と同じように呼べる。
@@ -165,6 +189,7 @@ HttpsUrl.matchEntire(s)?.uri?.authority
 - 再帰する文法
 - キャプチャ（`interface Match` と `matchEntire`。別の文法の `Match` の入れ子も）
 - 別モジュール（コンパイル済みライブラリ）の規則の参照
+- 結果のメモ化（`@Memoize`、`memoize = true`）
 - FIR checker によるコンパイル時の診断:
 
 | 診断 | 内容 |
@@ -187,17 +212,17 @@ HttpsUrl.matchEntire(s)?.uri?.authority
 | `UNKNOWN_CAPTURE` / `INVALID_CAPTURE_TYPE` | `Match` のプロパティ名がその文法の規則名でない / 型が `String`・`String?`・`List<String>`（`String` の代わりに別の文法の `Match` も可）でない |
 | `INVALID_NESTED_CAPTURE` | 別の文法の `Match` を型にした規則の本体が、その文法の `@Start` の呼び出しそのものでない |
 | `INVALID_MATCH_DECLARATION` | `Match` が interface でない、他の型を継承している、`val` 以外のメンバーがある |
+| `MEMOIZE_ON_NON_RULE` / `REDUNDANT_MEMOIZE`（警告） | `@Memoize` を規則でない関数に付けている / `memoize = true` の中の規則に重ねて付けている |
 | `MATCH_ENTIRE_IS_GENERATED` | `@Grammar` の中に `matchEntire` という関数を書いている（`matches` と同じく予約名） |
 
 ## まだないもの
 
-- packrat 化（結果のメモ化）。いまは選択の失敗が重なる文法で、入力長に対して指数時間になりうる
 - IDE 上での動作確認
 - JS / Native ターゲット（テンプレから一時的に外してある）
 
 ## モジュール
 
-- `runtime` — アノテーション、DSL、`matches` のインタプリタ、キャプチャの記録（`CaptureLog`、生成コード専用）
+- `runtime` — アノテーション、DSL、`matches` のインタプリタ、判定 1 回分の状態（`MatchState`: キャプチャの記録とメモ。生成コード専用）
 - `compiler-plugin` — プラグイン本体
   - `grammar/` — 文法モデルと解析（nullable、左再帰、到達可能性、死んだ選択肢、マッチの回数）。FIR に依存しない
   - `fir/` — FIR から文法モデルを取り出す部分と checker、診断の定義、`matches` / `matchEntire` の宣言の生成
