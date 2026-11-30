@@ -29,6 +29,7 @@ internal object AkordErrors : KtDiagnosticsContainer() {
     val INVALID_CAPTURE_TYPE by error0<KtElement>()
     val CAPTURE_TYPE_TOO_NARROW by error3<KtElement, String, String, String>()
     val CAPTURE_TYPE_TOO_WIDE by warning3<KtElement, String, String, String>()
+    val INVALID_NESTED_CAPTURE by error2<KtElement, String, String>()
 
     // 規則の形
     val INVALID_RULE_DECLARATION by error1<KtElement, String>(SourceElementPositioningStrategies.DECLARATION_NAME)
@@ -69,7 +70,16 @@ internal object AkordErrors : KtDiagnosticsContainer() {
                 "''{0}'' is not a rule of this grammar. A property of Match must have the name of a rule declared in the same grammar.",
                 TO_STRING,
             )
-            it.put(INVALID_CAPTURE_TYPE, "A property of Match must be String, String? or List<String>.")
+            it.put(
+                INVALID_CAPTURE_TYPE,
+                "A property of Match must be String, String? or List<String>, or the same with the Match of another grammar instead of String.",
+            )
+            it.put(
+                INVALID_NESTED_CAPTURE,
+                "To capture ''{0}'' as the Match of ''{1}'', the body of rule ''{0}'' must be just a call to the @Start rule of ''{1}''.",
+                TO_STRING,
+                TO_STRING,
+            )
             it.put(
                 CAPTURE_TYPE_TOO_NARROW,
                 "Rule ''{0}'' matches {1}, so declare it as {2}.",

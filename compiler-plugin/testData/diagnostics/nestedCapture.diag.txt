@@ -1,0 +1,9 @@
+/nestedCapture.kt:36:20: warning: Rule 'first' matches exactly once, so it can be declared as Word.Match.
+
+/nestedCapture.kt:38:19: error: Rule 'tail' matches at most once, so declare it as Word.Match?.
+
+/nestedCapture.kt:39:25: error: To capture 'punctuated' as the Match of 'Word', the body of rule 'punctuated' must be just a call to the @Start rule of 'Word'.
+
+/nestedCapture.kt:52:21: error: A property of Match must be String, String? or List<String>, or the same with the Match of another grammar instead of String.
+
+/nestedCapture.kt:54:20: error: To capture 'start' as the Match of 'Word', the body of rule 'start' must be just a call to the @Start rule of 'Word'.

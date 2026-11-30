@@ -65,9 +65,10 @@ internal object GrammarChecker : FirRegularClassChecker(MppCheckerKind.Common) {
         }
         if (isGrammar && startRules.size == 1) {
             val start = startRules.single().symbol.callableId
-            CaptureChecker.checkCounts(
+            CaptureChecker.checkAgainstGrammar(
                 captures,
                 ruleIdOf = { name -> extractor.ruleFunctions.firstOrNull { it.name == name }?.symbol?.callableId },
+                bodyOf = { grammar.rules[it]?.body },
                 counts = analysis.matchCounts(start),
             )
             for (rule in analysis.findUnreachableRules(start)) {

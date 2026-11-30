@@ -7,12 +7,14 @@ import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.descriptors.Modality
+import org.jetbrains.kotlin.ir.builders.IrBuilderWithScope
 import org.jetbrains.kotlin.ir.builders.declarations.addConstructor
 import org.jetbrains.kotlin.ir.builders.declarations.addField
 import org.jetbrains.kotlin.ir.builders.declarations.addGetter
 import org.jetbrains.kotlin.ir.builders.declarations.addProperty
 import org.jetbrains.kotlin.ir.builders.declarations.addValueParameter
 import org.jetbrains.kotlin.ir.builders.declarations.buildClass
+import org.jetbrains.kotlin.ir.builders.declarations.buildFun
 import org.jetbrains.kotlin.ir.builders.irBlockBody
 import org.jetbrains.kotlin.ir.builders.irCall
 import org.jetbrains.kotlin.ir.builders.irCallConstructor
@@ -27,13 +29,18 @@ import org.jetbrains.kotlin.ir.builders.irReturn
 import org.jetbrains.kotlin.ir.builders.irSetField
 import org.jetbrains.kotlin.ir.builders.irTemporary
 import org.jetbrains.kotlin.ir.declarations.IrClass
+import org.jetbrains.kotlin.ir.declarations.IrConstructor
 import org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin
 import org.jetbrains.kotlin.ir.declarations.IrField
 import org.jetbrains.kotlin.ir.declarations.IrParameterKind
-import org.jetbrains.kotlin.ir.declarations.IrProperty
 import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
+import org.jetbrains.kotlin.ir.declarations.IrValueDeclaration
+import org.jetbrains.kotlin.ir.expressions.IrExpression
+import org.jetbrains.kotlin.ir.expressions.IrStatementOrigin
+import org.jetbrains.kotlin.ir.expressions.impl.IrFunctionExpressionImpl
 import org.jetbrains.kotlin.ir.expressions.impl.IrInstanceInitializerCallImpl
 import org.jetbrains.kotlin.ir.types.IrTypeSystemContextImpl
+import org.jetbrains.kotlin.ir.types.typeWith
 import org.jetbrains.kotlin.ir.util.addFakeOverrides
 import org.jetbrains.kotlin.ir.util.constructors
 import org.jetbrains.kotlin.ir.util.createDispatchReceiverParameterWithClassParent
@@ -44,19 +51,23 @@ import org.jetbrains.kotlin.ir.util.hasAnnotation
 import org.jetbrains.kotlin.ir.util.parentAsClass
 import org.jetbrains.kotlin.ir.visitors.IrElementTransformerVoid
 import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.name.SpecialNames
 
 /**
- * [MatchesGenerator] が生やした `matchEntire(input)` に本体を入れる。
+ * [MatchesGenerator] が生やした `matchEntire(input)` に本体を入れ、`Match` の実装クラス `Match$Impl` を足す。
  *
  * ```
  * val log = CaptureLog()
  * if (start$match(input, 0, log) != input.length) return null
- * return Match$Impl(input, log)
+ * return Match$Impl(input, log, 0, input.length)
  * ```
  *
- * `Match` の実装クラス `Match$Impl` も IR で足す。各プロパティの getter は、記録から自分の規則の分を読む
- * （型に合わせて `single` / `optional` / `all`）。読むのは getter が呼ばれたときなので、使わないキャプチャの文字列は作らない。
- * 実装クラスは IR にしかないので、ユーザーからは `Match` としてしか見えない。
+ * `Match$Impl` は記録のうち `from`〜`to` の範囲を見るビュー。各プロパティの getter は、getter が呼ばれたときに
+ * 自分の規則の分を読む（使わないキャプチャの文字列は作らない）。入れ子（`val uri: Uri.Match`）の getter は、
+ * 規則 `uri` がマッチした範囲ごとに `Uri.Match$Impl` を作る。
+ *
+ * 別の文法の `Match$Impl` も作るので、先に全部のクラスとコンストラクタを用意してから getter を入れる（2 パス）。
+ * 同じ理由でクラスは public にしている。IR にしかないクラスなので、Kotlin のコードからは `Match` としてしか見えない。
  */
 internal class MatchEntireGenerator(
     private val context: IrPluginContext,
@@ -65,9 +76,25 @@ internal class MatchEntireGenerator(
     private val captures: CaptureTable,
 ) : IrElementTransformerVoid() {
     private val irBuiltIns = context.irBuiltIns
+    private val intType = irBuiltIns.intType
     private val charSequence = CharSequenceSymbols(context)
     private val charSequenceType = irBuiltIns.charSequenceClass.owner.defaultType
     private val logType = capture.logClass.owner.defaultType
+
+    /** 文法 → その `Match$Impl`。 */
+    private val implementations = LinkedHashMap<IrClass, Implementation>()
+
+    /** `Match` を持つ全部の文法に `Match$Impl` を足す。`matchEntire` の本体はこのあと [visitSimpleFunction] で入れる。 */
+    fun generateImplementations() {
+        for (grammar in captures.grammars) {
+            val match = grammar.matchInterface() ?: continue
+            implementations[grammar] = declareImplementation(grammar, match)
+        }
+        for ((grammar, implementation) in implementations) {
+            for (entry in captures.capturesOf(grammar)) addCaptureProperty(implementation, entry)
+            implementation.cls.addFakeOverrides(IrTypeSystemContextImpl(irBuiltIns))
+        }
+    }
 
     override fun visitSimpleFunction(declaration: IrSimpleFunction): IrSimpleFunction {
         val origin = declaration.origin
@@ -78,35 +105,32 @@ internal class MatchEntireGenerator(
         // @Start がない、Match がおかしいなどのときは checker がエラーにしていて、ここまで来ない
         val start = grammar.functions.singleOrNull { it.hasAnnotation(AkordNames.START) } ?: return declaration
         val matcher = matchers.matcherOf(start) ?: return declaration
-        val match = grammar.matchInterface() ?: return declaration
+        val implementation = implementations[grammar] ?: return declaration
         val receiver = declaration.dispatchReceiverParameter ?: return declaration
         val input = declaration.parameters.single { it.kind == IrParameterKind.Regular }
-        val impl = buildImplementation(grammar, match)
 
         declaration.body = DeclarationIrBuilder(context, declaration.symbol).irBlockBody {
             val log = irTemporary(irCallConstructor(capture.constructor.symbol, emptyList()), "log")
+            val length = irTemporary(charSequence.length(this, irGet(input)), "length")
             val end = irCall(matcher.symbol).apply {
                 arguments[0] = irGet(receiver)
                 arguments[1] = irGet(input)
                 arguments[2] = irInt(0)
                 arguments[3] = irGet(log)
             }
-            +irIfThen(irBuiltIns.unitType, irNotEquals(end, charSequence.length(this, irGet(input))), irReturn(irNull()))
-            +irReturn(irCallConstructor(impl.constructors.single().symbol, emptyList()).apply {
-                arguments[0] = irGet(input)
-                arguments[1] = irGet(log)
-            })
+            +irIfThen(irBuiltIns.unitType, irNotEquals(end, irGet(length)), irReturn(irNull()))
+            +irReturn(implementation.create(this, irGet(input), irGet(log), irInt(0), irGet(length)))
         }
         return declaration
     }
 
-    /** `private class Match$Impl(input: CharSequence, log: CaptureLog) : Match` */
-    private fun buildImplementation(grammar: IrClass, match: IrClass): IrClass {
+    /** `class Match$Impl(input: CharSequence, log: CaptureLog, from: Int, to: Int) : Match`。プロパティはまだ空。 */
+    private fun declareImplementation(grammar: IrClass, match: IrClass): Implementation {
         val impl = context.irFactory.buildClass {
             name = Name.identifier("Match\$Impl")
             kind = ClassKind.CLASS
             modality = Modality.FINAL
-            visibility = DescriptorVisibilities.PRIVATE
+            visibility = DescriptorVisibilities.PUBLIC
             origin = IrDeclarationOrigin.GeneratedByPlugin(MatchesGenerator.MatchEntireKey)
         }
         impl.parent = grammar
@@ -114,55 +138,107 @@ internal class MatchEntireGenerator(
         impl.superTypes = listOf(match.defaultType)
         impl.createThisReceiverParameter()
 
-        val inputField = impl.addField(INPUT, charSequenceType, DescriptorVisibilities.PRIVATE)
-        val logField = impl.addField(LOG, logType, DescriptorVisibilities.PRIVATE)
-
+        val fields = listOf(INPUT to charSequenceType, LOG to logType, FROM to intType, TO to intType)
+            .map { (name, type) -> impl.addField(name, type, DescriptorVisibilities.PRIVATE) }
         val constructor = impl.addConstructor {
             isPrimary = true
             returnType = impl.defaultType
         }
-        val inputParameter = constructor.addValueParameter(INPUT, charSequenceType)
-        val logParameter = constructor.addValueParameter(LOG, logType)
+        val parameters = fields.map { constructor.addValueParameter(it.name, it.type) }
         constructor.body = DeclarationIrBuilder(context, constructor.symbol).irBlockBody {
             +irDelegatingConstructorCall(irBuiltIns.anyClass.owner.constructors.single())
             +IrInstanceInitializerCallImpl(startOffset, endOffset, impl.symbol, irBuiltIns.unitType)
-            +irSetField(irGet(impl.thisReceiver!!), inputField, irGet(inputParameter))
-            +irSetField(irGet(impl.thisReceiver!!), logField, irGet(logParameter))
+            fields.zip(parameters).forEach { (field, parameter) ->
+                +irSetField(irGet(impl.thisReceiver!!), field, irGet(parameter))
+            }
         }
-
-        for ((property, id) in captures.capturesOf(grammar)) {
-            addCaptureProperty(impl, property, id, inputField, logField)
-        }
-        impl.addFakeOverrides(IrTypeSystemContextImpl(irBuiltIns))
-        return impl
+        return Implementation(impl, constructor, fields)
     }
 
-    /** `override val major: String get() = log.single(id, input)` */
-    private fun addCaptureProperty(impl: IrClass, property: IrProperty, id: Int, inputField: IrField, logField: IrField) {
-        val overridden = property.getter!!
-        val implProperty = impl.addProperty {
-            name = property.name
+    /**
+     * `override val major: String get() = log.single(id, input, from, to)`。
+     * 入れ子なら `override val uri: Uri.Match get() = log.nestedSingle(id, from, to) { s, e -> Uri.Match$Impl(input, log, s, e) }`。
+     */
+    private fun addCaptureProperty(implementation: Implementation, entry: CaptureEntry) {
+        val impl = implementation.cls
+        val overridden = entry.property.getter!!
+        val property = impl.addProperty {
+            name = entry.property.name
             origin = impl.origin
         }
-        implProperty.overriddenSymbols = listOf(property.symbol)
-        val getter = implProperty.addGetter {
+        property.overriddenSymbols = listOf(entry.property.symbol)
+        val getter = property.addGetter {
             returnType = overridden.returnType
             origin = impl.origin
         }
         getter.overriddenSymbols = listOf(overridden.symbol)
         getter.parameters += getter.createDispatchReceiverParameterWithClassParent()
         val self = getter.dispatchReceiverParameter!!
+        val (input, log, from, to) = implementation.fields
+
         getter.body = DeclarationIrBuilder(context, getter.symbol).irBlockBody {
-            +irReturn(irCall(capture.readerFor(overridden.returnType)).apply {
-                arguments[0] = irGetField(irGet(self), logField)
-                arguments[1] = irInt(id)
-                arguments[2] = irGetField(irGet(self), inputField)
-            })
+            fun field(field: IrField) = irGetField(irGet(self), field)
+            // 入れ子の読み出しはジェネリック（`nestedSingle<T>`）なので、呼び出し式の型も具体的な型にしておく
+            val read = irCall(capture.readerFor(entry), overridden.returnType).apply {
+                arguments[0] = field(log)
+                arguments[1] = irInt(entry.id)
+                val nested = entry.nested
+                if (nested == null) {
+                    arguments[2] = field(input)
+                    arguments[3] = field(from)
+                    arguments[4] = field(to)
+                } else {
+                    typeArguments[0] = entry.elementType
+                    arguments[2] = field(from)
+                    arguments[3] = field(to)
+                    arguments[4] = createLambda(getter, implementations.getValue(nested), self, implementation)
+                }
+            }
+            +irReturn(read)
         }
+    }
+
+    /** `{ s: Int, e: Int -> Uri.Match$Impl(this.input, this.log, s, e) }`。2.4.20 にはラムダを作るヘルパーがないので手で組む。 */
+    private fun IrBuilderWithScope.createLambda(
+        parent: IrSimpleFunction,
+        target: Implementation,
+        self: IrValueDeclaration,
+        outer: Implementation,
+    ): IrExpression {
+        val resultType = target.cls.superTypes.single()
+        val lambda = context.irFactory.buildFun {
+            startOffset = this@createLambda.startOffset
+            endOffset = this@createLambda.endOffset
+            origin = IrDeclarationOrigin.LOCAL_FUNCTION_FOR_LAMBDA
+            name = SpecialNames.ANONYMOUS
+            visibility = DescriptorVisibilities.LOCAL
+            returnType = resultType
+        }
+        lambda.parent = parent
+        val start = lambda.addValueParameter(FROM, intType)
+        val end = lambda.addValueParameter(TO, intType)
+        lambda.body = DeclarationIrBuilder(context, lambda.symbol).irBlockBody {
+            val (input, log) = outer.fields
+            +irReturn(target.create(this, irGetField(irGet(self), input), irGetField(irGet(self), log), irGet(start), irGet(end)))
+        }
+        val type = irBuiltIns.functionN(2).typeWith(intType, intType, resultType)
+        return IrFunctionExpressionImpl(startOffset, endOffset, type, lambda, IrStatementOrigin.LAMBDA)
+    }
+
+    private class Implementation(val cls: IrClass, val constructor: IrConstructor, val fields: List<IrField>) {
+        fun create(builder: IrBuilderWithScope, input: IrExpression, log: IrExpression, from: IrExpression, to: IrExpression) =
+            builder.irCallConstructor(constructor.symbol, emptyList()).apply {
+                arguments[0] = input
+                arguments[1] = log
+                arguments[2] = from
+                arguments[3] = to
+            }
     }
 
     private companion object {
         val INPUT: Name = Name.identifier("input")
         val LOG: Name = Name.identifier("log")
+        val FROM: Name = Name.identifier("from")
+        val TO: Name = Name.identifier("to")
     }
 }

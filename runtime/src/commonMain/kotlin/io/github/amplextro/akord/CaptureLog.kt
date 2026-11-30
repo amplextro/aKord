@@ -34,22 +34,40 @@ public class CaptureLog {
         this.size = size
     }
 
+    // 読み出しはどれも [from]〜[to] の範囲の中の記録だけを見る。
+    // `matchEntire` の結果は入力全体を、入れ子の `Match`（`val uri: Uri.Match`）はその規則がマッチした範囲を見る。
+    // 記録は 1 本にまとまっているので、範囲で絞れば「その呼び出しの中で起きたマッチ」になる。
+
     /** 規則 [id] がマッチした部分を、入力の中の位置の順に。同じ位置から始まるなら長いほう（外側）が先。 */
-    public fun all(id: Int, input: CharSequence): List<String> =
-        (0 until size).filter { ids[it] == id }
-            .sortedWith(compareBy<Int> { starts[it] }.thenByDescending { ends[it] })
-            .map { input.substring(starts[it], ends[it]) }
+    public fun all(id: Int, input: CharSequence, from: Int, to: Int): List<String> =
+        spans(id, from, to).map { input.substring(starts[it], ends[it]) }
 
     /** 0 回か 1 回。回数はコンパイル時に検査済み。 */
-    public fun optional(id: Int, input: CharSequence): String? {
-        val found = all(id, input)
+    public fun optional(id: Int, input: CharSequence, from: Int, to: Int): String? =
+        atMostOne(id, all(id, input, from, to))
+
+    /** ちょうど 1 回。回数はコンパイル時に検査済み。 */
+    public fun single(id: Int, input: CharSequence, from: Int, to: Int): String =
+        optional(id, input, from, to) ?: error("aKord: capture $id did not match")
+
+    /** 入れ子の `Match`。規則 [id] がマッチした範囲ごとに [create] で作る。 */
+    public fun <T> nestedAll(id: Int, from: Int, to: Int, create: (Int, Int) -> T): List<T> =
+        spans(id, from, to).map { create(starts[it], ends[it]) }
+
+    public fun <T> nestedOptional(id: Int, from: Int, to: Int, create: (Int, Int) -> T): T? =
+        atMostOne(id, nestedAll(id, from, to, create))
+
+    public fun <T> nestedSingle(id: Int, from: Int, to: Int, create: (Int, Int) -> T): T =
+        nestedOptional(id, from, to, create) ?: error("aKord: capture $id did not match")
+
+    private fun spans(id: Int, from: Int, to: Int): List<Int> =
+        (0 until size).filter { ids[it] == id && from <= starts[it] && ends[it] <= to }
+            .sortedWith(compareBy<Int> { starts[it] }.thenByDescending { ends[it] })
+
+    private fun <T> atMostOne(id: Int, found: List<T>): T? {
         check(found.size <= 1) { "aKord: capture $id matched ${found.size} times" }
         return found.singleOrNull()
     }
-
-    /** ちょうど 1 回。回数はコンパイル時に検査済み。 */
-    public fun single(id: Int, input: CharSequence): String =
-        optional(id, input) ?: error("aKord: capture $id did not match")
 }
 
 // 生成された判定関数は、記録を取らない `matches` からも呼ばれる（そのときの記録は null）。

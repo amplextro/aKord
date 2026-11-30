@@ -2,7 +2,7 @@
 
 /captureDeclaration.kt:17:13: error: 'missing' is not a rule of this grammar. A property of Match must have the name of a rule declared in the same grammar.
 
-/captureDeclaration.kt:19:21: error: A property of Match must be String, String? or List<String>.
+/captureDeclaration.kt:19:21: error: A property of Match must be String, String? or List<String>, or the same with the Match of another grammar instead of String.
 
 /captureDeclaration.kt:30:13: error: Invalid Match declaration: Match can only declare val properties.
 

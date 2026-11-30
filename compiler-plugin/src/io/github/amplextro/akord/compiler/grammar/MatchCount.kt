@@ -56,9 +56,16 @@ internal data class MatchCount(val min: Int, val max: Int) {
     }
 }
 
-/** キャプチャのプロパティに書ける型。 */
-internal enum class CaptureType(val rendered: String) {
-    SINGLE("String"),
-    OPTIONAL("String?"),
-    LIST("List<String>"),
+/** キャプチャのプロパティの型の形。要素は `String` か、入れ子にする文法の `Match`。 */
+internal enum class CaptureType {
+    SINGLE,
+    OPTIONAL,
+    LIST;
+
+    /** 診断メッセージ用。[element] は `String` や `Uri.Match`。 */
+    fun render(element: String): String = when (this) {
+        SINGLE -> element
+        OPTIONAL -> "$element?"
+        LIST -> "List<$element>"
+    }
 }

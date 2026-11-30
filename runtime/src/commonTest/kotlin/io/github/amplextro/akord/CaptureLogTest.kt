@@ -14,10 +14,10 @@ class CaptureLogTest {
         val log = CaptureLog()
         log.add(1, 0, 2)
         log.add(2, 2, 3)
-        assertEquals("ab", log.single(1, input))
-        assertEquals("c", log.optional(2, input))
-        assertNull(log.optional(3, input))
-        assertEquals(emptyList(), log.all(3, input))
+        assertEquals("ab", log.single(1, input, 0, input.length))
+        assertEquals("c", log.optional(2, input, 0, input.length))
+        assertNull(log.optional(3, input, 0, input.length))
+        assertEquals(emptyList(), log.all(3, input, 0, input.length))
     }
 
     @Test
@@ -28,7 +28,7 @@ class CaptureLogTest {
         log.add(1, 1, 2)
         log.add(1, 2, 3)
         log.reset(mark)
-        assertEquals(listOf("a"), log.all(1, input))
+        assertEquals(listOf("a"), log.all(1, input, 0, input.length))
     }
 
     // 再帰した規則は内側が先に記録されるが、読むときは入力の位置の順（外側が先）
@@ -38,23 +38,46 @@ class CaptureLogTest {
         log.add(1, 4, 5)
         log.add(1, 1, 3)
         log.add(1, 0, 4)
-        assertEquals(listOf("abcd", "bc", "e"), log.all(1, input))
+        assertEquals(listOf("abcd", "bc", "e"), log.all(1, input, 0, input.length))
     }
 
     @Test
     fun growsBeyondInitialCapacity() {
         val log = CaptureLog()
         repeat(100) { log.add(1, 0, 1) }
-        assertEquals(100, log.all(1, input).size)
+        assertEquals(100, log.all(1, input, 0, input.length).size)
     }
 
     @Test
     fun singleRequiresExactlyOne() {
         val log = CaptureLog()
-        assertFailsWith<IllegalStateException> { log.single(1, input) }
+        assertFailsWith<IllegalStateException> { log.single(1, input, 0, input.length) }
         log.add(1, 0, 1)
         log.add(1, 1, 2)
-        assertFailsWith<IllegalStateException> { log.single(1, input) }
+        assertFailsWith<IllegalStateException> { log.single(1, input, 0, input.length) }
+    }
+
+    // 入れ子の Match は、その規則がマッチした範囲の中の記録だけを見る
+    @Test
+    fun readsOnlyWithinRange() {
+        val log = CaptureLog()
+        log.add(1, 0, 2)
+        log.add(1, 3, 5)
+        log.add(2, 3, 6)
+        log.add(2, 0, 6)
+        assertEquals(listOf("de"), log.all(1, input, 3, 6))
+        assertEquals(listOf("def"), log.nestedAll(2, 1, 6) { from, to -> input.substring(from, to) })
+        assertEquals("ab", log.single(1, input, 0, 3))
+    }
+
+    @Test
+    fun nestedCreatesPerSpan() {
+        val log = CaptureLog()
+        log.add(1, 2, 4)
+        log.add(1, 0, 1)
+        assertEquals(listOf(0..1, 2..4), log.nestedAll(1, 0, 6) { from, to -> from..to })
+        assertEquals(2..4, log.nestedSingle(1, 2, 6) { from, to -> from..to })
+        assertNull(log.nestedOptional(2, 0, 6) { from, to -> from..to })
     }
 
     @Test

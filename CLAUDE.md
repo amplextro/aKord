@@ -22,8 +22,9 @@ Kotlin コンパイラプラグイン（K2 / FIR）。コンパイラプラグ�
 - FIR で `@Grammar` の object に `matches(input)` を生やし、IR で本体を `start$match(input, 0) == input.length` にする
 - IR で規則の本体の中の規則呼び出しを `ruleRef("Owner.name") { 呼び出し }` に書き換えて、`Rule` の値（インタプリタ）でも
   再帰する文法を動かす
-- キャプチャ（第 1 段階）: `interface Match` があれば FIR で `matchEntire(input): Match?` を生やし、checker で型と回数を照合、
-  IR で判定関数に記録（`CaptureLog`）を通して `Match$Impl` を生成する
+- キャプチャ: `interface Match` があれば FIR で `matchEntire(input): Match?` を生やし、checker で型と回数を照合、
+  IR で判定関数に記録（`CaptureLog`）を通して `Match$Impl` を生成する。別の文法の `Match` の入れ子
+  （`val uri: Uri.Match`）は、記録をその規則の範囲で絞ったビュー
 - テスト: 診断（`testData/diagnostics/`）、box（`testData/box/`）、差分（`testData/differential/`）、
   runtime のインタプリタ（`runtime/src/commonTest/`）
 
@@ -36,7 +37,7 @@ Kotlin コンパイラプラグイン（K2 / FIR）。コンパイラプラグ�
 
 この順番で進める（ユーザーと決めた優先順位）。
 
-1. キャプチャの入れ子（README の将来仕様。プロパティの型に別の文法の `Match`）と、別モジュールの規則の参照（同じくらい）
+1. 別モジュールの規則の参照
 2. packrat 化
 
 ### まだ決めていないこと（勝手に決めずに聞く）
@@ -87,7 +88,8 @@ compiler-plugin/
     ir/                      IR の生成と書き換え。AkordIrGenerationExtension が順番を決めている
       RuleMatcherGenerator.kt     規則ごとの判定関数 規則名$match を足す。規則の本体の呼び出し木を直接読む
       CaptureSymbols.kt           CaptureLog まわりのシンボルと、キャプチャする規則の番号（モジュールで一意）
-      MatchEntireGenerator.kt     matchEntire の本体と Match$Impl（IR にしかない実装クラス）
+      MatchEntireGenerator.kt     matchEntire の本体と Match$Impl（IR にしかない実装クラス）。別の文法の Match$Impl も
+                                  作るので、先に全部のクラスを用意してから getter を入れる（2 パス）
       LazyRuleCallTransformer.kt  規則の本体の中の規則呼び出し → ruleRef { ... }
       MatchesBodyGenerator.kt     生やした matches の本体
   testData/diagnostics/      診断テスト。*.kt と *.diag.txt
@@ -131,7 +133,7 @@ gradle-plugin/               Gradle から適用するためのプラグイン�
 - **遅延参照の `ruleRef` は内部 API。** 生成コードから呼ぶので public だが、`@AkordInternalApi`（RequiresOptIn, ERROR）で
   ユーザーが直接書けないようにする。再帰は普通に関数を呼ぶだけで書ける、という書き味を崩さない
 - **キャプチャ: 先読みの中は取らない。** 全体一致なので先読みで覗いた部分は必ず別の式が消費していて、そちらで取れる
-- **キャプチャ: プロパティは自分の規則だけ。** 他の文法の中身は、その文法の `Match` を入れ子にして取る（第 2 段階）。
+- **キャプチャ: プロパティは自分の規則だけ。** 他の文法の中身は、その文法の `Match` を入れ子にして取る。
   名前で直接取れると `@Grammar` の内部の規則が公開 API になってしまう
 - **キャプチャの型: 狭ければエラー、広ければ警告。** 型は `String` / `String?` / `List<String>` だけ
 - **別モジュールの規則の参照は、いまはエラー（`RULE_FROM_LIBRARY`）。** 本体が読めないため。
@@ -182,6 +184,8 @@ gradle-plugin/               Gradle から適用するためのプラグイン�
   `createThisReceiverParameter()` → `addField` / `addConstructor`（本体は `irDelegatingConstructorCall(Any の constructor)` と
   `IrInstanceInitializerCallImpl`）→ プロパティは `addProperty` / `addGetter` に `overriddenSymbols` を設定 →
   最後に `addFakeOverrides(IrTypeSystemContextImpl(irBuiltIns))`
+- ジェネリックな関数（`nestedSingle<T>`）を IR で呼ぶときは、`typeArguments` だけでなく呼び出し式の型も具体的な型にする
+  （`irCall(symbol, 型)`）。`T` のまま残ると IR の検証エラー（`references a type parameter`）になる
 - 生成関数に記録（`CaptureLog?`）を通すとき、null の分岐は生成コードに書かず、runtime の null でも呼べる拡張関数
   （`mark` / `reset` / `record`）に任せている
 - IR の呼び出しの引数は `arguments[i]` で、dispatch / extension receiver も 0 番目から数える（`matches(<this>, input)`）

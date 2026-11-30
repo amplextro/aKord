@@ -1,0 +1,87 @@
+// 別の文法の Match を入れ子にして、その文法の中身を取り出す
+import io.github.amplextro.akord.*
+
+@Ruleset
+object Chars {
+    fun alpha(): Rule = charIn('a'..'z')
+
+    fun digit(): Rule = charIn('0'..'9')
+}
+
+@Grammar
+object Uri {
+    @Start
+    fun uri(): Rule = scheme() + lit("://") + authority() + opt(path())
+
+    fun scheme(): Rule = some(Chars.alpha())
+    fun authority(): Rule = some(Chars.alpha() or lit('.'))
+    fun path(): Rule = some(lit('/') + many(Chars.alpha()))
+
+    interface Match {
+        val scheme: String
+        val authority: String
+        val path: String?
+    }
+}
+
+// 何を外に見せるかは Uri が自分の Match で決める。HttpsUrl はそれを借りる
+@Grammar
+object HttpsUrl {
+    @Start
+    fun url(): Rule = ahead(lit("https://")) + uri()
+
+    fun uri(): Rule = Uri.uri()
+
+    interface Match {
+        val uri: Uri.Match
+    }
+}
+
+@Grammar
+object Param {
+    @Start
+    fun param(): Rule = key() + lit('=') + value()
+
+    fun key(): Rule = some(Chars.alpha())
+    fun value(): Rule = many(Chars.alpha() or Chars.digit())
+
+    interface Match {
+        val key: String
+        val value: String
+    }
+}
+
+// 入れ子の Match は、その規則がマッチした範囲の中だけを見る。item ごとに自分の key と value になる
+@Grammar
+object Query {
+    @Start
+    fun query(): Rule = item() + many(lit('&') + item()) + opt(lit('#') + fragment())
+
+    fun item(): Rule = Param.param()
+    fun fragment(): Rule = Param.param()
+
+    interface Match {
+        val item: List<Param.Match>
+        val fragment: Param.Match?
+    }
+}
+
+private fun expect(name: String, actual: Any?, expected: Any?): String? =
+    if (actual == expected) null else "$name: expected $expected but was $actual"
+
+fun box(): String {
+    val url = HttpsUrl.matchEntire("https://example.com/a/b") ?: return "HttpsUrl should match"
+    val query = Query.matchEntire("a=1&bc=&d=x2#f=9") ?: return "Query should match"
+    val noFragment = Query.matchEntire("a=1") ?: return "Query should match a=1"
+    val problems = listOfNotNull(
+        expect("scheme", url.uri.scheme, "https"),
+        expect("authority", url.uri.authority, "example.com"),
+        expect("path", url.uri.path, "/a/b"),
+        expect("not https", HttpsUrl.matchEntire("http://example.com"), null),
+        expect("keys", query.item.map { it.key }, listOf("a", "bc", "d")),
+        expect("values", query.item.map { it.value }, listOf("1", "", "x2")),
+        expect("fragment", query.fragment?.let { it.key to it.value }, "f" to "9"),
+        expect("no fragment", noFragment.fragment, null),
+    )
+    return problems.joinToString("\n").ifEmpty { "OK" }
+}

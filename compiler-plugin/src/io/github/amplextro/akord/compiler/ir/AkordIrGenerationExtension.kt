@@ -32,7 +32,9 @@ class AkordIrGenerationExtension : IrGenerationExtension {
         val matchers = RuleMatcherGenerator(pluginContext, capture, captures)
         matchers.generate(moduleFragment)
         moduleFragment.transform(MatchesBodyGenerator(pluginContext, matchers), null)
-        moduleFragment.transform(MatchEntireGenerator(pluginContext, matchers, capture, captures), null)
+        val matchEntire = MatchEntireGenerator(pluginContext, matchers, capture, captures)
+        matchEntire.generateImplementations()
+        moduleFragment.transform(matchEntire, null)
         moduleFragment.transform(LazyRuleCallTransformer(pluginContext, ruleRef), null)
     }
 }

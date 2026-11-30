@@ -121,11 +121,36 @@ println(match.major) // "1"
 まだ関数本体が解決されておらず、文法の中身から型を決められないため。checker の段階なら本体が見えるので、
 「書かれた型が文法と合っているか」の検証はできる。
 
+#### 入れ子: 別の文法の `Match` を使う
+
+他の文法の内部の規則は名前では取れない（`@Start` 以外は文法の内部なので）。代わりに、その文法の `@Start` を
+呼ぶ規則を自分の文法に置き、プロパティの型をその文法の `Match` にする。何を外に見せるかは、呼ばれる側が自分の
+`Match` で決める。
+
+- 入れ子にできるのは、本体がその文法の `@Start` を呼ぶだけの規則。それ以外はエラー
+- 回数と型の関係は `String` と同じ（`Uri.Match` / `Uri.Match?` / `List<Uri.Match>`）
+- 入れ子の `Match` は、その規則がマッチした範囲の中のマッチだけを見る。`List<Param.Match>` なら、要素ごとに自分の範囲の中身になる
+
+```kotlin
+@Grammar
+object HttpsUrl {
+    @Start
+    fun url() = ahead(lit("https://")) + uri()
+    fun uri() = Uri.uri()
+
+    interface Match {
+        val uri: Uri.Match   // Uri.Match? や List<Uri.Match> も書ける
+    }
+}
+
+HttpsUrl.matchEntire(s)?.uri?.authority
+```
+
 ## いまできること
 
 - `matches` による判定（`@Grammar` は生成した再帰下降のコード、`Rule` の値は runtime のインタプリタ）
 - 再帰する文法
-- キャプチャ（`interface Match` と `matchEntire`）
+- キャプチャ（`interface Match` と `matchEntire`。別の文法の `Match` の入れ子も）
 - FIR checker によるコンパイル時の診断:
 
 | 診断 | 内容 |
@@ -144,7 +169,8 @@ println(match.major) // "1"
 | `INVALID_RULE_DECLARATION` | 規則が引数を取る、本体が単一の式でない、`@Start` なのに `Rule` を返していない |
 | `RULE_FROM_LIBRARY` | コンパイル済みライブラリの規則を参照している（未対応） |
 | `CAPTURE_TYPE_TOO_NARROW` / `CAPTURE_TYPE_TOO_WIDE`（警告） | `Match` のプロパティの型が、規則のマッチする回数に対して狭い / 広い |
-| `UNKNOWN_CAPTURE` / `INVALID_CAPTURE_TYPE` | `Match` のプロパティ名がその文法の規則名でない / 型が `String`・`String?`・`List<String>` でない |
+| `UNKNOWN_CAPTURE` / `INVALID_CAPTURE_TYPE` | `Match` のプロパティ名がその文法の規則名でない / 型が `String`・`String?`・`List<String>`（`String` の代わりに別の文法の `Match` も可）でない |
+| `INVALID_NESTED_CAPTURE` | 別の文法の `Match` を型にした規則の本体が、その文法の `@Start` の呼び出しそのものでない |
 | `INVALID_MATCH_DECLARATION` | `Match` が interface でない、他の型を継承している、`val` 以外のメンバーがある |
 | `MATCH_ENTIRE_IS_GENERATED` | `@Grammar` の中に `matchEntire` という関数を書いている（`matches` と同じく予約名） |
 
@@ -154,29 +180,6 @@ println(match.major) // "1"
 - 別モジュール（コンパイル済みライブラリ）の規則の参照。いまは `RULE_FROM_LIBRARY` でエラーにしている（この経路はテストもまだない）
 - IDE 上での動作確認
 - JS / Native ターゲット（テンプレから一時的に外してある）
-
-## 将来の仕様（未実装）
-
-### キャプチャの入れ子: 別の文法の `Match` を使う
-
-他の文法の内部の規則は名前では取れない（`@Start` 以外は文法の内部なので）。代わりに、その文法の `@Start` を
-呼ぶ規則を自分の文法に置き、プロパティの型をその文法の `Match` にする。何を外に見せるかは、呼ばれる側が自分の
-`Match` で決める。
-
-```kotlin
-@Grammar
-object HttpsUrl {
-    @Start
-    fun url() = ahead(lit("https://")) + uri()
-    fun uri() = Uri.uri()
-
-    interface Match {
-        val uri: Uri.Match   // Uri.Match? や List<Uri.Match> も書ける
-    }
-}
-
-HttpsUrl.matchEntire(s)?.uri?.authority
-```
 
 ## モジュール
 

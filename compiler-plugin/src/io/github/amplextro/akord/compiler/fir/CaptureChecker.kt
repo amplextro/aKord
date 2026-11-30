@@ -2,6 +2,8 @@ package io.github.amplextro.akord.compiler.fir
 
 import io.github.amplextro.akord.compiler.grammar.CaptureType
 import io.github.amplextro.akord.compiler.grammar.MatchCount
+import io.github.amplextro.akord.compiler.grammar.RuleExpr
+import io.github.amplextro.akord.compiler.grammar.RuleRef
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.reportOn
@@ -9,20 +11,28 @@ import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
 import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
+import org.jetbrains.kotlin.fir.declarations.hasAnnotation
+import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
+import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.classId
 import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.fir.types.isMarkedNullable
 import org.jetbrains.kotlin.fir.types.type
 import org.jetbrains.kotlin.name.CallableId
+import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
 
 /**
  * `@Grammar` の中の `interface Match` を検査する。
  *
- * プロパティ名はその文法自身の規則名、型は `String` / `String?` / `List<String>` のどれか。
- * 型が規則のマッチする回数に対して狭ければエラー、広ければ警告。
+ * プロパティ名はその文法自身の規則名。型の要素は `String` か、別の文法の `Match`（入れ子）。
+ * 形は `String` / `String?` / `List<String>` と同じ 3 通りで、規則のマッチする回数に対して狭ければエラー、広ければ警告。
+ *
+ * 入れ子（`val uri: Uri.Match`）にできるのは、本体がその文法の `@Start` を呼ぶだけの規則（`fun uri() = Uri.uri()`）。
+ * 何を外に見せるかは、呼ばれる側の文法が自分の `Match` で決める。
  */
 internal object CaptureChecker {
 
@@ -52,49 +62,98 @@ internal object CaptureChecker {
                 reporter.reportOn(member.source, AkordErrors.INVALID_MATCH_DECLARATION, "Match can only declare val properties")
                 return@mapNotNull null
             }
-            val type = captureTypeOf(member.returnTypeRef.coneType)
+            val capture = captureOf(member)
             when {
                 member.name !in ruleNames -> {
                     reporter.reportOn(member.source, AkordErrors.UNKNOWN_CAPTURE, member.name.asString())
                     null
                 }
-                type == null -> {
+                capture == null -> {
                     reporter.reportOn(member.returnTypeRef.source, AkordErrors.INVALID_CAPTURE_TYPE)
                     null
                 }
-                else -> Capture(member, type)
+                else -> capture
             }
         }
     }
 
-    /** 書かれた型と、文法から数えた回数を比べる。 */
+    /**
+     * 文法の中身と照らし合わせる。書かれた型と回数、入れ子なら規則の本体が相手の `@Start` の呼び出しか。
+     *
+     * @param ruleIdOf プロパティ名 → 自分の規則
+     * @param bodyOf 規則 → 本体
+     */
     context(context: CheckerContext, reporter: DiagnosticReporter)
-    fun checkCounts(captures: List<Capture>, ruleIdOf: (Name) -> CallableId?, counts: Map<CallableId, MatchCount>) {
+    fun checkAgainstGrammar(
+        captures: List<Capture>,
+        ruleIdOf: (Name) -> CallableId?,
+        bodyOf: (CallableId) -> RuleExpr?,
+        counts: Map<CallableId, MatchCount>,
+    ) {
         for (capture in captures) {
             val id = ruleIdOf(capture.property.name) ?: continue
-            val count = counts[id] ?: MatchCount.ZERO
-            val narrowest = count.narrowestType
             val name = capture.property.name.asString()
             val source = capture.property.returnTypeRef.source
+
+            val nested = capture.nestedGrammar
+            if (nested != null && !callsStartOf(bodyOf(id), nested)) {
+                reporter.reportOn(source, AkordErrors.INVALID_NESTED_CAPTURE, name, nested.shortClassName.asString())
+                continue
+            }
+
+            val count = counts[id] ?: MatchCount.ZERO
+            val narrowest = count.narrowestType.render(capture.elementName)
             when {
                 !count.fitsIn(capture.type) ->
-                    reporter.reportOn(source, AkordErrors.CAPTURE_TYPE_TOO_NARROW, name, count.describe(), narrowest.rendered)
-                capture.type != narrowest ->
-                    reporter.reportOn(source, AkordErrors.CAPTURE_TYPE_TOO_WIDE, name, count.describe(), narrowest.rendered)
+                    reporter.reportOn(source, AkordErrors.CAPTURE_TYPE_TOO_NARROW, name, count.describe(), narrowest)
+                capture.type != count.narrowestType ->
+                    reporter.reportOn(source, AkordErrors.CAPTURE_TYPE_TOO_WIDE, name, count.describe(), narrowest)
             }
         }
     }
 
-    private fun captureTypeOf(type: ConeKotlinType): CaptureType? = when {
-        type.classId == StandardClassIds.String -> if (type.isMarkedNullable) CaptureType.OPTIONAL else CaptureType.SINGLE
-        type.classId == StandardClassIds.List && !type.isMarkedNullable -> {
-            val element = type.typeArguments.singleOrNull()?.type
-            if (element != null && element.classId == StandardClassIds.String && !element.isMarkedNullable) CaptureType.LIST else null
+    /** [body] が [grammar] の `@Start` の呼び出しそのものか。 */
+    context(context: CheckerContext)
+    private fun callsStartOf(body: RuleExpr?, grammar: ClassId): Boolean {
+        val call = body as? RuleRef ?: return false
+        if (call.rule.classId != grammar) return false
+        val owner = context.session.symbolProvider.getClassLikeSymbolByClassId(grammar) as? FirRegularClassSymbol ?: return false
+        @OptIn(DirectDeclarationsAccess::class)
+        return owner.declarationSymbols.any {
+            it is FirNamedFunctionSymbol && it.name == call.rule.callableName && it.hasAnnotation(AkordNames.START, context.session)
         }
-        else -> null
+    }
+
+    context(context: CheckerContext)
+    private fun captureOf(property: FirProperty): Capture? {
+        val type = property.returnTypeRef.coneType
+        if (type.classId == StandardClassIds.List && !type.isMarkedNullable) {
+            val element = type.typeArguments.singleOrNull()?.type ?: return null
+            if (element.isMarkedNullable) return null
+            return elementOf(element)?.let { Capture(property, CaptureType.LIST, it) }
+        }
+        val kind = if (type.isMarkedNullable) CaptureType.OPTIONAL else CaptureType.SINGLE
+        return elementOf(type)?.let { Capture(property, kind, it) }
+    }
+
+    /** `String` なら null、別の文法の `Match` ならその文法。それ以外は書けない型。 */
+    context(context: CheckerContext)
+    private fun elementOf(type: ConeKotlinType): Element? {
+        val classId = type.classId ?: return null
+        if (classId == StandardClassIds.String) return Element(null)
+        val grammar = classId.outerClassId ?: return null
+        if (classId.shortClassName != MATCH_NAME) return null
+        val owner = context.session.symbolProvider.getClassLikeSymbolByClassId(grammar) as? FirRegularClassSymbol ?: return null
+        return if (owner.hasAnnotation(AkordNames.GRAMMAR, context.session)) Element(grammar) else null
     }
 
     val MATCH_NAME: Name = Name.identifier("Match")
 }
 
-internal class Capture(val property: FirProperty, val type: CaptureType)
+/** 型の要素。[grammar] が null なら `String`、そうでなければその文法の `Match`。 */
+internal class Element(val grammar: ClassId?)
+
+internal class Capture(val property: FirProperty, val type: CaptureType, element: Element) {
+    val nestedGrammar: ClassId? = element.grammar
+    val elementName: String = nestedGrammar?.let { "${it.shortClassName}.Match" } ?: "String"
+}
