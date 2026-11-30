@@ -52,7 +52,10 @@ internal object AkordErrors : KtDiagnosticsContainer() {
                 UNSUPPORTED_GRAMMAR_EXPRESSION,
                 "Only grammar DSL calls and calls to rules are allowed in a rule body.",
             )
-            it.put(NON_LITERAL_ARGUMENT, "The argument of 'lit' must be a character or string literal.")
+            it.put(
+                NON_LITERAL_ARGUMENT,
+                "Arguments of 'lit' and 'charIn' must be literals, like lit('a'), lit(\"ab\") or charIn('0'..'9').",
+            )
             it.put(
                 INVALID_REPEAT_COUNT,
                 "A repeat count must be a positive integer literal or a range of non-negative integer literals like 2..4.",

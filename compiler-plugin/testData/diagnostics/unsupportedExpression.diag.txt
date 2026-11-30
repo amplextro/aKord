@@ -1,9 +1,13 @@
-/unsupportedExpression.kt:14:42: error: Only grammar DSL calls and calls to rules are allowed in a rule body.
+/unsupportedExpression.kt:16:42: error: Only grammar DSL calls and calls to rules are allowed in a rule body.
 
-/unsupportedExpression.kt:17:29: error: Only grammar DSL calls and calls to rules are allowed in a rule body.
+/unsupportedExpression.kt:19:29: error: Only grammar DSL calls and calls to rules are allowed in a rule body.
 
-/unsupportedExpression.kt:19:34: error: The argument of 'lit' must be a character or string literal.
+/unsupportedExpression.kt:21:34: error: Arguments of 'lit' and 'charIn' must be literals, like lit('a'), lit("ab") or charIn('0'..'9').
 
-/unsupportedExpression.kt:21:9: error: Invalid rule declaration: a rule cannot take parameters.
+/unsupportedExpression.kt:24:42: error: Arguments of 'lit' and 'charIn' must be literals, like lit('a'), lit("ab") or charIn('0'..'9').
 
-/unsupportedExpression.kt:23:9: error: Invalid rule declaration: the body of a rule must be a single grammar expression.
+/unsupportedExpression.kt:24:59: error: Arguments of 'lit' and 'charIn' must be literals, like lit('a'), lit("ab") or charIn('0'..'9').
+
+/unsupportedExpression.kt:26:9: error: Invalid rule declaration: a rule cannot take parameters.
+
+/unsupportedExpression.kt:28:9: error: Invalid rule declaration: the body of a rule must be a single grammar expression.

@@ -177,8 +177,17 @@ internal class GrammarExtractor(private val session: FirSession, private val own
                     }
                 }
             }
-            // TODO: 範囲の中身（'0'..'9'）は IR でコード生成するときに読む
-            AkordNames.CHAR_IN, AkordNames.ANY_CHAR -> SingleChar(source)
+            AkordNames.CHAR_IN -> {
+                // 範囲はリテラルに限る。使い回したい範囲は規則にすればいいし、IR で定数の比較として生成できる
+                val argument = arguments.single()
+                if (isCharRangeLiteral(argument)) {
+                    SingleChar(source)
+                } else {
+                    reporter.reportOn(argument.source, AkordErrors.NON_LITERAL_ARGUMENT)
+                    null
+                }
+            }
+            AkordNames.ANY_CHAR -> SingleChar(source)
             AkordNames.EOF -> EndOfInput(source)
             AkordNames.PLUS, AkordNames.OR -> {
                 // 片方がダメでも、もう片方の診断は出したいので両方変換してから判定する
@@ -216,11 +225,21 @@ internal class GrammarExtractor(private val session: FirSession, private val own
         return if (min >= 0 && max >= min && max >= 1) min..max else null
     }
 
+    /** `'0'..'9'` の形か。 */
+    private fun isCharRangeLiteral(expr: FirExpression): Boolean {
+        val call = expr as? FirFunctionCall ?: return false
+        if (call.calleeReference.toResolvedNamedFunctionSymbol()?.callableId != CHAR_RANGE_TO) return false
+        val first = call.dispatchReceiver ?: call.explicitReceiver
+        val last = call.arguments.singleOrNull()?.unwrapArgument()
+        return (first as? FirLiteralExpression)?.value is Char && (last as? FirLiteralExpression)?.value is Char
+    }
+
     private fun readIntLiteral(expr: FirExpression?): Int? =
         ((expr as? FirLiteralExpression)?.value as? Number)?.toInt()
 
     private companion object {
         val INT_RANGE_TO = CallableId(StandardClassIds.Int, Name.identifier("rangeTo"))
+        val CHAR_RANGE_TO = CallableId(StandardClassIds.Char, Name.identifier("rangeTo"))
     }
 }
 

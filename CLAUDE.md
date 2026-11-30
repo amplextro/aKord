@@ -18,8 +18,10 @@ Kotlin コンパイラプラグイン（K2 / FIR）。コンパイラプラグ�
 
 - FIR checker による診断（左再帰、空の繰り返し、到達不能、アクセス制御、入口の数、DSL 以外の式など）
 - runtime のインタプリタと `Rule.matches(input)`
-- FIR で `@Grammar` の object に `matches(input)` を生やし、IR で本体を `@Start の規則().matches(input)` にする
-- IR で規則の本体の中の規則呼び出しを `ruleRef("Owner.name") { 呼び出し }` に書き換えて、再帰する文法を動かす
+- IR で規則ごとに再帰下降の判定関数 `規則名$match(input, pos): Int` を生成する
+- FIR で `@Grammar` の object に `matches(input)` を生やし、IR で本体を `start$match(input, 0) == input.length` にする
+- IR で規則の本体の中の規則呼び出しを `ruleRef("Owner.name") { 呼び出し }` に書き換えて、`Rule` の値（インタプリタ）でも
+  再帰する文法を動かす
 - テスト: 診断（`testData/diagnostics/`）、box（`testData/box/`）、runtime のインタプリタ（`runtime/src/commonTest/`）
 
 まだないもの:
@@ -31,9 +33,9 @@ Kotlin コンパイラプラグイン（K2 / FIR）。コンパイラプラグ�
 
 この順番で進める。
 
-1. **IR 本気構成** — 再帰下降のコードを直接生成する
-2. **差分テスト** — 同じ入力でインタプリタと生成コードの結果が一致するか。IR 生成のバグはここで捕まえる
-3. 余力があれば: キャプチャ（README の将来仕様）、PEG の選択で後ろが死んでいる警告
+1. **差分テスト** — 同じ入力でインタプリタと生成コードの結果が一致するか。IR 生成のバグはここで捕まえる。
+   「`@Grammar` の `matches` は生成コード、`Rule.matches` はインタプリタ」と API を分けずに済ませている前提がこれ
+2. 余力があれば: キャプチャ（README の将来仕様）、PEG の選択で後ろが死んでいる警告
    （`lit("a") or lit("ab")`）、別モジュールの規則の参照、packrat 化
 
 ### まだ決めていないこと（勝手に決めずに聞く）
@@ -77,7 +79,8 @@ compiler-plugin/
       AkordNames.kt            runtime 側の宣言の ClassId / CallableId
       AkordCheckersExtension.kt checker の登録
       MatchesGenerator.kt      @Grammar の object に matches の宣言を生やす
-    ir/                      IR の書き換え
+    ir/                      IR の生成と書き換え。AkordIrGenerationExtension が順番を決めている
+      RuleMatcherGenerator.kt     規則ごとの判定関数 規則名$match を足す。規則の本体の呼び出し木を直接読む
       LazyRuleCallTransformer.kt  規則の本体の中の規則呼び出し → ruleRef { ... }
       MatchesBodyGenerator.kt     生やした matches の本体
   testData/diagnostics/      診断テスト。*.kt と *.diag.txt
@@ -157,6 +160,11 @@ gradle-plugin/               Gradle から適用するためのプラグイン�
   IR では生成した関数の `origin` が `GeneratedByPlugin(key)` になるので、key で見分けて本体を入れる
 - IR から runtime の関数を引くのは `pluginContext.finderForBuiltins().findFunctions(CallableId)`。
   `referenceFunctions` は非推奨（IC 非対応）
+- IR で足した関数（`$match`）は FIR から見えないので、ユーザーのコードからは呼べない。生成コードからだけ呼ぶ
+- `createDispatchReceiverParameter()` は非推奨。`createDispatchReceiverParameterWithClassParent()` は作るだけなので
+  `parameters += ...` で自分で足す
+- IR の比較や足し算は `irBuiltIns.lessFunByOperandType[intClass]`、`intPlusSymbol` など。`&&` は FIR からも if 式として来るので、
+  生成コードも `irIfThenElse(boolean, a, b, false)` で組む
 - IR の呼び出しの引数は `arguments[i]` で、dispatch / extension receiver も 0 番目から数える（`matches(<this>, input)`）
 - 2.4.20 にはラムダを作るヘルパーがない。`buildFun`（origin `LOCAL_FUNCTION_FOR_LAMBDA`、名前 `SpecialNames.ANONYMOUS`、
   可視性 `LOCAL`、親は囲む関数）と `IrFunctionExpressionImpl`（origin `LAMBDA`、型 `functionN(0).typeWith(戻り値)`）で手で組む
