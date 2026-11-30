@@ -1,0 +1,13 @@
+/captureTypes.kt:37:19: warning: Rule 'once' matches exactly once, so it can be declared as String.
+
+/captureTypes.kt:38:20: error: Rule 'maybe' matches at most once, so declare it as String?.
+
+/captureTypes.kt:39:23: error: Rule 'repeated' matches any number of times, so declare it as List<String>.
+
+/captureTypes.kt:40:20: error: Rule 'twice' matches more than once, so declare it as List<String>.
+
+/captureTypes.kt:41:20: warning: Rule 'start' matches exactly once, so it can be declared as String.
+
+/captureTypes.kt:55:19: error: Rule 'item' matches any number of times, so declare it as List<String>.
+
+/captureTypes.kt:70:21: error: Rule 'prefix' matches 0 times, so declare it as String?.

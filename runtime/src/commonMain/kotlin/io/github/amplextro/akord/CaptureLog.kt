@@ -1,0 +1,70 @@
+package io.github.amplextro.akord
+
+/**
+ * キャプチャの記録。生成された `matchEntire` が使う。
+ *
+ * キャプチャする規則がマッチするたびに「どの規則が、どこからどこまで」を積む。選択の前の選択肢が失敗したときや、
+ * 繰り返しの最後の 1 回が失敗したときは、その間に積んだ分を [truncate] で巻き戻す。
+ * 判定が全体で成功したあとに残っているものが、最終的に採用されたマッチ。
+ *
+ * [id] はキャプチャする規則ごとにコンパイラプラグインが振る番号（モジュールの中で一意）。
+ */
+@AkordInternalApi
+public class CaptureLog {
+    private var ids = IntArray(16)
+    private var starts = IntArray(16)
+    private var ends = IntArray(16)
+
+    public var size: Int = 0
+        private set
+
+    public fun add(id: Int, start: Int, end: Int) {
+        if (size == ids.size) {
+            ids = ids.copyOf(size * 2)
+            starts = starts.copyOf(size * 2)
+            ends = ends.copyOf(size * 2)
+        }
+        ids[size] = id
+        starts[size] = start
+        ends[size] = end
+        size++
+    }
+
+    public fun truncate(size: Int) {
+        this.size = size
+    }
+
+    /** 規則 [id] がマッチした部分を、入力の中の位置の順に。同じ位置から始まるなら長いほう（外側）が先。 */
+    public fun all(id: Int, input: CharSequence): List<String> =
+        (0 until size).filter { ids[it] == id }
+            .sortedWith(compareBy<Int> { starts[it] }.thenByDescending { ends[it] })
+            .map { input.substring(starts[it], ends[it]) }
+
+    /** 0 回か 1 回。回数はコンパイル時に検査済み。 */
+    public fun optional(id: Int, input: CharSequence): String? {
+        val found = all(id, input)
+        check(found.size <= 1) { "aKord: capture $id matched ${found.size} times" }
+        return found.singleOrNull()
+    }
+
+    /** ちょうど 1 回。回数はコンパイル時に検査済み。 */
+    public fun single(id: Int, input: CharSequence): String =
+        optional(id, input) ?: error("aKord: capture $id did not match")
+}
+
+// 生成された判定関数は、記録を取らない `matches` からも呼ばれる（そのときの記録は null）。
+// 分岐を生成コードに書かずに済むよう、null なら何もしない版を用意している。
+
+/** 巻き戻す位置。 */
+@AkordInternalApi
+public fun CaptureLog?.mark(): Int = this?.size ?: 0
+
+@AkordInternalApi
+public fun CaptureLog?.reset(mark: Int) {
+    this?.truncate(mark)
+}
+
+@AkordInternalApi
+public fun CaptureLog?.record(id: Int, start: Int, end: Int) {
+    this?.add(id, start, end)
+}

@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.ir.builders.irCall
 import org.jetbrains.kotlin.ir.builders.irEquals
 import org.jetbrains.kotlin.ir.builders.irGet
 import org.jetbrains.kotlin.ir.builders.irInt
+import org.jetbrains.kotlin.ir.builders.irNull
 import org.jetbrains.kotlin.ir.builders.irReturn
 import org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin
 import org.jetbrains.kotlin.ir.declarations.IrParameterKind
@@ -47,6 +48,7 @@ internal class MatchesBodyGenerator(
                 arguments[0] = irGet(receiver)
                 arguments[1] = irGet(input)
                 arguments[2] = irInt(0)
+                arguments[3] = irNull() // 判定だけなので記録しない
             }
             +irReturn(irEquals(end, charSequence.length(this, irGet(input))))
         }

@@ -77,40 +77,9 @@ VersionCode.matches("1.20.3") // true
 書き換えて、判定の途中で必要になるまで展開を遅らせている。
 `ruleRef` は生成コードのための API なので、`@AkordInternalApi`（opt-in 必須）で直接は使えないようにしてある。
 
-## いまできること
-
-- `matches` による判定（`@Grammar` は生成した再帰下降のコード、`Rule` の値は runtime のインタプリタ）
-- 再帰する文法
-- FIR checker によるコンパイル時の診断:
-
-| 診断 | 内容 |
-|---|---|
-| `LEFT_RECURSION` | 直接・間接の左再帰。nullable な式や先読みの後ろに隠れているもの、object をまたぐものも含む |
-| `NULLABLE_REPETITION` | 空文字列にマッチしうる式の `many` / `some` |
-| `UNREACHABLE_RULE`（警告） | `@Grammar` の中で `@Start` から届かない規則 |
-| `UNREACHABLE_ALTERNATIVE`（警告） | 前の選択肢が必ず先に成功するので、決して選ばれない選択肢。`lit("a") or lit("ab")`、`opt(x) or y`、`charIn('a'..'z') or lit('x')` など。確実に言える形だけを拾う |
-| `INACCESSIBLE_RULE` | `@Grammar` の `@Start` 以外の規則を文法の外から呼んでいる |
-| `MISSING_START_RULE` / `MULTIPLE_START_RULES` / `START_IN_RULESET` | 入口の数がおかしい |
-| `MATCHES_IS_GENERATED` | `@Grammar` の中に `matches` という関数を書いている。`matches` はプラグインが生やすので予約されている（オーバーロードも不可） |
-| `NOT_AN_OBJECT` / `GRAMMAR_AND_RULESET` | アノテーションをつける対象がおかしい |
-| `UNSUPPORTED_GRAMMAR_EXPRESSION` | 規則の本体に DSL 以外の式がある |
-| `EMPTY_CHAR_RANGE` | `charIn('9'..'0')` のように向きが逆で、どの文字にもマッチしない範囲 |
-| `NON_LITERAL_ARGUMENT` / `INVALID_REPEAT_COUNT` | `lit` / `charIn` / 回数の引数がリテラルでない、値がおかしい |
-| `INVALID_RULE_DECLARATION` | 規則が引数を取る、本体が単一の式でない、`@Start` なのに `Rule` を返していない |
-| `RULE_FROM_LIBRARY` | コンパイル済みライブラリの規則を参照している（未対応） |
-
-## まだないもの
-
-- packrat 化（結果のメモ化）。いまは選択の失敗が重なる文法で、入力長に対して指数時間になりうる
-- 別モジュール（コンパイル済みライブラリ）の規則の参照。いまは `RULE_FROM_LIBRARY` でエラーにしている（この経路はテストもまだない）
-- IDE 上での動作確認
-- JS / Native ターゲット（テンプレから一時的に外してある）
-
-## 将来の仕様（未実装）
-
 ### キャプチャ
 
-文法の中に `Match` という名前の interface を置くと、規則がマッチした部分を名前つきで取り出せるようにする。
+文法の中に `Match` という名前の interface を置くと、規則がマッチした部分を名前つきで取り出せる。
 
 ```kotlin
 @Grammar
@@ -134,35 +103,95 @@ val match = VersionCode.matchEntire("1.0.0") ?: return
 println(match.major) // "1"
 ```
 
-- プロパティ名は規則名と一致させる。存在しない規則の名前はエラー
+- プロパティ名は、その文法自身の規則名と一致させる。存在しない規則の名前はエラー
 - 型で「その規則が何回マッチするか」を宣言する
   - `String` — 必ず1回
   - `String?` — 0回か1回
-  - `List<String>` — 何回でも
-- 宣言した型と文法が合わなければコンパイルエラー（例: 3回マッチする `number` を `String` で宣言）
+  - `List<String>` — 何回でも（入力の中の位置の順）
+- 宣言した型が文法より狭ければエラー（例: 3回マッチする `number` を `String` で宣言）。
+  広ければ警告（例: 必ず1回マッチする `major` を `String?` で宣言）
+- 先読み（`ahead` / `notAhead`）の中でマッチした規則はキャプチャしない。全体一致なので、
+  先読みで覗いた部分は必ずあとで別の式が消費していて、欲しければそちらで取れる
 - API は `Regex` に合わせる: `matches(s): Boolean` は判定だけ、`matchEntire(s): Match?` は失敗したら `null`
+
+`Match` の実装クラスと `matchEntire` はプラグインが生成する。`matchEntire` も `matches` と同じく予約名で、
+自分で書くとエラーになる。
 
 型をプラグインが自動で決めるのではなくユーザーに書かせるのは、プラグインが宣言を生成する段階では
 まだ関数本体が解決されておらず、文法の中身から型を決められないため。checker の段階なら本体が見えるので、
 「書かれた型が文法と合っているか」の検証はできる。
 
-実装に必要なもの: 回数の解析（選択・繰り返し・再帰をまたいで数える）、実行時の記録
-（選択が失敗して戻るときに記録も巻き戻す）、`matchEntire` と `Match` の実装の生成。
+## いまできること
+
+- `matches` による判定（`@Grammar` は生成した再帰下降のコード、`Rule` の値は runtime のインタプリタ）
+- 再帰する文法
+- キャプチャ（`interface Match` と `matchEntire`）
+- FIR checker によるコンパイル時の診断:
+
+| 診断 | 内容 |
+|---|---|
+| `LEFT_RECURSION` | 直接・間接の左再帰。nullable な式や先読みの後ろに隠れているもの、object をまたぐものも含む |
+| `NULLABLE_REPETITION` | 空文字列にマッチしうる式の `many` / `some` |
+| `UNREACHABLE_RULE`（警告） | `@Grammar` の中で `@Start` から届かない規則 |
+| `UNREACHABLE_ALTERNATIVE`（警告） | 前の選択肢が必ず先に成功するので、決して選ばれない選択肢。`lit("a") or lit("ab")`、`opt(x) or y`、`charIn('a'..'z') or lit('x')` など。確実に言える形だけを拾う |
+| `INACCESSIBLE_RULE` | `@Grammar` の `@Start` 以外の規則を文法の外から呼んでいる |
+| `MISSING_START_RULE` / `MULTIPLE_START_RULES` / `START_IN_RULESET` | 入口の数がおかしい |
+| `MATCHES_IS_GENERATED` | `@Grammar` の中に `matches` という関数を書いている。`matches` はプラグインが生やすので予約されている（オーバーロードも不可） |
+| `NOT_AN_OBJECT` / `GRAMMAR_AND_RULESET` | アノテーションをつける対象がおかしい |
+| `UNSUPPORTED_GRAMMAR_EXPRESSION` | 規則の本体に DSL 以外の式がある |
+| `EMPTY_CHAR_RANGE` | `charIn('9'..'0')` のように向きが逆で、どの文字にもマッチしない範囲 |
+| `NON_LITERAL_ARGUMENT` / `INVALID_REPEAT_COUNT` | `lit` / `charIn` / 回数の引数がリテラルでない、値がおかしい |
+| `INVALID_RULE_DECLARATION` | 規則が引数を取る、本体が単一の式でない、`@Start` なのに `Rule` を返していない |
+| `RULE_FROM_LIBRARY` | コンパイル済みライブラリの規則を参照している（未対応） |
+| `CAPTURE_TYPE_TOO_NARROW` / `CAPTURE_TYPE_TOO_WIDE`（警告） | `Match` のプロパティの型が、規則のマッチする回数に対して狭い / 広い |
+| `UNKNOWN_CAPTURE` / `INVALID_CAPTURE_TYPE` | `Match` のプロパティ名がその文法の規則名でない / 型が `String`・`String?`・`List<String>` でない |
+| `INVALID_MATCH_DECLARATION` | `Match` が interface でない、他の型を継承している、`val` 以外のメンバーがある |
+| `MATCH_ENTIRE_IS_GENERATED` | `@Grammar` の中に `matchEntire` という関数を書いている（`matches` と同じく予約名） |
+
+## まだないもの
+
+- packrat 化（結果のメモ化）。いまは選択の失敗が重なる文法で、入力長に対して指数時間になりうる
+- 別モジュール（コンパイル済みライブラリ）の規則の参照。いまは `RULE_FROM_LIBRARY` でエラーにしている（この経路はテストもまだない）
+- IDE 上での動作確認
+- JS / Native ターゲット（テンプレから一時的に外してある）
+
+## 将来の仕様（未実装）
+
+### キャプチャの入れ子: 別の文法の `Match` を使う
+
+他の文法の内部の規則は名前では取れない（`@Start` 以外は文法の内部なので）。代わりに、その文法の `@Start` を
+呼ぶ規則を自分の文法に置き、プロパティの型をその文法の `Match` にする。何を外に見せるかは、呼ばれる側が自分の
+`Match` で決める。
+
+```kotlin
+@Grammar
+object HttpsUrl {
+    @Start
+    fun url() = ahead(lit("https://")) + uri()
+    fun uri() = Uri.uri()
+
+    interface Match {
+        val uri: Uri.Match   // Uri.Match? や List<Uri.Match> も書ける
+    }
+}
+
+HttpsUrl.matchEntire(s)?.uri?.authority
+```
 
 ## モジュール
 
-- `runtime` — アノテーション、DSL、`matches` のインタプリタ
+- `runtime` — アノテーション、DSL、`matches` のインタプリタ、キャプチャの記録（`CaptureLog`、生成コード専用）
 - `compiler-plugin` — プラグイン本体
-  - `grammar/` — 文法モデルと解析（nullable、左再帰、到達可能性）。FIR に依存しない
-  - `fir/` — FIR から文法モデルを取り出す部分と checker、診断の定義、`matches` の宣言の生成
-  - `ir/` — 規則ごとの判定コードの生成、`matches` の本体の生成、規則呼び出しの遅延参照への書き換え
+  - `grammar/` — 文法モデルと解析（nullable、左再帰、到達可能性、死んだ選択肢、マッチの回数）。FIR に依存しない
+  - `fir/` — FIR から文法モデルを取り出す部分と checker、診断の定義、`matches` / `matchEntire` の宣言の生成
+  - `ir/` — 規則ごとの判定コードの生成、`matches` / `matchEntire` の本体と `Match` の実装クラスの生成、規則呼び出しの遅延参照への書き換え
 - `gradle-plugin` — Gradle から適用するためのプラグイン（テンプレのまま）
 
 ## テスト
 
 ```
 ./gradlew build                                   # 全部
-./gradlew :compiler-plugin:test                   # プラグインのテスト（診断と box）
+./gradlew :compiler-plugin:test                   # プラグインのテスト（診断、box、差分）
 ./gradlew :runtime:jvmTest                        # インタプリタのテスト
 ./gradlew :compiler-plugin:test -PupdateTestData  # 期待値を実際の出力で上書き
 ```

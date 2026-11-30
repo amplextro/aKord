@@ -1,0 +1,15 @@
+/captureDeclaration.kt:16:13: error: 'digit' is not a rule of this grammar. A property of Match must have the name of a rule declared in the same grammar.
+
+/captureDeclaration.kt:17:13: error: 'missing' is not a rule of this grammar. A property of Match must have the name of a rule declared in the same grammar.
+
+/captureDeclaration.kt:19:21: error: A property of Match must be String, String? or List<String>.
+
+/captureDeclaration.kt:30:13: error: Invalid Match declaration: Match can only declare val properties.
+
+/captureDeclaration.kt:31:13: error: Invalid Match declaration: Match can only declare val properties.
+
+/captureDeclaration.kt:40:5: error: Invalid Match declaration: Match must be an interface.
+
+/captureDeclaration.kt:50:5: error: Invalid Match declaration: Match cannot extend other types.
+
+/captureDeclaration.kt:59:9: error: 'matchEntire' is reserved in a grammar: aKord generates 'matchEntire(input: CharSequence)' when the grammar declares 'interface Match'.

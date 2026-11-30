@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
  *
  * - [RuleMatcherGenerator]: 規則ごとに、直接判定する `$match` 関数を足す
  * - [MatchesBodyGenerator]: FIR で宣言だけ生やした `matches` に、`$match` を呼ぶ本体を入れる
+ * - [MatchEntireGenerator]: 同じく `matchEntire` に本体を入れ、`Match` の実装クラスを足す
  * - [LazyRuleCallTransformer]: 規則の本体の中の規則呼び出しを遅延参照にして、`Rule` の値としても組み立てられるようにする
  *   （`VersionCode.code().matches(s)` のようにインタプリタで判定する経路）
  *
@@ -22,9 +23,16 @@ class AkordIrGenerationExtension : IrGenerationExtension {
         // runtime が古くて見つからないときは、何もしない（FIR 側で規則を使っている時点で runtime は必ずある）
         val ruleRef = finder.findFunctions(AkordNames.RULE_REF).singleOrNull() ?: return
 
-        val matchers = RuleMatcherGenerator(pluginContext)
+        val capture = CaptureSymbols.find(pluginContext) ?: return
+
+        // キャプチャの番号は、判定関数を作る前に全部振っておく（判定関数の中で記録するので）
+        val captures = CaptureTable()
+        moduleFragment.allClasses().forEach(captures::register)
+
+        val matchers = RuleMatcherGenerator(pluginContext, capture, captures)
         matchers.generate(moduleFragment)
         moduleFragment.transform(MatchesBodyGenerator(pluginContext, matchers), null)
+        moduleFragment.transform(MatchEntireGenerator(pluginContext, matchers, capture, captures), null)
         moduleFragment.transform(LazyRuleCallTransformer(pluginContext, ruleRef), null)
     }
 }

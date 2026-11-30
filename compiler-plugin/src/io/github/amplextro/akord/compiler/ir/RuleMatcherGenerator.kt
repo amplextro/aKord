@@ -47,16 +47,24 @@ import org.jetbrains.kotlin.ir.util.parentAsClass
 import org.jetbrains.kotlin.name.Name
 
 /**
- * 規則ごとに、その規則を直接判定する関数 `規則名$match(input: CharSequence, pos: Int): Int` を同じ object に足す。
+ * 規則ごとに、その規則を直接判定する関数 `規則名$match(input: CharSequence, pos: Int, log: CaptureLog?): Int` を同じ object に足す。
  *
  * 戻り値はインタプリタ（runtime の `Matching.kt`）と同じ約束で、成功なら次の位置、失敗なら -1。
  * 本体は規則の本体の呼び出し木（`lit`、`+`、`or`、`many`…）を読んで、比較とループに展開する。
  * 別の規則の呼び出しはその規則の `$match` を呼ぶだけなので、遅延参照がなくても再帰する文法が書ける。
  *
+ * キャプチャする規則（[CaptureTable]）は、マッチしたら [log] に範囲を積む。選択の前の選択肢や、繰り返しの最後の 1 回が
+ * 失敗したら、その間に積んだ分を巻き戻す。先読みの中で積んだ分は、成否によらず巻き戻す（キャプチャしないので）。
+ * `matches` は記録が要らないので null を渡す。null のときは runtime 側の `mark` / `reset` / `record` が何もしない。
+ *
  * IR で足した関数は FIR からは見えないので、ユーザーのコードからは呼べない。呼ぶのは生成コードだけ。
  * 形がおかしい規則は checker がエラーにしていてここまで来ないので、読めない形に出会ったらプラグインのバグとして落とす。
  */
-internal class RuleMatcherGenerator(private val context: IrPluginContext) {
+internal class RuleMatcherGenerator(
+    private val context: IrPluginContext,
+    private val capture: CaptureSymbols,
+    private val captures: CaptureTable,
+) {
     private val irBuiltIns = context.irBuiltIns
     private val intType = irBuiltIns.intType
     private val booleanType = irBuiltIns.booleanType
@@ -69,17 +77,11 @@ internal class RuleMatcherGenerator(private val context: IrPluginContext) {
     fun matcherOf(rule: IrSimpleFunction): IrSimpleFunction? = matchers[rule]
 
     fun generate(module: IrModuleFragment) {
-        val rules = module.files.flatMap { file -> file.declarations.filterIsInstance<IrClass>() }
-            .flatMap { it.ruleFunctions() }
+        val rules = module.allClasses().flatMap { cls -> cls.functions.filter { it.isRule() } }
         // 規則どうしは互いに呼び合うので、先に全部の宣言を作ってから本体を入れる
         for (rule in rules) matchers[rule] = declareMatcher(rule)
         for (rule in rules) defineMatcher(rule, matchers.getValue(rule))
     }
-
-    /** ネストした object の中の規則も拾う。 */
-    private fun IrClass.ruleFunctions(): List<IrSimpleFunction> =
-        functions.filter { it.isRule() }.toList() +
-            declarations.filterIsInstance<IrClass>().flatMap { it.ruleFunctions() }
 
     private fun declareMatcher(rule: IrSimpleFunction): IrSimpleFunction {
         val owner = rule.parentAsClass
@@ -97,17 +99,24 @@ internal class RuleMatcherGenerator(private val context: IrPluginContext) {
         matcher.parameters += matcher.createDispatchReceiverParameterWithClassParent()
         matcher.addValueParameter(INPUT, irBuiltIns.charSequenceClass.owner.defaultType)
         matcher.addValueParameter(POS, intType)
+        matcher.addValueParameter(LOG, capture.nullableLogType)
         owner.declarations.add(matcher)
         return matcher
     }
 
     private fun defineMatcher(rule: IrSimpleFunction, matcher: IrSimpleFunction) {
-        val (input, pos) = matcher.regularParameters()
+        val (input, pos, log) = matcher.regularParameters()
+        val captureId = captures.idOf(rule)
         matcher.body = DeclarationIrBuilder(context, matcher.symbol, rule.startOffset, rule.endOffset).irBlockBody {
             // 長さは何度も見るので、最初に一度だけ取る
             val length = irTemporary(charSequence.length(this, irGet(input)), "length")
-            val emitter = Emitter(input, length)
-            +irReturn(with(emitter) { emit(rule.ruleExpression(), pos) })
+            val emitter = Emitter(input, length, log)
+            val end = irTemporary(with(emitter) { emit(rule.ruleExpression(), pos) }, "end")
+            if (captureId != null) {
+                // 中の規則の記録より後に積まれるが、読むときに位置の順に並べ直す（CaptureLog.all）
+                +irIfThen(unitType, not(less(irGet(end), irInt(0))), callLog(capture.record, log, irInt(captureId), irGet(pos), irGet(end)))
+            }
+            +irReturn(irGet(end))
         }
     }
 
@@ -123,7 +132,11 @@ internal class RuleMatcherGenerator(private val context: IrPluginContext) {
      *
      * 元の IR のノードは使い回さず（規則の本体はこのあと遅延参照に書き換えられる）、定数の値だけ読んで新しく組む。
      */
-    private inner class Emitter(private val input: IrValueParameter, private val length: IrValueDeclaration) {
+    private inner class Emitter(
+        private val input: IrValueParameter,
+        private val length: IrValueDeclaration,
+        private val log: IrValueParameter,
+    ) {
 
         fun IrBuilderWithScope.emit(rule: IrExpression, pos: IrValueDeclaration): IrExpression {
             val call = rule as? IrCall ?: error("aKord: unexpected grammar expression: $rule")
@@ -159,6 +172,7 @@ internal class RuleMatcherGenerator(private val context: IrPluginContext) {
                 arguments[0] = irGetObject(rule.parentAsClass.symbol)
                 arguments[1] = irGet(input)
                 arguments[2] = irGet(pos)
+                arguments[3] = irGet(log)
             }
 
         /** `pos + n <= length && input[pos] == c0 && input[pos + 1] == c1 ...` なら `pos + n`。 */
@@ -188,13 +202,20 @@ internal class RuleMatcherGenerator(private val context: IrPluginContext) {
         /** 前から試して、最初に成功したものを使う。後ろは同じ位置からやり直す。 */
         private fun IrBuilderWithScope.choice(first: IrExpression, second: IrExpression, pos: IrValueDeclaration) =
             irBlock(resultType = intType) {
+                val mark = irTemporary(callLog(capture.mark, log), "mark")
                 val next = irTemporary(emit(first, pos), "next")
-                +irIfThenElse(intType, less(irGet(next), irInt(0)), emit(second, pos), irGet(next))
+                val retry = irBlock(resultType = intType) {
+                    +callLog(capture.reset, log, irGet(mark))
+                    +emit(second, pos)
+                }
+                +irIfThenElse(intType, less(irGet(next), irInt(0)), retry, irGet(next))
             }
 
         private fun IrBuilderWithScope.lookahead(body: IrExpression, negated: Boolean, pos: IrValueDeclaration) =
             irBlock(resultType = intType) {
+                val mark = irTemporary(callLog(capture.mark, log), "mark")
                 val next = irTemporary(emit(body, pos), "next")
+                +callLog(capture.reset, log, irGet(mark))
                 val failed = less(irGet(next), irInt(0))
                 +irIfThenElse(intType, if (negated) failed else not(failed), irGet(pos), fail())
             }
@@ -214,7 +235,12 @@ internal class RuleMatcherGenerator(private val context: IrPluginContext) {
                 val loop = irWhile()
                 loop.condition = if (max == null) irGet(going) else and(irGet(going), less(irGet(count), irInt(max)))
                 loop.body = irBlock(resultType = unitType) {
+                    val mark = irTemporary(callLog(capture.mark, log), "mark")
                     val next = irTemporary(emit(body, current), "next")
+                    val failed = irBlock(resultType = unitType) {
+                        +callLog(capture.reset, log, irGet(mark))
+                        +irSet(going, irBoolean(false))
+                    }
                     val stop = irBlock(resultType = unitType) {
                         +irIfThen(unitType, less(irGet(count), irInt(min)), irSet(count, irInt(min)))
                         +irSet(going, irBoolean(false))
@@ -226,7 +252,7 @@ internal class RuleMatcherGenerator(private val context: IrPluginContext) {
                     +irIfThenElse(
                         unitType,
                         less(irGet(next), irInt(0)),
-                        irSet(going, irBoolean(false)),
+                        failed,
                         irIfThenElse(unitType, irEquals(irGet(next), irGet(current)), stop, advance),
                     )
                 }
@@ -238,6 +264,16 @@ internal class RuleMatcherGenerator(private val context: IrPluginContext) {
             charSequence.get(this, irGet(input), if (offset == 0) irGet(pos) else plus(irGet(pos), offset))
 
         private fun IrBuilderWithScope.fail(): IrExpression = irInt(FAIL)
+    }
+
+    /** runtime の `CaptureLog?.mark()` など。拡張関数なので受け取り側も arguments[0]。 */
+    private fun IrBuilderWithScope.callLog(
+        function: IrSimpleFunctionSymbol,
+        log: IrValueDeclaration,
+        vararg args: IrExpression,
+    ): IrExpression = irCall(function).apply {
+        arguments[0] = irGet(log)
+        args.forEachIndexed { i, arg -> arguments[i + 1] = arg }
     }
 
     // 演算子。`&&` や `!` は FIR からは if 式として来るので、生成するコードもそれに合わせる
@@ -279,13 +315,14 @@ internal class RuleMatcherGenerator(private val context: IrPluginContext) {
         const val FAIL = -1
         val INPUT: Name = Name.identifier("input")
         val POS: Name = Name.identifier("pos")
+        val LOG: Name = Name.identifier("log")
     }
 }
 
-/** dispatch receiver を除いた引数。`$match` は `(input, pos)`。 */
-private fun IrSimpleFunction.regularParameters(): Pair<IrValueParameter, IrValueParameter> {
+/** dispatch receiver を除いた引数。`$match` は `(input, pos, log)`。 */
+private fun IrSimpleFunction.regularParameters(): Triple<IrValueParameter, IrValueParameter, IrValueParameter> {
     val regular = parameters.filter { it.kind == IrParameterKind.Regular }
-    return regular[0] to regular[1]
+    return Triple(regular[0], regular[1], regular[2])
 }
 
 /** runtime の DSL 関数（`io.github.amplextro.akord` のトップレベル関数）なら、その名前。 */

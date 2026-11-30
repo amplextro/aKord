@@ -1,0 +1,200 @@
+FILE: capture.kt
+    @R|io/github/amplextro/akord/Ruleset|() public final object Chars : R|kotlin/Any| {
+        private constructor(): R|Chars| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final fun digit(): R|io/github/amplextro/akord/Rule| {
+            ^digit R|io/github/amplextro/akord/charIn|(Char(0).R|kotlin/Char.rangeTo|(Char(9)))
+        }
+
+        public final fun alpha(): R|io/github/amplextro/akord/Rule| {
+            ^alpha R|io/github/amplextro/akord/charIn|(Char(a).R|kotlin/Char.rangeTo|(Char(z)))
+        }
+
+    }
+    @R|io/github/amplextro/akord/Grammar|() public final object SemVer : R|kotlin/Any| {
+        private constructor(): R|SemVer| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|io/github/amplextro/akord/Start|() public final fun version(): R|io/github/amplextro/akord/Rule| {
+            ^version this@R|/SemVer|.R|/SemVer.major|().R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/lit|(Char(.))).R|io/github/amplextro/akord/plus|(this@R|/SemVer|.R|/SemVer.minor|()).R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/lit|(Char(.))).R|io/github/amplextro/akord/plus|(this@R|/SemVer|.R|/SemVer.patch|()).R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/opt|(R|io/github/amplextro/akord/lit|(Char(-)).R|io/github/amplextro/akord/plus|(this@R|/SemVer|.R|/SemVer.pre|()))).R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/many|(R|io/github/amplextro/akord/lit|(Char(+)).R|io/github/amplextro/akord/plus|(this@R|/SemVer|.R|/SemVer.build|())))
+        }
+
+        public final fun major(): R|io/github/amplextro/akord/Rule| {
+            ^major this@R|/SemVer|.R|/SemVer.number|()
+        }
+
+        public final fun minor(): R|io/github/amplextro/akord/Rule| {
+            ^minor this@R|/SemVer|.R|/SemVer.number|()
+        }
+
+        public final fun patch(): R|io/github/amplextro/akord/Rule| {
+            ^patch this@R|/SemVer|.R|/SemVer.number|()
+        }
+
+        public final fun pre(): R|io/github/amplextro/akord/Rule| {
+            ^pre R|io/github/amplextro/akord/some|(Q|Chars|.R|/Chars.alpha|().R|io/github/amplextro/akord/or|(Q|Chars|.R|/Chars.digit|()))
+        }
+
+        public final fun build(): R|io/github/amplextro/akord/Rule| {
+            ^build R|io/github/amplextro/akord/some|(Q|Chars|.R|/Chars.alpha|().R|io/github/amplextro/akord/or|(Q|Chars|.R|/Chars.digit|()))
+        }
+
+        public final fun number(): R|io/github/amplextro/akord/Rule| {
+            ^number R|io/github/amplextro/akord/lit|(Char(0)).R|io/github/amplextro/akord/or|(R|io/github/amplextro/akord/charIn|(Char(1).R|kotlin/Char.rangeTo|(Char(9))).R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/many|(Q|Chars|.R|/Chars.digit|())))
+        }
+
+        public abstract interface Match : R|kotlin/Any| {
+            public abstract val version: R|kotlin/String|
+                public get(): R|kotlin/String|
+
+            public abstract val major: R|kotlin/String|
+                public get(): R|kotlin/String|
+
+            public abstract val minor: R|kotlin/String|
+                public get(): R|kotlin/String|
+
+            public abstract val patch: R|kotlin/String|
+                public get(): R|kotlin/String|
+
+            public abstract val pre: R|kotlin/String?|
+                public get(): R|kotlin/String?|
+
+            public abstract val build: R|kotlin/collections/List<kotlin/String>|
+                public get(): R|kotlin/collections/List<kotlin/String>|
+
+            public abstract val number: R|kotlin/collections/List<kotlin/String>|
+                public get(): R|kotlin/collections/List<kotlin/String>|
+
+        }
+
+        public final fun matches(input: R|kotlin/CharSequence|): R|kotlin/Boolean|
+
+        public final fun matchEntire(input: R|kotlin/CharSequence|): R|SemVer.Match?|
+
+    }
+    @R|io/github/amplextro/akord/Grammar|() public final object Rollback : R|kotlin/Any| {
+        private constructor(): R|Rollback| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|io/github/amplextro/akord/Start|() public final fun start(): R|io/github/amplextro/akord/Rule| {
+            ^start this@R|/Rollback|.R|/Rollback.word|().R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/lit|(Char(!))).R|io/github/amplextro/akord/or|(this@R|/Rollback|.R|/Rollback.word|().R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/lit|(Char(?))))
+        }
+
+        public final fun word(): R|io/github/amplextro/akord/Rule| {
+            ^word R|io/github/amplextro/akord/some|(Q|Chars|.R|/Chars.alpha|())
+        }
+
+        public abstract interface Match : R|kotlin/Any| {
+            public abstract val word: R|kotlin/String|
+                public get(): R|kotlin/String|
+
+        }
+
+        public final fun matches(input: R|kotlin/CharSequence|): R|kotlin/Boolean|
+
+        public final fun matchEntire(input: R|kotlin/CharSequence|): R|Rollback.Match?|
+
+    }
+    @R|io/github/amplextro/akord/Grammar|() public final object Keys : R|kotlin/Any| {
+        private constructor(): R|Keys| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|io/github/amplextro/akord/Start|() public final fun list(): R|io/github/amplextro/akord/Rule| {
+            ^list R|io/github/amplextro/akord/many|(this@R|/Keys|.R|/Keys.key|().R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/lit|(Char(,)))).R|io/github/amplextro/akord/plus|(this@R|/Keys|.R|/Keys.key|())
+        }
+
+        public final fun key(): R|io/github/amplextro/akord/Rule| {
+            ^key R|io/github/amplextro/akord/some|(Q|Chars|.R|/Chars.alpha|())
+        }
+
+        public abstract interface Match : R|kotlin/Any| {
+            public abstract val key: R|kotlin/collections/List<kotlin/String>|
+                public get(): R|kotlin/collections/List<kotlin/String>|
+
+        }
+
+        public final fun matches(input: R|kotlin/CharSequence|): R|kotlin/Boolean|
+
+        public final fun matchEntire(input: R|kotlin/CharSequence|): R|Keys.Match?|
+
+    }
+    @R|io/github/amplextro/akord/Grammar|() public final object Nest : R|kotlin/Any| {
+        private constructor(): R|Nest| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|io/github/amplextro/akord/Start|() public final fun group(): R|io/github/amplextro/akord/Rule| {
+            ^group R|io/github/amplextro/akord/lit|(Char(()).R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/opt|(this@R|/Nest|.R|/Nest.group|())).R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/lit|(Char())))
+        }
+
+        public abstract interface Match : R|kotlin/Any| {
+            public abstract val group: R|kotlin/collections/List<kotlin/String>|
+                public get(): R|kotlin/collections/List<kotlin/String>|
+
+        }
+
+        public final fun matches(input: R|kotlin/CharSequence|): R|kotlin/Boolean|
+
+        public final fun matchEntire(input: R|kotlin/CharSequence|): R|Nest.Match?|
+
+    }
+    @R|io/github/amplextro/akord/Grammar|() public final object Url : R|kotlin/Any| {
+        private constructor(): R|Url| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|io/github/amplextro/akord/Start|() public final fun url(): R|io/github/amplextro/akord/Rule| {
+            ^url R|io/github/amplextro/akord/ahead|(this@R|/Url|.R|/Url.scheme|().R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/lit|(Char(:)))).R|io/github/amplextro/akord/plus|(this@R|/Url|.R|/Url.scheme|()).R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/lit|(String(://))).R|io/github/amplextro/akord/plus|(this@R|/Url|.R|/Url.host|())
+        }
+
+        public final fun scheme(): R|io/github/amplextro/akord/Rule| {
+            ^scheme R|io/github/amplextro/akord/some|(Q|Chars|.R|/Chars.alpha|())
+        }
+
+        public final fun host(): R|io/github/amplextro/akord/Rule| {
+            ^host R|io/github/amplextro/akord/some|(Q|Chars|.R|/Chars.alpha|().R|io/github/amplextro/akord/or|(R|io/github/amplextro/akord/lit|(Char(.))))
+        }
+
+        public abstract interface Match : R|kotlin/Any| {
+            public abstract val scheme: R|kotlin/String|
+                public get(): R|kotlin/String|
+
+            public abstract val host: R|kotlin/String|
+                public get(): R|kotlin/String|
+
+        }
+
+        public final fun matches(input: R|kotlin/CharSequence|): R|kotlin/Boolean|
+
+        public final fun matchEntire(input: R|kotlin/CharSequence|): R|Url.Match?|
+
+    }
+    private final fun expect(name: R|kotlin/String|, actual: R|kotlin/Any?|, expected: R|kotlin/Any?|): R|kotlin/String?| {
+        ^expect when () {
+            ==(R|<local>/actual|, R|<local>/expected|) ->  {
+                Null(null)
+            }
+            else ->  {
+                <strcat>(R|<local>/name|, String(: expected ), R|<local>/expected|, String( but was ), R|<local>/actual|)
+            }
+        }
+
+    }
+    public final fun box(): R|kotlin/String| {
+        lval full: R|SemVer.Match| = Q|SemVer|.R|/SemVer.matchEntire|(String(1.20.3-rc1+build5+x)) ?: ^box String(SemVer should match)
+        lval plain: R|SemVer.Match| = Q|SemVer|.R|/SemVer.matchEntire|(String(0.1.0)) ?: ^box String(SemVer should match 0.1.0)
+        lval keys: R|Keys.Match| = Q|Keys|.R|/Keys.matchEntire|(String(a,bc,d)) ?: ^box String(Keys should match)
+        lval nest: R|Nest.Match| = Q|Nest|.R|/Nest.matchEntire|(String(((())))) ?: ^box String(Nest should match)
+        lval url: R|Url.Match| = Q|Url|.R|/Url.matchEntire|(String(https://example.com)) ?: ^box String(Url should match)
+        lval problems: R|kotlin/collections/List<kotlin/String>| = R|kotlin/collections/listOfNotNull|<R|kotlin/String|>(vararg(R|/expect|(String(version), R|<local>/full|.R|/SemVer.Match.version|, String(1.20.3-rc1+build5+x)), R|/expect|(String(major), R|<local>/full|.R|/SemVer.Match.major|, String(1)), R|/expect|(String(minor), R|<local>/full|.R|/SemVer.Match.minor|, String(20)), R|/expect|(String(patch), R|<local>/full|.R|/SemVer.Match.patch|, String(3)), R|/expect|(String(pre), R|<local>/full|.R|/SemVer.Match.pre|, String(rc1)), R|/expect|(String(build), R|<local>/full|.R|/SemVer.Match.build|, R|kotlin/collections/listOf|<R|kotlin/String|>(vararg(String(build5), String(x)))), R|/expect|(String(number), R|<local>/full|.R|/SemVer.Match.number|, R|kotlin/collections/listOf|<R|kotlin/String|>(vararg(String(1), String(20), String(3)))), R|/expect|(String(plain pre), R|<local>/plain|.R|/SemVer.Match.pre|, Null(null)), R|/expect|(String(plain build), R|<local>/plain|.R|/SemVer.Match.build|, R|kotlin/collections/emptyList|<R|kotlin/String|>()), R|/expect|(String(rollback), Q|Rollback|.R|/Rollback.matchEntire|(String(abc?))?.{ $subj$.R|/Rollback.Match.word| }, String(abc)), R|/expect|(String(keys), R|<local>/keys|.R|/Keys.Match.key|, R|kotlin/collections/listOf|<R|kotlin/String|>(vararg(String(a), String(bc), String(d)))), R|/expect|(String(nest), R|<local>/nest|.R|/Nest.Match.group|, R|kotlin/collections/listOf|<R|kotlin/String|>(vararg(String(((()))), String((())), String(())))), R|/expect|(String(scheme), R|<local>/url|.R|/Url.Match.scheme|, String(https)), R|/expect|(String(host), R|<local>/url|.R|/Url.Match.host|, String(example.com)), R|/expect|(String(no match), Q|SemVer|.R|/SemVer.matchEntire|(String(1.2)), Null(null)), R|/expect|(String(partial), Q|Keys|.R|/Keys.matchEntire|(String(a,)), Null(null))))
+        ^box R|<local>/problems|.R|kotlin/collections/joinToString|<R|kotlin/String|>(String(
+)).R|kotlin/text/ifEmpty|<R|kotlin/String|, R|kotlin/String|>(<L> = ifEmpty@fun <anonymous>(): R|kotlin/String| <inline=Inline, kind=AT_MOST_ONCE>  {
+            ^ String(OK)
+        }
+        )
+    }

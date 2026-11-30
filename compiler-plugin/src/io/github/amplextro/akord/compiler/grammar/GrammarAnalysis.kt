@@ -12,6 +12,7 @@ internal class LeftRecursion(val call: RuleRef, val cycle: List<CallableId>)
  * - 左再帰: 入力を消費しないまま自分自身に戻ってくる呼び出し経路があるか
  * - 到達可能性: 開始規則からたどり着けるか
  * - 死んだ選択肢: 前の選択肢が必ず先に成功するので、決して選ばれない選択肢
+ * - マッチの回数: 1 回の判定で各規則が何回マッチするか（キャプチャの型の検査に使う）
  */
 internal class GrammarAnalysis(private val grammar: GrammarModel) {
 
@@ -222,6 +223,73 @@ internal class GrammarAnalysis(private val grammar: GrammarModel) {
         is Repetition -> if (expr.min > 0) requiredPrefix(expr.body, visiting) else emptyList()
         // `ahead(a)` が成功するなら、その位置から a がマッチする
         is Lookahead -> if (expr.negated) emptyList() else requiredPrefix(expr.body, visiting)
+    }
+
+    /**
+     * [start] から判定したとき、各規則が何回マッチするか。載っていない規則は 0 回。
+     *
+     * 先読みの中のマッチは数えない（キャプチャしないので）。選択は、実際には前が必ず勝つ場合も両方ありうるものとして数える。
+     * 回数は少なめ・多めに見積もることはあっても、実際の回数が範囲から外れることはない。
+     */
+    fun matchCounts(start: CallableId): Map<CallableId, MatchCount> =
+        add(ruleCounts[start].orEmpty(), mapOf(start to MatchCount.ONCE))
+
+    /**
+     * 規則 → その本体が 1 回成功する間に、各規則が何回マッチするか。
+     *
+     * 規則どうしが再帰しているので、nullable と同じく不動点で求める。まだ成功しうると分かっていない規則は表に載せず、
+     * 成功の仕方が見つかるたびに範囲を広げていく。[MatchCount] の値は有限個なので必ず止まる。
+     */
+    private val ruleCounts: Map<CallableId, Map<CallableId, MatchCount>> by lazy {
+        val known = mutableMapOf<CallableId, Map<CallableId, MatchCount>>()
+        do {
+            var changed = false
+            for (rule in grammar.rules.values) {
+                val counts = countsOf(rule.body, known) ?: continue
+                if (known[rule.id] != counts) {
+                    known[rule.id] = counts
+                    changed = true
+                }
+            }
+        } while (changed)
+        known
+    }
+
+    /** [expr] が 1 回成功する間の回数。まだ成功しうると分かっていなければ null。 */
+    private fun countsOf(
+        expr: RuleExpr,
+        known: Map<CallableId, Map<CallableId, MatchCount>>,
+    ): Map<CallableId, MatchCount>? = when (expr) {
+        is Literal, is SingleChar, is EndOfInput -> emptyMap()
+        is RuleRef -> known[expr.rule]?.let { add(it, mapOf(expr.rule to MatchCount.ONCE)) }
+        is Sequence -> countsOf(expr.first, known)?.let { first -> countsOf(expr.second, known)?.let { add(first, it) } }
+        is Choice -> {
+            val first = countsOf(expr.first, known)
+            val second = countsOf(expr.second, known)
+            when {
+                first == null -> second
+                second == null -> first
+                else -> combine(first, second, MatchCount::join)
+            }
+        }
+        is Repetition -> when (val body = countsOf(expr.body, known)) {
+            // 本体が成功しえなくても、0 回でいい繰り返しは成功する
+            null -> if (expr.min == 0) emptyMap() else null
+            else -> body.mapValues { (_, count) -> count.repeated(expr.min, expr.max) }
+        }
+        // 先読みの中はキャプチャしないので数えない。ただし ahead は中身が成功しないと成功しない
+        is Lookahead -> if (expr.negated) emptyMap() else countsOf(expr.body, known)?.let { emptyMap() }
+    }
+
+    private fun add(a: Map<CallableId, MatchCount>, b: Map<CallableId, MatchCount>) = combine(a, b, MatchCount::plus)
+
+    /** 片方にしかない規則は、もう片方では 0 回として合わせる。 */
+    private fun combine(
+        a: Map<CallableId, MatchCount>,
+        b: Map<CallableId, MatchCount>,
+        operation: (MatchCount, MatchCount) -> MatchCount,
+    ): Map<CallableId, MatchCount> = (a.keys + b.keys).associateWith {
+        operation(a[it] ?: MatchCount.ZERO, b[it] ?: MatchCount.ZERO)
     }
 
     private fun ownRules(): List<RuleDef> = grammar.rules.values.filter { it.isOwn }

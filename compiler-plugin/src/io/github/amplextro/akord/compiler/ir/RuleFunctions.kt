@@ -2,6 +2,7 @@ package io.github.amplextro.akord.compiler.ir
 
 import io.github.amplextro.akord.compiler.fir.AkordNames
 import org.jetbrains.kotlin.ir.declarations.IrClass
+import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.types.classFqName
 import org.jetbrains.kotlin.ir.util.hasAnnotation
@@ -17,3 +18,9 @@ internal fun IrClass.isRuleContainer(): Boolean =
  */
 internal fun IrSimpleFunction.isRule(): Boolean =
     parentClassOrNull?.isRuleContainer() == true && returnType.classFqName == AkordNames.RULE.asSingleFqName()
+
+/** モジュールの中のすべてのクラス。ネストしたクラス（object の中の object など）も含む。 */
+internal fun IrModuleFragment.allClasses(): List<IrClass> {
+    fun IrClass.withNested(): List<IrClass> = listOf(this) + declarations.filterIsInstance<IrClass>().flatMap { it.withNested() }
+    return files.flatMap { file -> file.declarations.filterIsInstance<IrClass>() }.flatMap { it.withNested() }
+}

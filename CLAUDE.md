@@ -22,6 +22,8 @@ Kotlin コンパイラプラグイン（K2 / FIR）。コンパイラプラグ�
 - FIR で `@Grammar` の object に `matches(input)` を生やし、IR で本体を `start$match(input, 0) == input.length` にする
 - IR で規則の本体の中の規則呼び出しを `ruleRef("Owner.name") { 呼び出し }` に書き換えて、`Rule` の値（インタプリタ）でも
   再帰する文法を動かす
+- キャプチャ（第 1 段階）: `interface Match` があれば FIR で `matchEntire(input): Match?` を生やし、checker で型と回数を照合、
+  IR で判定関数に記録（`CaptureLog`）を通して `Match$Impl` を生成する
 - テスト: 診断（`testData/diagnostics/`）、box（`testData/box/`）、差分（`testData/differential/`）、
   runtime のインタプリタ（`runtime/src/commonTest/`）
 
@@ -34,7 +36,7 @@ Kotlin コンパイラプラグイン（K2 / FIR）。コンパイラプラグ�
 
 この順番で進める（ユーザーと決めた優先順位）。
 
-1. キャプチャ（README の将来仕様）と、別モジュールの規則の参照（同じくらい）
+1. キャプチャの入れ子（README の将来仕様。プロパティの型に別の文法の `Match`）と、別モジュールの規則の参照（同じくらい）
 2. packrat 化
 
 ### まだ決めていないこと（勝手に決めずに聞く）
@@ -66,11 +68,13 @@ runtime/                     アノテーション（@Grammar @Ruleset @Start）
   Rule.kt                      Rule（式の木）と DSL。RuleRef は遅延参照
   Matching.kt                  Rule.matches とインタプリタ
   AkordInternalApi.kt          生成コード専用の API（ruleRef）
+  CaptureLog.kt                キャプチャの記録。生成コード専用
 compiler-plugin/
   src/io/github/amplextro/akord/compiler/
     grammar/                 文法モデルと解析。FIR に依存しない普通の Kotlin
       GrammarModel.kt          RuleExpr（式の木）、RuleDef、GrammarModel
-      GrammarAnalysis.kt       nullable（最小不動点）、左再帰（グラフの閉路）、到達可能性、死んだ選択肢
+      GrammarAnalysis.kt       nullable（最小不動点）、左再帰（グラフの閉路）、到達可能性、死んだ選択肢、マッチの回数
+      MatchCount.kt            マッチの回数 [min, max]（2 以上は MANY にまとめる）とキャプチャの型
     fir/                     FIR とのつなぎ
       GrammarExtractor.kt      規則の本体の呼び出し木 → RuleExpr。他の object の規則もたどる
       GrammarChecker.kt        @Grammar / @Ruleset のクラスを検査して診断を出す
@@ -78,9 +82,12 @@ compiler-plugin/
       AkordErrors.kt           診断の定義とメッセージ
       AkordNames.kt            runtime 側の宣言の ClassId / CallableId
       AkordCheckersExtension.kt checker の登録
-      MatchesGenerator.kt      @Grammar の object に matches の宣言を生やす
+      MatchesGenerator.kt      @Grammar の object に matches / matchEntire の宣言を生やす
+      CaptureChecker.kt        interface Match の形と、プロパティの型と回数の照合
     ir/                      IR の生成と書き換え。AkordIrGenerationExtension が順番を決めている
       RuleMatcherGenerator.kt     規則ごとの判定関数 規則名$match を足す。規則の本体の呼び出し木を直接読む
+      CaptureSymbols.kt           CaptureLog まわりのシンボルと、キャプチャする規則の番号（モジュールで一意）
+      MatchEntireGenerator.kt     matchEntire の本体と Match$Impl（IR にしかない実装クラス）
       LazyRuleCallTransformer.kt  規則の本体の中の規則呼び出し → ruleRef { ... }
       MatchesBodyGenerator.kt     生やした matches の本体
   testData/diagnostics/      診断テスト。*.kt と *.diag.txt
@@ -123,6 +130,10 @@ gradle-plugin/               Gradle から適用するためのプラグイン�
   `@Ruleset` の規則は `Chars.digit().matches(s)` で単体でも判定できる
 - **遅延参照の `ruleRef` は内部 API。** 生成コードから呼ぶので public だが、`@AkordInternalApi`（RequiresOptIn, ERROR）で
   ユーザーが直接書けないようにする。再帰は普通に関数を呼ぶだけで書ける、という書き味を崩さない
+- **キャプチャ: 先読みの中は取らない。** 全体一致なので先読みで覗いた部分は必ず別の式が消費していて、そちらで取れる
+- **キャプチャ: プロパティは自分の規則だけ。** 他の文法の中身は、その文法の `Match` を入れ子にして取る（第 2 段階）。
+  名前で直接取れると `@Grammar` の内部の規則が公開 API になってしまう
+- **キャプチャの型: 狭ければエラー、広ければ警告。** 型は `String` / `String?` / `List<String>` だけ
 - **別モジュールの規則の参照は、いまはエラー（`RULE_FROM_LIBRARY`）。** 本体が読めないため。
   ただしモジュールの依存は循環しないので、左再帰の閉路が別モジュールをまたぐことはない。
   参照先が「空にマッチしうるか」さえ分かれば解析できる見込み
@@ -167,6 +178,12 @@ gradle-plugin/               Gradle から適用するためのプラグイン�
   `parameters += ...` で自分で足す
 - IR の比較や足し算は `irBuiltIns.lessFunByOperandType[intClass]`、`intPlusSymbol` など。`&&` は FIR からも if 式として来るので、
   生成コードも `irIfThenElse(boolean, a, b, false)` で組む
+- IR だけでクラスを作る手順（`Match$Impl`）: `buildClass` → `parent` と `declarations.add` → `superTypes` →
+  `createThisReceiverParameter()` → `addField` / `addConstructor`（本体は `irDelegatingConstructorCall(Any の constructor)` と
+  `IrInstanceInitializerCallImpl`）→ プロパティは `addProperty` / `addGetter` に `overriddenSymbols` を設定 →
+  最後に `addFakeOverrides(IrTypeSystemContextImpl(irBuiltIns))`
+- 生成関数に記録（`CaptureLog?`）を通すとき、null の分岐は生成コードに書かず、runtime の null でも呼べる拡張関数
+  （`mark` / `reset` / `record`）に任せている
 - IR の呼び出しの引数は `arguments[i]` で、dispatch / extension receiver も 0 番目から数える（`matches(<this>, input)`）
 - 2.4.20 にはラムダを作るヘルパーがない。`buildFun`（origin `LOCAL_FUNCTION_FOR_LAMBDA`、名前 `SpecialNames.ANONYMOUS`、
   可視性 `LOCAL`、親は囲む関数）と `IrFunctionExpressionImpl`（origin `LAMBDA`、型 `functionN(0).typeWith(戻り値)`）で手で組む
@@ -179,6 +196,8 @@ gradle-plugin/               Gradle から適用するためのプラグイン�
 - 差分テストは `differential(名前, アルファベット, 最大長, Grammar::matches, { Grammar.start().matches(it) })` を並べて
   `allOk(...)` を返す。アルファベットには文法に出てくる文字と、どこにも出てこない文字を混ぜる。
   全部受理か全部拒否だと失敗にしているので、そうなるなら `extra` に受理される長めの入力を足す
+- わざとバグを入れて確かめるときは、先にファイルを scratchpad にコピーしておき、そこから戻す。
+  `git checkout` で戻すと、まだコミットしていない変更まで消える
 - 生成コードを変えたら、わざとバグを入れて差分テストが落ちることも確かめると安心（charIn の端、先読みの位置、
   空の本体の繰り返しで確認済み）
 - テストクラスは `build/test-gen` に自動生成される。`testData/diagnostics/` などにファイルを足すだけでいい

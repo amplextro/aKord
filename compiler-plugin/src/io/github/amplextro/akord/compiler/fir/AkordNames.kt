@@ -33,5 +33,11 @@ internal object AkordNames {
     /** IR が規則呼び出しを書き換える先の、遅延参照。 */
     val RULE_REF = dsl("ruleRef")
 
+    /** キャプチャの記録と、null でも呼べる操作。生成した判定関数が使う。 */
+    val CAPTURE_LOG = ClassId(PACKAGE, Name.identifier("CaptureLog"))
+    val CAPTURE_MARK = dsl("mark")
+    val CAPTURE_RESET = dsl("reset")
+    val CAPTURE_RECORD = dsl("record")
+
     private fun dsl(name: String) = CallableId(PACKAGE, Name.identifier(name))
 }

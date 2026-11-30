@@ -11,7 +11,7 @@ package io.github.amplextro.akord
     level = RequiresOptIn.Level.ERROR,
 )
 @Retention(AnnotationRetention.BINARY)
-@Target(AnnotationTarget.FUNCTION)
+@Target(AnnotationTarget.FUNCTION, AnnotationTarget.CLASS)
 public annotation class AkordInternalApi
 
 /**

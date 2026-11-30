@@ -32,9 +32,14 @@ internal object GrammarChecker : FirRegularClassChecker(MppCheckerKind.Common) {
             return
         }
 
-        if (isGrammar) checkMatchesNotDeclared(declaration)
+        if (isGrammar) checkGeneratedNamesNotDeclared(declaration)
 
         val extractor = GrammarExtractor(session, declaration)
+        val captures = if (isGrammar) {
+            CaptureChecker.checkDeclaration(declaration, extractor.ruleFunctions.map { it.name }.toSet())
+        } else {
+            emptyList()
+        }
 
         // 入口の数: @Grammar はちょうど1つ、@Ruleset は0
         val startRules = extractor.ruleFunctions.filter { it.hasAnnotation(AkordNames.START, session) }
@@ -59,22 +64,31 @@ internal object GrammarChecker : FirRegularClassChecker(MppCheckerKind.Common) {
             reporter.reportOn(alternative.source, AkordErrors.UNREACHABLE_ALTERNATIVE)
         }
         if (isGrammar && startRules.size == 1) {
-            for (rule in analysis.findUnreachableRules(startRules.single().symbol.callableId)) {
+            val start = startRules.single().symbol.callableId
+            CaptureChecker.checkCounts(
+                captures,
+                ruleIdOf = { name -> extractor.ruleFunctions.firstOrNull { it.name == name }?.symbol?.callableId },
+                counts = analysis.matchCounts(start),
+            )
+            for (rule in analysis.findUnreachableRules(start)) {
                 reporter.reportOn(rule.source, AkordErrors.UNREACHABLE_RULE)
             }
         }
     }
 
     /**
-     * `matches` は [MatchesGenerator] が生やすので、ユーザーは書けない。
+     * `matches` と `matchEntire` は [MatchesGenerator] が生やすので、ユーザーは書けない。
      * 生成側は名前だけ見て譲るので、オーバーロード（`matches(String)` など）もここで止めないと、生成版が黙って消える。
      */
     @OptIn(DirectDeclarationsAccess::class)
     context(context: CheckerContext, reporter: DiagnosticReporter)
-    private fun checkMatchesNotDeclared(declaration: FirRegularClass) {
-        declaration.declarations
-            .filter { it is FirNamedFunction && it.name == MatchesGenerator.MATCHES_NAME }
-            .forEach { reporter.reportOn(it.source, AkordErrors.MATCHES_IS_GENERATED) }
+    private fun checkGeneratedNamesNotDeclared(declaration: FirRegularClass) {
+        for (function in declaration.declarations.filterIsInstance<FirNamedFunction>()) {
+            when (function.name) {
+                MatchesGenerator.MATCHES_NAME -> reporter.reportOn(function.source, AkordErrors.MATCHES_IS_GENERATED)
+                MatchesGenerator.MATCH_ENTIRE_NAME -> reporter.reportOn(function.source, AkordErrors.MATCH_ENTIRE_IS_GENERATED)
+            }
+        }
     }
 
     /** 自分の規則は `expr`、他の object の規則は `Lit.digit` のように表示する。 */
