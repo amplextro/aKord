@@ -51,8 +51,8 @@ object Sentence {
     fun word(): Rule = Word.word()
 
     interface Match {
-        // ライブラリの文法の Match はまだ入れ子にできない
-        val word: <!NESTED_CAPTURE_FROM_LIBRARY!>Word.Match<!>
+        // ライブラリの文法の Match も入れ子にできる。実装はこちらで作り、中身はライブラリの判定関数が記録する
+        val word: Word.Match
     }
 }
 

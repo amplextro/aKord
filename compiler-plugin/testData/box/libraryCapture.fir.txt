@@ -1,0 +1,143 @@
+Module: lib
+FILE: lib.kt
+    package lib
+
+    @R|io/github/amplextro/akord/Ruleset|() public final object Chars : R|kotlin/Any| {
+        private constructor(): R|lib/Chars| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final fun alpha(): R|io/github/amplextro/akord/Rule| {
+            ^alpha R|io/github/amplextro/akord/charIn|(Char(a).R|kotlin/Char.rangeTo|(Char(z)))
+        }
+
+        public final fun digit(): R|io/github/amplextro/akord/Rule| {
+            ^digit R|io/github/amplextro/akord/charIn|(Char(0).R|kotlin/Char.rangeTo|(Char(9)))
+        }
+
+    }
+    @R|io/github/amplextro/akord/Grammar|() public final object Param : R|kotlin/Any| {
+        private constructor(): R|lib/Param| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|io/github/amplextro/akord/Start|() public final fun param(): R|io/github/amplextro/akord/Rule| {
+            ^param this@R|lib/Param|.R|lib/Param.key|().R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/lit|(Char(=))).R|io/github/amplextro/akord/plus|(this@R|lib/Param|.R|lib/Param.value|())
+        }
+
+        public final fun key(): R|io/github/amplextro/akord/Rule| {
+            ^key R|io/github/amplextro/akord/some|(Q|lib/Chars|.R|lib/Chars.alpha|())
+        }
+
+        public final fun value(): R|io/github/amplextro/akord/Rule| {
+            ^value R|io/github/amplextro/akord/many|(Q|lib/Chars|.R|lib/Chars.alpha|().R|io/github/amplextro/akord/or|(Q|lib/Chars|.R|lib/Chars.digit|()))
+        }
+
+        public abstract interface Match : R|kotlin/Any| {
+            public abstract val key: R|kotlin/String|
+                public get(): R|kotlin/String|
+
+            public abstract val value: R|kotlin/String|
+                public get(): R|kotlin/String|
+
+        }
+
+        public final fun matches(input: R|kotlin/CharSequence|): R|kotlin/Boolean|
+
+        public final fun matchEntire(input: R|kotlin/CharSequence|): R|lib/Param.Match?|
+
+    }
+    @R|io/github/amplextro/akord/Grammar|() public final object Query : R|kotlin/Any| {
+        private constructor(): R|lib/Query| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|io/github/amplextro/akord/Start|() public final fun query(): R|io/github/amplextro/akord/Rule| {
+            ^query this@R|lib/Query|.R|lib/Query.item|().R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/many|(R|io/github/amplextro/akord/lit|(Char(&)).R|io/github/amplextro/akord/plus|(this@R|lib/Query|.R|lib/Query.item|())))
+        }
+
+        public final fun item(): R|io/github/amplextro/akord/Rule| {
+            ^item Q|lib/Param|.R|lib/Param.param|()
+        }
+
+        public abstract interface Match : R|kotlin/Any| {
+            public abstract val item: R|kotlin/collections/List<lib/Param.Match>|
+                public get(): R|kotlin/collections/List<lib/Param.Match>|
+
+        }
+
+        public final fun matches(input: R|kotlin/CharSequence|): R|kotlin/Boolean|
+
+        public final fun matchEntire(input: R|kotlin/CharSequence|): R|lib/Query.Match?|
+
+    }
+Module: main
+FILE: main.kt
+    @R|io/github/amplextro/akord/Grammar|() public final object Request : R|kotlin/Any| {
+        private constructor(): R|Request| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|io/github/amplextro/akord/Start|() public final fun request(): R|io/github/amplextro/akord/Rule| {
+            ^request this@R|/Request|.R|/Request.path|().R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/opt|(R|io/github/amplextro/akord/lit|(Char(?)).R|io/github/amplextro/akord/plus|(this@R|/Request|.R|/Request.query|()))).R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/opt|(R|io/github/amplextro/akord/lit|(Char(#)).R|io/github/amplextro/akord/plus|(this@R|/Request|.R|/Request.key|())))
+        }
+
+        public final fun path(): R|io/github/amplextro/akord/Rule| {
+            ^path R|io/github/amplextro/akord/some|(R|io/github/amplextro/akord/lit|(Char(/)).R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/many|(Q|lib/Chars|.R|lib/Chars.alpha|())))
+        }
+
+        public final fun query(): R|io/github/amplextro/akord/Rule| {
+            ^query Q|lib/Query|.R|lib/Query.query|()
+        }
+
+        public final fun key(): R|io/github/amplextro/akord/Rule| {
+            ^key Q|lib/Param|.R|lib/Param.param|()
+        }
+
+        public abstract interface Match : R|kotlin/Any| {
+            public abstract val path: R|kotlin/String|
+                public get(): R|kotlin/String|
+
+            public abstract val query: R|lib/Query.Match?|
+                public get(): R|lib/Query.Match?|
+
+            public abstract val key: R|lib/Param.Match?|
+                public get(): R|lib/Param.Match?|
+
+        }
+
+        public final fun matches(input: R|kotlin/CharSequence|): R|kotlin/Boolean|
+
+        public final fun matchEntire(input: R|kotlin/CharSequence|): R|Request.Match?|
+
+    }
+    private final fun expect(name: R|kotlin/String|, actual: R|kotlin/Any?|, expected: R|kotlin/Any?|): R|kotlin/String?| {
+        ^expect when () {
+            ==(R|<local>/actual|, R|<local>/expected|) ->  {
+                Null(null)
+            }
+            else ->  {
+                <strcat>(R|<local>/name|, String(: expected ), R|<local>/expected|, String( but was ), R|<local>/actual|)
+            }
+        }
+
+    }
+    public final fun box(): R|kotlin/String| {
+        lval request: R|Request.Match| = Q|Request|.R|/Request.matchEntire|(String(/a/b?x=1&yz=&w=v2#k=9)) ?: ^box String(should match)
+        lval items: R|kotlin/collections/List<lib/Param.Match>| = R|<local>/request|.R|/Request.Match.query|?.{ $subj$.R|lib/Query.Match.item| }.R|kotlin/collections/orEmpty|<R|lib/Param.Match|>()
+        lval problems: R|kotlin/collections/List<kotlin/String>| = R|kotlin/collections/listOfNotNull|<R|kotlin/String|>(vararg(R|/expect|(String(path), R|<local>/request|.R|/Request.Match.path|, String(/a/b)), R|/expect|(String(keys), R|<local>/items|.R|kotlin/collections/map|<R|lib/Param.Match|, R|kotlin/String|>(<L> = map@fun <anonymous>(it: R|lib/Param.Match|): R|kotlin/String| <inline=Inline, kind=UNKNOWN>  {
+            ^ R|<local>/it|.R|lib/Param.Match.key|
+        }
+        ), R|kotlin/collections/listOf|<R|kotlin/String|>(vararg(String(x), String(yz), String(w)))), R|/expect|(String(values), R|<local>/items|.R|kotlin/collections/map|<R|lib/Param.Match|, R|kotlin/String|>(<L> = map@fun <anonymous>(it: R|lib/Param.Match|): R|kotlin/String| <inline=Inline, kind=UNKNOWN>  {
+            ^ R|<local>/it|.R|lib/Param.Match.value|
+        }
+        ), R|kotlin/collections/listOf|<R|kotlin/String|>(vararg(String(1), String(), String(v2)))), R|/expect|(String(fragment), R|<local>/request|.R|/Request.Match.key|?.{ $subj$.R|kotlin/let|<R|lib/Param.Match|, R|kotlin/Pair<kotlin/String, kotlin/String>|>(<L> = let@fun <anonymous>(it: R|lib/Param.Match|): R|kotlin/Pair<kotlin/String, kotlin/String>| <inline=Inline, kind=EXACTLY_ONCE>  {
+            ^ R|<local>/it|.R|lib/Param.Match.key|.R|kotlin/to|<R|kotlin/String|, R|kotlin/String|>(R|<local>/it|.R|lib/Param.Match.value|)
+        }
+        ) }, String(k).R|kotlin/to|<R|kotlin/String|, R|kotlin/String|>(String(9))), R|/expect|(String(no query), Q|Request|.R|/Request.matchEntire|(String(/a))?.{ $subj$.R|/Request.Match.query| }, Null(null)), R|/expect|(String(library), Q|lib/Query|.R|lib/Query.matchEntire|(String(a=1))?.{ $subj$.R|lib/Query.Match.item| }?.{ $subj$.R|kotlin/collections/single|<R|lib/Param.Match|>() }?.{ $subj$.R|lib/Param.Match.key| }, String(a))))
+        ^box R|<local>/problems|.R|kotlin/collections/joinToString|<R|kotlin/String|>(String(
+)).R|kotlin/text/ifEmpty|<R|kotlin/String|, R|kotlin/String|>(<L> = ifEmpty@fun <anonymous>(): R|kotlin/String| <inline=Inline, kind=AT_MOST_ONCE>  {
+            ^ String(OK)
+        }
+        )
+    }

@@ -88,7 +88,7 @@ VersionCode.matches("1.20.3") // true
 - 判定: ライブラリの規則も生成された判定コードで判定する。ライブラリのコンパイル時にプラグインが判定コードを
   利用側から呼べる形で残しておく（Kotlin のコードからは見えない）。見つからないとき（別のバージョンの aKord で
   コンパイルされたなど）は、その部分だけ `Rule` の値をインタプリタで判定する
-- キャプチャ: 自分の規則なら、中でライブラリの規則を使っていても取れる。ライブラリの文法の `Match` の入れ子はまだできない
+- キャプチャ: 自分の規則なら、中でライブラリの規則を使っていても取れる。ライブラリの文法の `Match` も入れ子にできる
 
 ### キャプチャ
 
@@ -182,7 +182,7 @@ HttpsUrl.matchEntire(s)?.uri?.authority
 | `NON_LITERAL_ARGUMENT` / `INVALID_REPEAT_COUNT` | `lit` / `charIn` / 回数の引数がリテラルでない、値がおかしい |
 | `INVALID_RULE_DECLARATION` | 規則が引数を取る、本体が単一の式でない、`@Start` なのに `Rule` を返していない |
 | `RULE_FROM_LIBRARY` | aKord のプラグインを通さずにコンパイルされたライブラリの規則を参照している |
-| `NESTED_CAPTURE_FROM_LIBRARY` | コンパイル済みライブラリの文法の `Match` を入れ子にしている（未対応） |
+| `NESTED_CAPTURE_FROM_LIBRARY` | ライブラリの文法の `Match` を入れ子にしているが、そのライブラリが古い aKord でコンパイルされていて記録を取れない |
 | `CAPTURE_TYPE_TOO_NARROW` / `CAPTURE_TYPE_TOO_WIDE`（警告） | `Match` のプロパティの型が、規則のマッチする回数に対して狭い / 広い |
 | `UNKNOWN_CAPTURE` / `INVALID_CAPTURE_TYPE` | `Match` のプロパティ名がその文法の規則名でない / 型が `String`・`String?`・`List<String>`（`String` の代わりに別の文法の `Match` も可）でない |
 | `INVALID_NESTED_CAPTURE` | 別の文法の `Match` を型にした規則の本体が、その文法の `@Start` の呼び出しそのものでない |
@@ -192,7 +192,6 @@ HttpsUrl.matchEntire(s)?.uri?.authority
 ## まだないもの
 
 - packrat 化（結果のメモ化）。いまは選択の失敗が重なる文法で、入力長に対して指数時間になりうる
-- コンパイル済みライブラリの文法の `Match` の入れ子
 - IDE 上での動作確認
 - JS / Native ターゲット（テンプレから一時的に外してある）
 

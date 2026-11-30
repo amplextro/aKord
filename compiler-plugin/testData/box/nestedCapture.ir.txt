@@ -187,11 +187,11 @@ FILE fqName:<root> fileName:/nestedCapture.kt
             public abstract fun <get-uri> (): <root>.Uri.Match declared in <root>.HttpsUrl.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-uri> (): <root>.Uri.Match declared in <root>.HttpsUrl.Match$Impl'
-              CALL 'public final fun nestedSingle <T> (id: kotlin.Int, from: kotlin.Int, to: kotlin.Int, create: kotlin.Function2<kotlin.Int, kotlin.Int, T of io.github.amplextro.akord.CaptureLog.nestedSingle>): T of io.github.amplextro.akord.CaptureLog.nestedSingle declared in io.github.amplextro.akord.CaptureLog' type=<root>.Uri.Match origin=null
+              CALL 'public final fun nestedSingle <T> (key: kotlin.String, from: kotlin.Int, to: kotlin.Int, create: kotlin.Function2<kotlin.Int, kotlin.Int, T of io.github.amplextro.akord.CaptureLog.nestedSingle>): T of io.github.amplextro.akord.CaptureLog.nestedSingle declared in io.github.amplextro.akord.CaptureLog' type=<root>.Uri.Match origin=null
                 TYPE_ARG T: <root>.Uri.Match
                 ARG <this>: GET_FIELD 'FIELD name:log type:io.github.amplextro.akord.CaptureLog visibility:private declared in <root>.HttpsUrl.Match$Impl' type=io.github.amplextro.akord.CaptureLog origin=null
                   receiver: GET_VAR '<this>: <root>.HttpsUrl.Match$Impl declared in <root>.HttpsUrl.Match$Impl.<get-uri>' type=<root>.HttpsUrl.Match$Impl origin=null
-                ARG id: CONST Int type=kotlin.Int value=3
+                ARG key: CONST String type=kotlin.String value="HttpsUrl.uri"
                 ARG from: GET_FIELD 'FIELD name:from type:kotlin.Int visibility:private declared in <root>.HttpsUrl.Match$Impl' type=kotlin.Int origin=null
                   receiver: GET_VAR '<this>: <root>.HttpsUrl.Match$Impl declared in <root>.HttpsUrl.Match$Impl.<get-uri>' type=<root>.HttpsUrl.Match$Impl origin=null
                 ARG to: GET_FIELD 'FIELD name:to type:kotlin.Int visibility:private declared in <root>.HttpsUrl.Match$Impl' type=kotlin.Int origin=null
@@ -314,9 +314,9 @@ FILE fqName:<root> fileName:/nestedCapture.kt
               BRANCH
                 if: CONST Boolean type=kotlin.Boolean value=true
                 then: CONST Boolean type=kotlin.Boolean value=true
-            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, id: kotlin.Int, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
+            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, key: kotlin.String, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
               ARG <this>: GET_VAR 'log: io.github.amplextro.akord.CaptureLog? declared in <root>.HttpsUrl.uri$match' type=io.github.amplextro.akord.CaptureLog? origin=null
-              ARG id: CONST Int type=kotlin.Int value=3
+              ARG key: CONST String type=kotlin.String value="HttpsUrl.uri"
               ARG start: GET_VAR 'pos: kotlin.Int declared in <root>.HttpsUrl.uri$match' type=kotlin.Int origin=null
               ARG end: GET_VAR 'val tmp_9: kotlin.Int declared in <root>.HttpsUrl.uri$match' type=kotlin.Int origin=null
         RETURN type=kotlin.Nothing from='public final fun uri$match (input: kotlin.CharSequence, pos: kotlin.Int, log: io.github.amplextro.akord.CaptureLog?): kotlin.Int declared in <root>.HttpsUrl'
@@ -567,10 +567,10 @@ FILE fqName:<root> fileName:/nestedCapture.kt
             public abstract fun <get-key> (): kotlin.String declared in <root>.Param.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-key> (): kotlin.String declared in <root>.Param.Match$Impl'
-              CALL 'public final fun single (id: kotlin.Int, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String declared in io.github.amplextro.akord.CaptureLog' type=kotlin.String origin=null
+              CALL 'public final fun single (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String declared in io.github.amplextro.akord.CaptureLog' type=kotlin.String origin=null
                 ARG <this>: GET_FIELD 'FIELD name:log type:io.github.amplextro.akord.CaptureLog visibility:private declared in <root>.Param.Match$Impl' type=io.github.amplextro.akord.CaptureLog origin=null
                   receiver: GET_VAR '<this>: <root>.Param.Match$Impl declared in <root>.Param.Match$Impl.<get-key>' type=<root>.Param.Match$Impl origin=null
-                ARG id: CONST Int type=kotlin.Int value=4
+                ARG key: CONST String type=kotlin.String value="Param.key"
                 ARG input: GET_FIELD 'FIELD name:input type:kotlin.CharSequence visibility:private declared in <root>.Param.Match$Impl' type=kotlin.CharSequence origin=null
                   receiver: GET_VAR '<this>: <root>.Param.Match$Impl declared in <root>.Param.Match$Impl.<get-key>' type=<root>.Param.Match$Impl origin=null
                 ARG from: GET_FIELD 'FIELD name:from type:kotlin.Int visibility:private declared in <root>.Param.Match$Impl' type=kotlin.Int origin=null
@@ -587,10 +587,10 @@ FILE fqName:<root> fileName:/nestedCapture.kt
             public abstract fun <get-value> (): kotlin.String declared in <root>.Param.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-value> (): kotlin.String declared in <root>.Param.Match$Impl'
-              CALL 'public final fun single (id: kotlin.Int, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String declared in io.github.amplextro.akord.CaptureLog' type=kotlin.String origin=null
+              CALL 'public final fun single (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String declared in io.github.amplextro.akord.CaptureLog' type=kotlin.String origin=null
                 ARG <this>: GET_FIELD 'FIELD name:log type:io.github.amplextro.akord.CaptureLog visibility:private declared in <root>.Param.Match$Impl' type=io.github.amplextro.akord.CaptureLog origin=null
                   receiver: GET_VAR '<this>: <root>.Param.Match$Impl declared in <root>.Param.Match$Impl.<get-value>' type=<root>.Param.Match$Impl origin=null
-                ARG id: CONST Int type=kotlin.Int value=5
+                ARG key: CONST String type=kotlin.String value="Param.value"
                 ARG input: GET_FIELD 'FIELD name:input type:kotlin.CharSequence visibility:private declared in <root>.Param.Match$Impl' type=kotlin.CharSequence origin=null
                   receiver: GET_VAR '<this>: <root>.Param.Match$Impl declared in <root>.Param.Match$Impl.<get-value>' type=<root>.Param.Match$Impl origin=null
                 ARG from: GET_FIELD 'FIELD name:from type:kotlin.Int visibility:private declared in <root>.Param.Match$Impl' type=kotlin.Int origin=null
@@ -766,9 +766,9 @@ FILE fqName:<root> fileName:/nestedCapture.kt
               BRANCH
                 if: CONST Boolean type=kotlin.Boolean value=true
                 then: CONST Boolean type=kotlin.Boolean value=true
-            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, id: kotlin.Int, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
+            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, key: kotlin.String, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
               ARG <this>: GET_VAR 'log: io.github.amplextro.akord.CaptureLog? declared in <root>.Param.key$match' type=io.github.amplextro.akord.CaptureLog? origin=null
-              ARG id: CONST Int type=kotlin.Int value=4
+              ARG key: CONST String type=kotlin.String value="Param.key"
               ARG start: GET_VAR 'pos: kotlin.Int declared in <root>.Param.key$match' type=kotlin.Int origin=null
               ARG end: GET_VAR 'val tmp_18: kotlin.Int declared in <root>.Param.key$match' type=kotlin.Int origin=null
         RETURN type=kotlin.Nothing from='public final fun key$match (input: kotlin.CharSequence, pos: kotlin.Int, log: io.github.amplextro.akord.CaptureLog?): kotlin.Int declared in <root>.Param'
@@ -952,9 +952,9 @@ FILE fqName:<root> fileName:/nestedCapture.kt
               BRANCH
                 if: CONST Boolean type=kotlin.Boolean value=true
                 then: CONST Boolean type=kotlin.Boolean value=true
-            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, id: kotlin.Int, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
+            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, key: kotlin.String, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
               ARG <this>: GET_VAR 'log: io.github.amplextro.akord.CaptureLog? declared in <root>.Param.value$match' type=io.github.amplextro.akord.CaptureLog? origin=null
-              ARG id: CONST Int type=kotlin.Int value=5
+              ARG key: CONST String type=kotlin.String value="Param.value"
               ARG start: GET_VAR 'pos: kotlin.Int declared in <root>.Param.value$match' type=kotlin.Int origin=null
               ARG end: GET_VAR 'val tmp_29: kotlin.Int declared in <root>.Param.value$match' type=kotlin.Int origin=null
         RETURN type=kotlin.Nothing from='public final fun value$match (input: kotlin.CharSequence, pos: kotlin.Int, log: io.github.amplextro.akord.CaptureLog?): kotlin.Int declared in <root>.Param'
@@ -1078,11 +1078,11 @@ FILE fqName:<root> fileName:/nestedCapture.kt
             public abstract fun <get-fragment> (): <root>.Param.Match? declared in <root>.Query.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-fragment> (): <root>.Param.Match? declared in <root>.Query.Match$Impl'
-              CALL 'public final fun nestedOptional <T> (id: kotlin.Int, from: kotlin.Int, to: kotlin.Int, create: kotlin.Function2<kotlin.Int, kotlin.Int, T of io.github.amplextro.akord.CaptureLog.nestedOptional>): T of io.github.amplextro.akord.CaptureLog.nestedOptional? declared in io.github.amplextro.akord.CaptureLog' type=<root>.Param.Match? origin=null
+              CALL 'public final fun nestedOptional <T> (key: kotlin.String, from: kotlin.Int, to: kotlin.Int, create: kotlin.Function2<kotlin.Int, kotlin.Int, T of io.github.amplextro.akord.CaptureLog.nestedOptional>): T of io.github.amplextro.akord.CaptureLog.nestedOptional? declared in io.github.amplextro.akord.CaptureLog' type=<root>.Param.Match? origin=null
                 TYPE_ARG T: <root>.Param.Match
                 ARG <this>: GET_FIELD 'FIELD name:log type:io.github.amplextro.akord.CaptureLog visibility:private declared in <root>.Query.Match$Impl' type=io.github.amplextro.akord.CaptureLog origin=null
                   receiver: GET_VAR '<this>: <root>.Query.Match$Impl declared in <root>.Query.Match$Impl.<get-fragment>' type=<root>.Query.Match$Impl origin=null
-                ARG id: CONST Int type=kotlin.Int value=7
+                ARG key: CONST String type=kotlin.String value="Query.fragment"
                 ARG from: GET_FIELD 'FIELD name:from type:kotlin.Int visibility:private declared in <root>.Query.Match$Impl' type=kotlin.Int origin=null
                   receiver: GET_VAR '<this>: <root>.Query.Match$Impl declared in <root>.Query.Match$Impl.<get-fragment>' type=<root>.Query.Match$Impl origin=null
                 ARG to: GET_FIELD 'FIELD name:to type:kotlin.Int visibility:private declared in <root>.Query.Match$Impl' type=kotlin.Int origin=null
@@ -1110,11 +1110,11 @@ FILE fqName:<root> fileName:/nestedCapture.kt
             public abstract fun <get-item> (): kotlin.collections.List<<root>.Param.Match> declared in <root>.Query.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-item> (): kotlin.collections.List<<root>.Param.Match> declared in <root>.Query.Match$Impl'
-              CALL 'public final fun nestedAll <T> (id: kotlin.Int, from: kotlin.Int, to: kotlin.Int, create: kotlin.Function2<kotlin.Int, kotlin.Int, T of io.github.amplextro.akord.CaptureLog.nestedAll>): kotlin.collections.List<T of io.github.amplextro.akord.CaptureLog.nestedAll> declared in io.github.amplextro.akord.CaptureLog' type=kotlin.collections.List<<root>.Param.Match> origin=null
+              CALL 'public final fun nestedAll <T> (key: kotlin.String, from: kotlin.Int, to: kotlin.Int, create: kotlin.Function2<kotlin.Int, kotlin.Int, T of io.github.amplextro.akord.CaptureLog.nestedAll>): kotlin.collections.List<T of io.github.amplextro.akord.CaptureLog.nestedAll> declared in io.github.amplextro.akord.CaptureLog' type=kotlin.collections.List<<root>.Param.Match> origin=null
                 TYPE_ARG T: <root>.Param.Match
                 ARG <this>: GET_FIELD 'FIELD name:log type:io.github.amplextro.akord.CaptureLog visibility:private declared in <root>.Query.Match$Impl' type=io.github.amplextro.akord.CaptureLog origin=null
                   receiver: GET_VAR '<this>: <root>.Query.Match$Impl declared in <root>.Query.Match$Impl.<get-item>' type=<root>.Query.Match$Impl origin=null
-                ARG id: CONST Int type=kotlin.Int value=6
+                ARG key: CONST String type=kotlin.String value="Query.item"
                 ARG from: GET_FIELD 'FIELD name:from type:kotlin.Int visibility:private declared in <root>.Query.Match$Impl' type=kotlin.Int origin=null
                   receiver: GET_VAR '<this>: <root>.Query.Match$Impl declared in <root>.Query.Match$Impl.<get-item>' type=<root>.Query.Match$Impl origin=null
                 ARG to: GET_FIELD 'FIELD name:to type:kotlin.Int visibility:private declared in <root>.Query.Match$Impl' type=kotlin.Int origin=null
@@ -1241,9 +1241,9 @@ FILE fqName:<root> fileName:/nestedCapture.kt
               BRANCH
                 if: CONST Boolean type=kotlin.Boolean value=true
                 then: CONST Boolean type=kotlin.Boolean value=true
-            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, id: kotlin.Int, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
+            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, key: kotlin.String, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
               ARG <this>: GET_VAR 'log: io.github.amplextro.akord.CaptureLog? declared in <root>.Query.fragment$match' type=io.github.amplextro.akord.CaptureLog? origin=null
-              ARG id: CONST Int type=kotlin.Int value=7
+              ARG key: CONST String type=kotlin.String value="Query.fragment"
               ARG start: GET_VAR 'pos: kotlin.Int declared in <root>.Query.fragment$match' type=kotlin.Int origin=null
               ARG end: GET_VAR 'val tmp_40: kotlin.Int declared in <root>.Query.fragment$match' type=kotlin.Int origin=null
         RETURN type=kotlin.Nothing from='public final fun fragment$match (input: kotlin.CharSequence, pos: kotlin.Int, log: io.github.amplextro.akord.CaptureLog?): kotlin.Int declared in <root>.Query'
@@ -1277,9 +1277,9 @@ FILE fqName:<root> fileName:/nestedCapture.kt
               BRANCH
                 if: CONST Boolean type=kotlin.Boolean value=true
                 then: CONST Boolean type=kotlin.Boolean value=true
-            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, id: kotlin.Int, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
+            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, key: kotlin.String, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
               ARG <this>: GET_VAR 'log: io.github.amplextro.akord.CaptureLog? declared in <root>.Query.item$match' type=io.github.amplextro.akord.CaptureLog? origin=null
-              ARG id: CONST Int type=kotlin.Int value=6
+              ARG key: CONST String type=kotlin.String value="Query.item"
               ARG start: GET_VAR 'pos: kotlin.Int declared in <root>.Query.item$match' type=kotlin.Int origin=null
               ARG end: GET_VAR 'val tmp_42: kotlin.Int declared in <root>.Query.item$match' type=kotlin.Int origin=null
         RETURN type=kotlin.Nothing from='public final fun item$match (input: kotlin.CharSequence, pos: kotlin.Int, log: io.github.amplextro.akord.CaptureLog?): kotlin.Int declared in <root>.Query'
@@ -1650,10 +1650,10 @@ FILE fqName:<root> fileName:/nestedCapture.kt
             public abstract fun <get-authority> (): kotlin.String declared in <root>.Uri.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-authority> (): kotlin.String declared in <root>.Uri.Match$Impl'
-              CALL 'public final fun single (id: kotlin.Int, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String declared in io.github.amplextro.akord.CaptureLog' type=kotlin.String origin=null
+              CALL 'public final fun single (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String declared in io.github.amplextro.akord.CaptureLog' type=kotlin.String origin=null
                 ARG <this>: GET_FIELD 'FIELD name:log type:io.github.amplextro.akord.CaptureLog visibility:private declared in <root>.Uri.Match$Impl' type=io.github.amplextro.akord.CaptureLog origin=null
                   receiver: GET_VAR '<this>: <root>.Uri.Match$Impl declared in <root>.Uri.Match$Impl.<get-authority>' type=<root>.Uri.Match$Impl origin=null
-                ARG id: CONST Int type=kotlin.Int value=1
+                ARG key: CONST String type=kotlin.String value="Uri.authority"
                 ARG input: GET_FIELD 'FIELD name:input type:kotlin.CharSequence visibility:private declared in <root>.Uri.Match$Impl' type=kotlin.CharSequence origin=null
                   receiver: GET_VAR '<this>: <root>.Uri.Match$Impl declared in <root>.Uri.Match$Impl.<get-authority>' type=<root>.Uri.Match$Impl origin=null
                 ARG from: GET_FIELD 'FIELD name:from type:kotlin.Int visibility:private declared in <root>.Uri.Match$Impl' type=kotlin.Int origin=null
@@ -1670,10 +1670,10 @@ FILE fqName:<root> fileName:/nestedCapture.kt
             public abstract fun <get-path> (): kotlin.String? declared in <root>.Uri.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-path> (): kotlin.String? declared in <root>.Uri.Match$Impl'
-              CALL 'public final fun optional (id: kotlin.Int, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String? declared in io.github.amplextro.akord.CaptureLog' type=kotlin.String? origin=null
+              CALL 'public final fun optional (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String? declared in io.github.amplextro.akord.CaptureLog' type=kotlin.String? origin=null
                 ARG <this>: GET_FIELD 'FIELD name:log type:io.github.amplextro.akord.CaptureLog visibility:private declared in <root>.Uri.Match$Impl' type=io.github.amplextro.akord.CaptureLog origin=null
                   receiver: GET_VAR '<this>: <root>.Uri.Match$Impl declared in <root>.Uri.Match$Impl.<get-path>' type=<root>.Uri.Match$Impl origin=null
-                ARG id: CONST Int type=kotlin.Int value=2
+                ARG key: CONST String type=kotlin.String value="Uri.path"
                 ARG input: GET_FIELD 'FIELD name:input type:kotlin.CharSequence visibility:private declared in <root>.Uri.Match$Impl' type=kotlin.CharSequence origin=null
                   receiver: GET_VAR '<this>: <root>.Uri.Match$Impl declared in <root>.Uri.Match$Impl.<get-path>' type=<root>.Uri.Match$Impl origin=null
                 ARG from: GET_FIELD 'FIELD name:from type:kotlin.Int visibility:private declared in <root>.Uri.Match$Impl' type=kotlin.Int origin=null
@@ -1690,10 +1690,10 @@ FILE fqName:<root> fileName:/nestedCapture.kt
             public abstract fun <get-scheme> (): kotlin.String declared in <root>.Uri.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-scheme> (): kotlin.String declared in <root>.Uri.Match$Impl'
-              CALL 'public final fun single (id: kotlin.Int, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String declared in io.github.amplextro.akord.CaptureLog' type=kotlin.String origin=null
+              CALL 'public final fun single (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String declared in io.github.amplextro.akord.CaptureLog' type=kotlin.String origin=null
                 ARG <this>: GET_FIELD 'FIELD name:log type:io.github.amplextro.akord.CaptureLog visibility:private declared in <root>.Uri.Match$Impl' type=io.github.amplextro.akord.CaptureLog origin=null
                   receiver: GET_VAR '<this>: <root>.Uri.Match$Impl declared in <root>.Uri.Match$Impl.<get-scheme>' type=<root>.Uri.Match$Impl origin=null
-                ARG id: CONST Int type=kotlin.Int value=0
+                ARG key: CONST String type=kotlin.String value="Uri.scheme"
                 ARG input: GET_FIELD 'FIELD name:input type:kotlin.CharSequence visibility:private declared in <root>.Uri.Match$Impl' type=kotlin.CharSequence origin=null
                   receiver: GET_VAR '<this>: <root>.Uri.Match$Impl declared in <root>.Uri.Match$Impl.<get-scheme>' type=<root>.Uri.Match$Impl origin=null
                 ARG from: GET_FIELD 'FIELD name:from type:kotlin.Int visibility:private declared in <root>.Uri.Match$Impl' type=kotlin.Int origin=null
@@ -1913,9 +1913,9 @@ FILE fqName:<root> fileName:/nestedCapture.kt
               BRANCH
                 if: CONST Boolean type=kotlin.Boolean value=true
                 then: CONST Boolean type=kotlin.Boolean value=true
-            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, id: kotlin.Int, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
+            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, key: kotlin.String, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
               ARG <this>: GET_VAR 'log: io.github.amplextro.akord.CaptureLog? declared in <root>.Uri.authority$match' type=io.github.amplextro.akord.CaptureLog? origin=null
-              ARG id: CONST Int type=kotlin.Int value=1
+              ARG key: CONST String type=kotlin.String value="Uri.authority"
               ARG start: GET_VAR 'pos: kotlin.Int declared in <root>.Uri.authority$match' type=kotlin.Int origin=null
               ARG end: GET_VAR 'val tmp_62: kotlin.Int declared in <root>.Uri.authority$match' type=kotlin.Int origin=null
         RETURN type=kotlin.Nothing from='public final fun authority$match (input: kotlin.CharSequence, pos: kotlin.Int, log: io.github.amplextro.akord.CaptureLog?): kotlin.Int declared in <root>.Uri'
@@ -2102,9 +2102,9 @@ FILE fqName:<root> fileName:/nestedCapture.kt
               BRANCH
                 if: CONST Boolean type=kotlin.Boolean value=true
                 then: CONST Boolean type=kotlin.Boolean value=true
-            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, id: kotlin.Int, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
+            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, key: kotlin.String, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
               ARG <this>: GET_VAR 'log: io.github.amplextro.akord.CaptureLog? declared in <root>.Uri.path$match' type=io.github.amplextro.akord.CaptureLog? origin=null
-              ARG id: CONST Int type=kotlin.Int value=2
+              ARG key: CONST String type=kotlin.String value="Uri.path"
               ARG start: GET_VAR 'pos: kotlin.Int declared in <root>.Uri.path$match' type=kotlin.Int origin=null
               ARG end: GET_VAR 'val tmp_71: kotlin.Int declared in <root>.Uri.path$match' type=kotlin.Int origin=null
         RETURN type=kotlin.Nothing from='public final fun path$match (input: kotlin.CharSequence, pos: kotlin.Int, log: io.github.amplextro.akord.CaptureLog?): kotlin.Int declared in <root>.Uri'
@@ -2198,9 +2198,9 @@ FILE fqName:<root> fileName:/nestedCapture.kt
               BRANCH
                 if: CONST Boolean type=kotlin.Boolean value=true
                 then: CONST Boolean type=kotlin.Boolean value=true
-            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, id: kotlin.Int, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
+            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, key: kotlin.String, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
               ARG <this>: GET_VAR 'log: io.github.amplextro.akord.CaptureLog? declared in <root>.Uri.scheme$match' type=io.github.amplextro.akord.CaptureLog? origin=null
-              ARG id: CONST Int type=kotlin.Int value=0
+              ARG key: CONST String type=kotlin.String value="Uri.scheme"
               ARG start: GET_VAR 'pos: kotlin.Int declared in <root>.Uri.scheme$match' type=kotlin.Int origin=null
               ARG end: GET_VAR 'val tmp_84: kotlin.Int declared in <root>.Uri.scheme$match' type=kotlin.Int origin=null
         RETURN type=kotlin.Nothing from='public final fun scheme$match (input: kotlin.CharSequence, pos: kotlin.Int, log: io.github.amplextro.akord.CaptureLog?): kotlin.Int declared in <root>.Uri'

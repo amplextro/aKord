@@ -187,10 +187,10 @@ FILE fqName:<root> fileName:/capture.kt
             public abstract fun <get-key> (): kotlin.collections.List<kotlin.String> declared in <root>.Keys.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-key> (): kotlin.collections.List<kotlin.String> declared in <root>.Keys.Match$Impl'
-              CALL 'public final fun all (id: kotlin.Int, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.collections.List<kotlin.String> declared in io.github.amplextro.akord.CaptureLog' type=kotlin.collections.List<kotlin.String> origin=null
+              CALL 'public final fun all (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.collections.List<kotlin.String> declared in io.github.amplextro.akord.CaptureLog' type=kotlin.collections.List<kotlin.String> origin=null
                 ARG <this>: GET_FIELD 'FIELD name:log type:io.github.amplextro.akord.CaptureLog visibility:private declared in <root>.Keys.Match$Impl' type=io.github.amplextro.akord.CaptureLog origin=null
                   receiver: GET_VAR '<this>: <root>.Keys.Match$Impl declared in <root>.Keys.Match$Impl.<get-key>' type=<root>.Keys.Match$Impl origin=null
-                ARG id: CONST Int type=kotlin.Int value=8
+                ARG key: CONST String type=kotlin.String value="Keys.key"
                 ARG input: GET_FIELD 'FIELD name:input type:kotlin.CharSequence visibility:private declared in <root>.Keys.Match$Impl' type=kotlin.CharSequence origin=null
                   receiver: GET_VAR '<this>: <root>.Keys.Match$Impl declared in <root>.Keys.Match$Impl.<get-key>' type=<root>.Keys.Match$Impl origin=null
                 ARG from: GET_FIELD 'FIELD name:from type:kotlin.Int visibility:private declared in <root>.Keys.Match$Impl' type=kotlin.Int origin=null
@@ -362,9 +362,9 @@ FILE fqName:<root> fileName:/capture.kt
               BRANCH
                 if: CONST Boolean type=kotlin.Boolean value=true
                 then: CONST Boolean type=kotlin.Boolean value=true
-            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, id: kotlin.Int, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
+            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, key: kotlin.String, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
               ARG <this>: GET_VAR 'log: io.github.amplextro.akord.CaptureLog? declared in <root>.Keys.key$match' type=io.github.amplextro.akord.CaptureLog? origin=null
-              ARG id: CONST Int type=kotlin.Int value=8
+              ARG key: CONST String type=kotlin.String value="Keys.key"
               ARG start: GET_VAR 'pos: kotlin.Int declared in <root>.Keys.key$match' type=kotlin.Int origin=null
               ARG end: GET_VAR 'val tmp_9: kotlin.Int declared in <root>.Keys.key$match' type=kotlin.Int origin=null
         RETURN type=kotlin.Nothing from='public final fun key$match (input: kotlin.CharSequence, pos: kotlin.Int, log: io.github.amplextro.akord.CaptureLog?): kotlin.Int declared in <root>.Keys'
@@ -593,10 +593,10 @@ FILE fqName:<root> fileName:/capture.kt
             public abstract fun <get-group> (): kotlin.collections.List<kotlin.String> declared in <root>.Nest.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-group> (): kotlin.collections.List<kotlin.String> declared in <root>.Nest.Match$Impl'
-              CALL 'public final fun all (id: kotlin.Int, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.collections.List<kotlin.String> declared in io.github.amplextro.akord.CaptureLog' type=kotlin.collections.List<kotlin.String> origin=null
+              CALL 'public final fun all (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.collections.List<kotlin.String> declared in io.github.amplextro.akord.CaptureLog' type=kotlin.collections.List<kotlin.String> origin=null
                 ARG <this>: GET_FIELD 'FIELD name:log type:io.github.amplextro.akord.CaptureLog visibility:private declared in <root>.Nest.Match$Impl' type=io.github.amplextro.akord.CaptureLog origin=null
                   receiver: GET_VAR '<this>: <root>.Nest.Match$Impl declared in <root>.Nest.Match$Impl.<get-group>' type=<root>.Nest.Match$Impl origin=null
-                ARG id: CONST Int type=kotlin.Int value=9
+                ARG key: CONST String type=kotlin.String value="Nest.group"
                 ARG input: GET_FIELD 'FIELD name:input type:kotlin.CharSequence visibility:private declared in <root>.Nest.Match$Impl' type=kotlin.CharSequence origin=null
                   receiver: GET_VAR '<this>: <root>.Nest.Match$Impl declared in <root>.Nest.Match$Impl.<get-group>' type=<root>.Nest.Match$Impl origin=null
                 ARG from: GET_FIELD 'FIELD name:from type:kotlin.Int visibility:private declared in <root>.Nest.Match$Impl' type=kotlin.Int origin=null
@@ -842,9 +842,9 @@ FILE fqName:<root> fileName:/capture.kt
               BRANCH
                 if: CONST Boolean type=kotlin.Boolean value=true
                 then: CONST Boolean type=kotlin.Boolean value=true
-            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, id: kotlin.Int, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
+            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, key: kotlin.String, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
               ARG <this>: GET_VAR 'log: io.github.amplextro.akord.CaptureLog? declared in <root>.Nest.group$match' type=io.github.amplextro.akord.CaptureLog? origin=null
-              ARG id: CONST Int type=kotlin.Int value=9
+              ARG key: CONST String type=kotlin.String value="Nest.group"
               ARG start: GET_VAR 'pos: kotlin.Int declared in <root>.Nest.group$match' type=kotlin.Int origin=null
               ARG end: GET_VAR 'val tmp_27: kotlin.Int declared in <root>.Nest.group$match' type=kotlin.Int origin=null
         RETURN type=kotlin.Nothing from='public final fun group$match (input: kotlin.CharSequence, pos: kotlin.Int, log: io.github.amplextro.akord.CaptureLog?): kotlin.Int declared in <root>.Nest'
@@ -924,10 +924,10 @@ FILE fqName:<root> fileName:/capture.kt
             public abstract fun <get-word> (): kotlin.String declared in <root>.Rollback.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-word> (): kotlin.String declared in <root>.Rollback.Match$Impl'
-              CALL 'public final fun single (id: kotlin.Int, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String declared in io.github.amplextro.akord.CaptureLog' type=kotlin.String origin=null
+              CALL 'public final fun single (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String declared in io.github.amplextro.akord.CaptureLog' type=kotlin.String origin=null
                 ARG <this>: GET_FIELD 'FIELD name:log type:io.github.amplextro.akord.CaptureLog visibility:private declared in <root>.Rollback.Match$Impl' type=io.github.amplextro.akord.CaptureLog origin=null
                   receiver: GET_VAR '<this>: <root>.Rollback.Match$Impl declared in <root>.Rollback.Match$Impl.<get-word>' type=<root>.Rollback.Match$Impl origin=null
-                ARG id: CONST Int type=kotlin.Int value=7
+                ARG key: CONST String type=kotlin.String value="Rollback.word"
                 ARG input: GET_FIELD 'FIELD name:input type:kotlin.CharSequence visibility:private declared in <root>.Rollback.Match$Impl' type=kotlin.CharSequence origin=null
                   receiver: GET_VAR '<this>: <root>.Rollback.Match$Impl declared in <root>.Rollback.Match$Impl.<get-word>' type=<root>.Rollback.Match$Impl origin=null
                 ARG from: GET_FIELD 'FIELD name:from type:kotlin.Int visibility:private declared in <root>.Rollback.Match$Impl' type=kotlin.Int origin=null
@@ -1207,9 +1207,9 @@ FILE fqName:<root> fileName:/capture.kt
               BRANCH
                 if: CONST Boolean type=kotlin.Boolean value=true
                 then: CONST Boolean type=kotlin.Boolean value=true
-            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, id: kotlin.Int, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
+            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, key: kotlin.String, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
               ARG <this>: GET_VAR 'log: io.github.amplextro.akord.CaptureLog? declared in <root>.Rollback.word$match' type=io.github.amplextro.akord.CaptureLog? origin=null
-              ARG id: CONST Int type=kotlin.Int value=7
+              ARG key: CONST String type=kotlin.String value="Rollback.word"
               ARG start: GET_VAR 'pos: kotlin.Int declared in <root>.Rollback.word$match' type=kotlin.Int origin=null
               ARG end: GET_VAR 'val tmp_44: kotlin.Int declared in <root>.Rollback.word$match' type=kotlin.Int origin=null
         RETURN type=kotlin.Nothing from='public final fun word$match (input: kotlin.CharSequence, pos: kotlin.Int, log: io.github.amplextro.akord.CaptureLog?): kotlin.Int declared in <root>.Rollback'
@@ -1312,10 +1312,10 @@ FILE fqName:<root> fileName:/capture.kt
             public abstract fun <get-build> (): kotlin.collections.List<kotlin.String> declared in <root>.SemVer.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-build> (): kotlin.collections.List<kotlin.String> declared in <root>.SemVer.Match$Impl'
-              CALL 'public final fun all (id: kotlin.Int, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.collections.List<kotlin.String> declared in io.github.amplextro.akord.CaptureLog' type=kotlin.collections.List<kotlin.String> origin=null
+              CALL 'public final fun all (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.collections.List<kotlin.String> declared in io.github.amplextro.akord.CaptureLog' type=kotlin.collections.List<kotlin.String> origin=null
                 ARG <this>: GET_FIELD 'FIELD name:log type:io.github.amplextro.akord.CaptureLog visibility:private declared in <root>.SemVer.Match$Impl' type=io.github.amplextro.akord.CaptureLog origin=null
                   receiver: GET_VAR '<this>: <root>.SemVer.Match$Impl declared in <root>.SemVer.Match$Impl.<get-build>' type=<root>.SemVer.Match$Impl origin=null
-                ARG id: CONST Int type=kotlin.Int value=5
+                ARG key: CONST String type=kotlin.String value="SemVer.build"
                 ARG input: GET_FIELD 'FIELD name:input type:kotlin.CharSequence visibility:private declared in <root>.SemVer.Match$Impl' type=kotlin.CharSequence origin=null
                   receiver: GET_VAR '<this>: <root>.SemVer.Match$Impl declared in <root>.SemVer.Match$Impl.<get-build>' type=<root>.SemVer.Match$Impl origin=null
                 ARG from: GET_FIELD 'FIELD name:from type:kotlin.Int visibility:private declared in <root>.SemVer.Match$Impl' type=kotlin.Int origin=null
@@ -1332,10 +1332,10 @@ FILE fqName:<root> fileName:/capture.kt
             public abstract fun <get-major> (): kotlin.String declared in <root>.SemVer.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-major> (): kotlin.String declared in <root>.SemVer.Match$Impl'
-              CALL 'public final fun single (id: kotlin.Int, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String declared in io.github.amplextro.akord.CaptureLog' type=kotlin.String origin=null
+              CALL 'public final fun single (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String declared in io.github.amplextro.akord.CaptureLog' type=kotlin.String origin=null
                 ARG <this>: GET_FIELD 'FIELD name:log type:io.github.amplextro.akord.CaptureLog visibility:private declared in <root>.SemVer.Match$Impl' type=io.github.amplextro.akord.CaptureLog origin=null
                   receiver: GET_VAR '<this>: <root>.SemVer.Match$Impl declared in <root>.SemVer.Match$Impl.<get-major>' type=<root>.SemVer.Match$Impl origin=null
-                ARG id: CONST Int type=kotlin.Int value=1
+                ARG key: CONST String type=kotlin.String value="SemVer.major"
                 ARG input: GET_FIELD 'FIELD name:input type:kotlin.CharSequence visibility:private declared in <root>.SemVer.Match$Impl' type=kotlin.CharSequence origin=null
                   receiver: GET_VAR '<this>: <root>.SemVer.Match$Impl declared in <root>.SemVer.Match$Impl.<get-major>' type=<root>.SemVer.Match$Impl origin=null
                 ARG from: GET_FIELD 'FIELD name:from type:kotlin.Int visibility:private declared in <root>.SemVer.Match$Impl' type=kotlin.Int origin=null
@@ -1352,10 +1352,10 @@ FILE fqName:<root> fileName:/capture.kt
             public abstract fun <get-minor> (): kotlin.String declared in <root>.SemVer.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-minor> (): kotlin.String declared in <root>.SemVer.Match$Impl'
-              CALL 'public final fun single (id: kotlin.Int, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String declared in io.github.amplextro.akord.CaptureLog' type=kotlin.String origin=null
+              CALL 'public final fun single (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String declared in io.github.amplextro.akord.CaptureLog' type=kotlin.String origin=null
                 ARG <this>: GET_FIELD 'FIELD name:log type:io.github.amplextro.akord.CaptureLog visibility:private declared in <root>.SemVer.Match$Impl' type=io.github.amplextro.akord.CaptureLog origin=null
                   receiver: GET_VAR '<this>: <root>.SemVer.Match$Impl declared in <root>.SemVer.Match$Impl.<get-minor>' type=<root>.SemVer.Match$Impl origin=null
-                ARG id: CONST Int type=kotlin.Int value=2
+                ARG key: CONST String type=kotlin.String value="SemVer.minor"
                 ARG input: GET_FIELD 'FIELD name:input type:kotlin.CharSequence visibility:private declared in <root>.SemVer.Match$Impl' type=kotlin.CharSequence origin=null
                   receiver: GET_VAR '<this>: <root>.SemVer.Match$Impl declared in <root>.SemVer.Match$Impl.<get-minor>' type=<root>.SemVer.Match$Impl origin=null
                 ARG from: GET_FIELD 'FIELD name:from type:kotlin.Int visibility:private declared in <root>.SemVer.Match$Impl' type=kotlin.Int origin=null
@@ -1372,10 +1372,10 @@ FILE fqName:<root> fileName:/capture.kt
             public abstract fun <get-number> (): kotlin.collections.List<kotlin.String> declared in <root>.SemVer.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-number> (): kotlin.collections.List<kotlin.String> declared in <root>.SemVer.Match$Impl'
-              CALL 'public final fun all (id: kotlin.Int, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.collections.List<kotlin.String> declared in io.github.amplextro.akord.CaptureLog' type=kotlin.collections.List<kotlin.String> origin=null
+              CALL 'public final fun all (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.collections.List<kotlin.String> declared in io.github.amplextro.akord.CaptureLog' type=kotlin.collections.List<kotlin.String> origin=null
                 ARG <this>: GET_FIELD 'FIELD name:log type:io.github.amplextro.akord.CaptureLog visibility:private declared in <root>.SemVer.Match$Impl' type=io.github.amplextro.akord.CaptureLog origin=null
                   receiver: GET_VAR '<this>: <root>.SemVer.Match$Impl declared in <root>.SemVer.Match$Impl.<get-number>' type=<root>.SemVer.Match$Impl origin=null
-                ARG id: CONST Int type=kotlin.Int value=6
+                ARG key: CONST String type=kotlin.String value="SemVer.number"
                 ARG input: GET_FIELD 'FIELD name:input type:kotlin.CharSequence visibility:private declared in <root>.SemVer.Match$Impl' type=kotlin.CharSequence origin=null
                   receiver: GET_VAR '<this>: <root>.SemVer.Match$Impl declared in <root>.SemVer.Match$Impl.<get-number>' type=<root>.SemVer.Match$Impl origin=null
                 ARG from: GET_FIELD 'FIELD name:from type:kotlin.Int visibility:private declared in <root>.SemVer.Match$Impl' type=kotlin.Int origin=null
@@ -1392,10 +1392,10 @@ FILE fqName:<root> fileName:/capture.kt
             public abstract fun <get-patch> (): kotlin.String declared in <root>.SemVer.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-patch> (): kotlin.String declared in <root>.SemVer.Match$Impl'
-              CALL 'public final fun single (id: kotlin.Int, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String declared in io.github.amplextro.akord.CaptureLog' type=kotlin.String origin=null
+              CALL 'public final fun single (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String declared in io.github.amplextro.akord.CaptureLog' type=kotlin.String origin=null
                 ARG <this>: GET_FIELD 'FIELD name:log type:io.github.amplextro.akord.CaptureLog visibility:private declared in <root>.SemVer.Match$Impl' type=io.github.amplextro.akord.CaptureLog origin=null
                   receiver: GET_VAR '<this>: <root>.SemVer.Match$Impl declared in <root>.SemVer.Match$Impl.<get-patch>' type=<root>.SemVer.Match$Impl origin=null
-                ARG id: CONST Int type=kotlin.Int value=3
+                ARG key: CONST String type=kotlin.String value="SemVer.patch"
                 ARG input: GET_FIELD 'FIELD name:input type:kotlin.CharSequence visibility:private declared in <root>.SemVer.Match$Impl' type=kotlin.CharSequence origin=null
                   receiver: GET_VAR '<this>: <root>.SemVer.Match$Impl declared in <root>.SemVer.Match$Impl.<get-patch>' type=<root>.SemVer.Match$Impl origin=null
                 ARG from: GET_FIELD 'FIELD name:from type:kotlin.Int visibility:private declared in <root>.SemVer.Match$Impl' type=kotlin.Int origin=null
@@ -1412,10 +1412,10 @@ FILE fqName:<root> fileName:/capture.kt
             public abstract fun <get-pre> (): kotlin.String? declared in <root>.SemVer.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-pre> (): kotlin.String? declared in <root>.SemVer.Match$Impl'
-              CALL 'public final fun optional (id: kotlin.Int, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String? declared in io.github.amplextro.akord.CaptureLog' type=kotlin.String? origin=null
+              CALL 'public final fun optional (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String? declared in io.github.amplextro.akord.CaptureLog' type=kotlin.String? origin=null
                 ARG <this>: GET_FIELD 'FIELD name:log type:io.github.amplextro.akord.CaptureLog visibility:private declared in <root>.SemVer.Match$Impl' type=io.github.amplextro.akord.CaptureLog origin=null
                   receiver: GET_VAR '<this>: <root>.SemVer.Match$Impl declared in <root>.SemVer.Match$Impl.<get-pre>' type=<root>.SemVer.Match$Impl origin=null
-                ARG id: CONST Int type=kotlin.Int value=4
+                ARG key: CONST String type=kotlin.String value="SemVer.pre"
                 ARG input: GET_FIELD 'FIELD name:input type:kotlin.CharSequence visibility:private declared in <root>.SemVer.Match$Impl' type=kotlin.CharSequence origin=null
                   receiver: GET_VAR '<this>: <root>.SemVer.Match$Impl declared in <root>.SemVer.Match$Impl.<get-pre>' type=<root>.SemVer.Match$Impl origin=null
                 ARG from: GET_FIELD 'FIELD name:from type:kotlin.Int visibility:private declared in <root>.SemVer.Match$Impl' type=kotlin.Int origin=null
@@ -1432,10 +1432,10 @@ FILE fqName:<root> fileName:/capture.kt
             public abstract fun <get-version> (): kotlin.String declared in <root>.SemVer.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-version> (): kotlin.String declared in <root>.SemVer.Match$Impl'
-              CALL 'public final fun single (id: kotlin.Int, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String declared in io.github.amplextro.akord.CaptureLog' type=kotlin.String origin=null
+              CALL 'public final fun single (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String declared in io.github.amplextro.akord.CaptureLog' type=kotlin.String origin=null
                 ARG <this>: GET_FIELD 'FIELD name:log type:io.github.amplextro.akord.CaptureLog visibility:private declared in <root>.SemVer.Match$Impl' type=io.github.amplextro.akord.CaptureLog origin=null
                   receiver: GET_VAR '<this>: <root>.SemVer.Match$Impl declared in <root>.SemVer.Match$Impl.<get-version>' type=<root>.SemVer.Match$Impl origin=null
-                ARG id: CONST Int type=kotlin.Int value=0
+                ARG key: CONST String type=kotlin.String value="SemVer.version"
                 ARG input: GET_FIELD 'FIELD name:input type:kotlin.CharSequence visibility:private declared in <root>.SemVer.Match$Impl' type=kotlin.CharSequence origin=null
                   receiver: GET_VAR '<this>: <root>.SemVer.Match$Impl declared in <root>.SemVer.Match$Impl.<get-version>' type=<root>.SemVer.Match$Impl origin=null
                 ARG from: GET_FIELD 'FIELD name:from type:kotlin.Int visibility:private declared in <root>.SemVer.Match$Impl' type=kotlin.Int origin=null
@@ -1653,9 +1653,9 @@ FILE fqName:<root> fileName:/capture.kt
               BRANCH
                 if: CONST Boolean type=kotlin.Boolean value=true
                 then: CONST Boolean type=kotlin.Boolean value=true
-            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, id: kotlin.Int, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
+            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, key: kotlin.String, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
               ARG <this>: GET_VAR 'log: io.github.amplextro.akord.CaptureLog? declared in <root>.SemVer.build$match' type=io.github.amplextro.akord.CaptureLog? origin=null
-              ARG id: CONST Int type=kotlin.Int value=5
+              ARG key: CONST String type=kotlin.String value="SemVer.build"
               ARG start: GET_VAR 'pos: kotlin.Int declared in <root>.SemVer.build$match' type=kotlin.Int origin=null
               ARG end: GET_VAR 'val tmp_53: kotlin.Int declared in <root>.SemVer.build$match' type=kotlin.Int origin=null
         RETURN type=kotlin.Nothing from='public final fun build$match (input: kotlin.CharSequence, pos: kotlin.Int, log: io.github.amplextro.akord.CaptureLog?): kotlin.Int declared in <root>.SemVer'
@@ -1689,9 +1689,9 @@ FILE fqName:<root> fileName:/capture.kt
               BRANCH
                 if: CONST Boolean type=kotlin.Boolean value=true
                 then: CONST Boolean type=kotlin.Boolean value=true
-            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, id: kotlin.Int, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
+            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, key: kotlin.String, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
               ARG <this>: GET_VAR 'log: io.github.amplextro.akord.CaptureLog? declared in <root>.SemVer.major$match' type=io.github.amplextro.akord.CaptureLog? origin=null
-              ARG id: CONST Int type=kotlin.Int value=1
+              ARG key: CONST String type=kotlin.String value="SemVer.major"
               ARG start: GET_VAR 'pos: kotlin.Int declared in <root>.SemVer.major$match' type=kotlin.Int origin=null
               ARG end: GET_VAR 'val tmp_62: kotlin.Int declared in <root>.SemVer.major$match' type=kotlin.Int origin=null
         RETURN type=kotlin.Nothing from='public final fun major$match (input: kotlin.CharSequence, pos: kotlin.Int, log: io.github.amplextro.akord.CaptureLog?): kotlin.Int declared in <root>.SemVer'
@@ -1725,9 +1725,9 @@ FILE fqName:<root> fileName:/capture.kt
               BRANCH
                 if: CONST Boolean type=kotlin.Boolean value=true
                 then: CONST Boolean type=kotlin.Boolean value=true
-            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, id: kotlin.Int, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
+            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, key: kotlin.String, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
               ARG <this>: GET_VAR 'log: io.github.amplextro.akord.CaptureLog? declared in <root>.SemVer.minor$match' type=io.github.amplextro.akord.CaptureLog? origin=null
-              ARG id: CONST Int type=kotlin.Int value=2
+              ARG key: CONST String type=kotlin.String value="SemVer.minor"
               ARG start: GET_VAR 'pos: kotlin.Int declared in <root>.SemVer.minor$match' type=kotlin.Int origin=null
               ARG end: GET_VAR 'val tmp_64: kotlin.Int declared in <root>.SemVer.minor$match' type=kotlin.Int origin=null
         RETURN type=kotlin.Nothing from='public final fun minor$match (input: kotlin.CharSequence, pos: kotlin.Int, log: io.github.amplextro.akord.CaptureLog?): kotlin.Int declared in <root>.SemVer'
@@ -1903,9 +1903,9 @@ FILE fqName:<root> fileName:/capture.kt
               BRANCH
                 if: CONST Boolean type=kotlin.Boolean value=true
                 then: CONST Boolean type=kotlin.Boolean value=true
-            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, id: kotlin.Int, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
+            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, key: kotlin.String, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
               ARG <this>: GET_VAR 'log: io.github.amplextro.akord.CaptureLog? declared in <root>.SemVer.number$match' type=io.github.amplextro.akord.CaptureLog? origin=null
-              ARG id: CONST Int type=kotlin.Int value=6
+              ARG key: CONST String type=kotlin.String value="SemVer.number"
               ARG start: GET_VAR 'pos: kotlin.Int declared in <root>.SemVer.number$match' type=kotlin.Int origin=null
               ARG end: GET_VAR 'val tmp_66: kotlin.Int declared in <root>.SemVer.number$match' type=kotlin.Int origin=null
         RETURN type=kotlin.Nothing from='public final fun number$match (input: kotlin.CharSequence, pos: kotlin.Int, log: io.github.amplextro.akord.CaptureLog?): kotlin.Int declared in <root>.SemVer'
@@ -1939,9 +1939,9 @@ FILE fqName:<root> fileName:/capture.kt
               BRANCH
                 if: CONST Boolean type=kotlin.Boolean value=true
                 then: CONST Boolean type=kotlin.Boolean value=true
-            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, id: kotlin.Int, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
+            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, key: kotlin.String, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
               ARG <this>: GET_VAR 'log: io.github.amplextro.akord.CaptureLog? declared in <root>.SemVer.patch$match' type=io.github.amplextro.akord.CaptureLog? origin=null
-              ARG id: CONST Int type=kotlin.Int value=3
+              ARG key: CONST String type=kotlin.String value="SemVer.patch"
               ARG start: GET_VAR 'pos: kotlin.Int declared in <root>.SemVer.patch$match' type=kotlin.Int origin=null
               ARG end: GET_VAR 'val tmp_77: kotlin.Int declared in <root>.SemVer.patch$match' type=kotlin.Int origin=null
         RETURN type=kotlin.Nothing from='public final fun patch$match (input: kotlin.CharSequence, pos: kotlin.Int, log: io.github.amplextro.akord.CaptureLog?): kotlin.Int declared in <root>.SemVer'
@@ -2057,9 +2057,9 @@ FILE fqName:<root> fileName:/capture.kt
               BRANCH
                 if: CONST Boolean type=kotlin.Boolean value=true
                 then: CONST Boolean type=kotlin.Boolean value=true
-            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, id: kotlin.Int, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
+            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, key: kotlin.String, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
               ARG <this>: GET_VAR 'log: io.github.amplextro.akord.CaptureLog? declared in <root>.SemVer.pre$match' type=io.github.amplextro.akord.CaptureLog? origin=null
-              ARG id: CONST Int type=kotlin.Int value=4
+              ARG key: CONST String type=kotlin.String value="SemVer.pre"
               ARG start: GET_VAR 'pos: kotlin.Int declared in <root>.SemVer.pre$match' type=kotlin.Int origin=null
               ARG end: GET_VAR 'val tmp_79: kotlin.Int declared in <root>.SemVer.pre$match' type=kotlin.Int origin=null
         RETURN type=kotlin.Nothing from='public final fun pre$match (input: kotlin.CharSequence, pos: kotlin.Int, log: io.github.amplextro.akord.CaptureLog?): kotlin.Int declared in <root>.SemVer'
@@ -2413,9 +2413,9 @@ FILE fqName:<root> fileName:/capture.kt
               BRANCH
                 if: CONST Boolean type=kotlin.Boolean value=true
                 then: CONST Boolean type=kotlin.Boolean value=true
-            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, id: kotlin.Int, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
+            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, key: kotlin.String, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
               ARG <this>: GET_VAR 'log: io.github.amplextro.akord.CaptureLog? declared in <root>.SemVer.version$match' type=io.github.amplextro.akord.CaptureLog? origin=null
-              ARG id: CONST Int type=kotlin.Int value=0
+              ARG key: CONST String type=kotlin.String value="SemVer.version"
               ARG start: GET_VAR 'pos: kotlin.Int declared in <root>.SemVer.version$match' type=kotlin.Int origin=null
               ARG end: GET_VAR 'val tmp_88: kotlin.Int declared in <root>.SemVer.version$match' type=kotlin.Int origin=null
         RETURN type=kotlin.Nothing from='public final fun version$match (input: kotlin.CharSequence, pos: kotlin.Int, log: io.github.amplextro.akord.CaptureLog?): kotlin.Int declared in <root>.SemVer'
@@ -2651,10 +2651,10 @@ FILE fqName:<root> fileName:/capture.kt
             public abstract fun <get-host> (): kotlin.String declared in <root>.Url.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-host> (): kotlin.String declared in <root>.Url.Match$Impl'
-              CALL 'public final fun single (id: kotlin.Int, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String declared in io.github.amplextro.akord.CaptureLog' type=kotlin.String origin=null
+              CALL 'public final fun single (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String declared in io.github.amplextro.akord.CaptureLog' type=kotlin.String origin=null
                 ARG <this>: GET_FIELD 'FIELD name:log type:io.github.amplextro.akord.CaptureLog visibility:private declared in <root>.Url.Match$Impl' type=io.github.amplextro.akord.CaptureLog origin=null
                   receiver: GET_VAR '<this>: <root>.Url.Match$Impl declared in <root>.Url.Match$Impl.<get-host>' type=<root>.Url.Match$Impl origin=null
-                ARG id: CONST Int type=kotlin.Int value=11
+                ARG key: CONST String type=kotlin.String value="Url.host"
                 ARG input: GET_FIELD 'FIELD name:input type:kotlin.CharSequence visibility:private declared in <root>.Url.Match$Impl' type=kotlin.CharSequence origin=null
                   receiver: GET_VAR '<this>: <root>.Url.Match$Impl declared in <root>.Url.Match$Impl.<get-host>' type=<root>.Url.Match$Impl origin=null
                 ARG from: GET_FIELD 'FIELD name:from type:kotlin.Int visibility:private declared in <root>.Url.Match$Impl' type=kotlin.Int origin=null
@@ -2671,10 +2671,10 @@ FILE fqName:<root> fileName:/capture.kt
             public abstract fun <get-scheme> (): kotlin.String declared in <root>.Url.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-scheme> (): kotlin.String declared in <root>.Url.Match$Impl'
-              CALL 'public final fun single (id: kotlin.Int, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String declared in io.github.amplextro.akord.CaptureLog' type=kotlin.String origin=null
+              CALL 'public final fun single (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String declared in io.github.amplextro.akord.CaptureLog' type=kotlin.String origin=null
                 ARG <this>: GET_FIELD 'FIELD name:log type:io.github.amplextro.akord.CaptureLog visibility:private declared in <root>.Url.Match$Impl' type=io.github.amplextro.akord.CaptureLog origin=null
                   receiver: GET_VAR '<this>: <root>.Url.Match$Impl declared in <root>.Url.Match$Impl.<get-scheme>' type=<root>.Url.Match$Impl origin=null
-                ARG id: CONST Int type=kotlin.Int value=10
+                ARG key: CONST String type=kotlin.String value="Url.scheme"
                 ARG input: GET_FIELD 'FIELD name:input type:kotlin.CharSequence visibility:private declared in <root>.Url.Match$Impl' type=kotlin.CharSequence origin=null
                   receiver: GET_VAR '<this>: <root>.Url.Match$Impl declared in <root>.Url.Match$Impl.<get-scheme>' type=<root>.Url.Match$Impl origin=null
                 ARG from: GET_FIELD 'FIELD name:from type:kotlin.Int visibility:private declared in <root>.Url.Match$Impl' type=kotlin.Int origin=null
@@ -2890,9 +2890,9 @@ FILE fqName:<root> fileName:/capture.kt
               BRANCH
                 if: CONST Boolean type=kotlin.Boolean value=true
                 then: CONST Boolean type=kotlin.Boolean value=true
-            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, id: kotlin.Int, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
+            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, key: kotlin.String, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
               ARG <this>: GET_VAR 'log: io.github.amplextro.akord.CaptureLog? declared in <root>.Url.host$match' type=io.github.amplextro.akord.CaptureLog? origin=null
-              ARG id: CONST Int type=kotlin.Int value=11
+              ARG key: CONST String type=kotlin.String value="Url.host"
               ARG start: GET_VAR 'pos: kotlin.Int declared in <root>.Url.host$match' type=kotlin.Int origin=null
               ARG end: GET_VAR 'val tmp_110: kotlin.Int declared in <root>.Url.host$match' type=kotlin.Int origin=null
         RETURN type=kotlin.Nothing from='public final fun host$match (input: kotlin.CharSequence, pos: kotlin.Int, log: io.github.amplextro.akord.CaptureLog?): kotlin.Int declared in <root>.Url'
@@ -2986,9 +2986,9 @@ FILE fqName:<root> fileName:/capture.kt
               BRANCH
                 if: CONST Boolean type=kotlin.Boolean value=true
                 then: CONST Boolean type=kotlin.Boolean value=true
-            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, id: kotlin.Int, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
+            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, key: kotlin.String, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
               ARG <this>: GET_VAR 'log: io.github.amplextro.akord.CaptureLog? declared in <root>.Url.scheme$match' type=io.github.amplextro.akord.CaptureLog? origin=null
-              ARG id: CONST Int type=kotlin.Int value=10
+              ARG key: CONST String type=kotlin.String value="Url.scheme"
               ARG start: GET_VAR 'pos: kotlin.Int declared in <root>.Url.scheme$match' type=kotlin.Int origin=null
               ARG end: GET_VAR 'val tmp_119: kotlin.Int declared in <root>.Url.scheme$match' type=kotlin.Int origin=null
         RETURN type=kotlin.Nothing from='public final fun scheme$match (input: kotlin.CharSequence, pos: kotlin.Int, log: io.github.amplextro.akord.CaptureLog?): kotlin.Int declared in <root>.Url'

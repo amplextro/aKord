@@ -96,8 +96,9 @@ internal object CaptureChecker {
             val source = capture.property.returnTypeRef.source
 
             val nested = capture.nestedGrammar
-            if (nested != null && isFromLibrary(nested)) {
-                // ライブラリの Match$Impl は IR にしかなく、利用側から作れない
+            if (nested != null && isFromLibrary(nested) && !hasExposedStartMatcher(nested)) {
+                // ライブラリの文法の Match の実装はこちらで作るが、中身の記録はライブラリの判定関数が取る。
+                // 判定関数が見えない（古い aKord でコンパイルされた）なら取れない。インタプリタは記録を取らないので代わりにならない
                 reporter.reportOn(source, AkordErrors.NESTED_CAPTURE_FROM_LIBRARY, nested.shortClassName.asString())
                 continue
             }
@@ -121,6 +122,16 @@ internal object CaptureChecker {
     private fun isFromLibrary(grammar: ClassId): Boolean {
         val owner = context.session.symbolProvider.getClassLikeSymbolByClassId(grammar) ?: return false
         return !owner.origin.fromSource
+    }
+
+    /** ライブラリの文法 [grammar] の `@Start` の判定関数（`規則名$match`）がメタデータに載っているか。`HIDDEN` でもシンボルは見える。 */
+    @OptIn(DirectDeclarationsAccess::class)
+    context(context: CheckerContext)
+    private fun hasExposedStartMatcher(grammar: ClassId): Boolean {
+        val owner = context.session.symbolProvider.getClassLikeSymbolByClassId(grammar) as? FirRegularClassSymbol ?: return false
+        val functions = owner.declarationSymbols.filterIsInstance<FirNamedFunctionSymbol>()
+        val start = functions.singleOrNull { it.hasAnnotation(AkordNames.START, context.session) } ?: return false
+        return functions.any { it.name.asString() == "${start.name.asString()}\$match" }
     }
 
     /** [body] が [grammar] の `@Start` の呼び出しそのものか。 */

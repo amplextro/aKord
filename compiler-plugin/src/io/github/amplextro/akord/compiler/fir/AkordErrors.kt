@@ -97,7 +97,7 @@ internal object AkordErrors : KtDiagnosticsContainer() {
             )
             it.put(
                 NESTED_CAPTURE_FROM_LIBRARY,
-                "Capturing the Match of ''{0}'' is not supported yet: it is a grammar from a compiled library.",
+                "Cannot capture the Match of ''{0}'': the library was compiled with an older version of aKord that does not record its captures.",
                 TO_STRING,
             )
             it.put(INVALID_RULE_DECLARATION, "Invalid rule declaration: {0}.", TO_STRING)

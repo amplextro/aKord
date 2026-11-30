@@ -63,7 +63,7 @@ import org.jetbrains.kotlin.name.Name
  * 本体は規則の本体の呼び出し木（`lit`、`+`、`or`、`many`…）を読んで、比較とループに展開する。
  * 別の規則の呼び出しはその規則の `$match` を呼ぶだけなので、遅延参照がなくても再帰する文法が書ける。
  *
- * キャプチャする規則（[CaptureTable]）は、マッチしたら [log] に範囲を積む。選択の前の選択肢や、繰り返しの最後の 1 回が
+ * キャプチャする規則（[CaptureTable]）は、マッチしたら記録に範囲を積む。選択の前の選択肢や、繰り返しの最後の 1 回が
  * 失敗したら、その間に積んだ分を巻き戻す。先読みの中で積んだ分は、成否によらず巻き戻す（キャプチャしないので）。
  * `matches` は記録が要らないので null を渡す。null のときは runtime 側の `mark` / `reset` / `record` が何もしない。
  *
@@ -138,15 +138,15 @@ internal class RuleMatcherGenerator(
 
     private fun defineMatcher(rule: IrSimpleFunction, matcher: IrSimpleFunction) {
         val (input, pos, log) = matcher.regularParameters()
-        val captureId = captures.idOf(rule)
+        val captureKey = captures.keyOf(rule)
         matcher.body = DeclarationIrBuilder(context, matcher.symbol, rule.startOffset, rule.endOffset).irBlockBody {
             // 長さは何度も見るので、最初に一度だけ取る
             val length = irTemporary(charSequence.length(this, irGet(input)), "length")
             val emitter = Emitter(input, length, log)
             val end = irTemporary(with(emitter) { emit(rule.ruleExpression(), pos) }, "end")
-            if (captureId != null) {
+            if (captureKey != null) {
                 // 中の規則の記録より後に積まれるが、読むときに位置の順に並べ直す（CaptureLog.all）
-                +irIfThen(unitType, not(less(irGet(end), irInt(0))), callLog(capture.record, log, irInt(captureId), irGet(pos), irGet(end)))
+                +irIfThen(unitType, not(less(irGet(end), irInt(0))), callLog(capture.record, log, irString(captureKey), irGet(pos), irGet(end)))
             }
             +irReturn(irGet(end))
         }
@@ -208,8 +208,8 @@ internal class RuleMatcherGenerator(
         /**
          * 別モジュールの規則。ライブラリのコンパイル時にメタデータに載せた判定関数（[exposeToOtherModules]）を直接呼ぶ。
          *
-         * 記録は渡さない（null）。キャプチャの番号はモジュールの中でしか一意でないので、ライブラリの規則が書き込むと
-         * こちらの番号とぶつかる。ライブラリの規則の中にこちらのキャプチャする規則が出てくることもない。
+         * 記録もそのまま渡す。ライブラリの文法の `Match` を入れ子にしたとき、ライブラリの規則が自分の `Match` の分を記録する。
+         * 記録のキーは規則の完全修飾名なので、こちらの記録とぶつからない。
          *
          * 判定関数が見つからない、またはシグネチャが違う（別のバージョンの aKord でコンパイルされたなど）ときは、
          * `Lib.rule().matchAt(input, pos)` でインタプリタに任せる。
@@ -222,7 +222,7 @@ internal class RuleMatcherGenerator(
                     arguments[0] = owner
                     arguments[1] = irGet(input)
                     arguments[2] = irGet(pos)
-                    arguments[3] = irNull()
+                    arguments[3] = irGet(log)
                 }
             }
             return irCall(matchAt).apply {

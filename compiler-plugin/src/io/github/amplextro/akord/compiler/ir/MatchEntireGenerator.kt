@@ -26,6 +26,10 @@ import org.jetbrains.kotlin.ir.builders.irInt
 import org.jetbrains.kotlin.ir.builders.irNotEquals
 import org.jetbrains.kotlin.ir.builders.irNull
 import org.jetbrains.kotlin.ir.builders.irReturn
+import org.jetbrains.kotlin.ir.util.fileOrNull
+import org.jetbrains.kotlin.ir.util.kotlinFqName
+import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
+import org.jetbrains.kotlin.ir.builders.irString
 import org.jetbrains.kotlin.ir.builders.irSetField
 import org.jetbrains.kotlin.ir.builders.irTemporary
 import org.jetbrains.kotlin.ir.declarations.IrClass
@@ -84,11 +88,18 @@ internal class MatchEntireGenerator(
     /** 文法 → その `Match$Impl`。 */
     private val implementations = LinkedHashMap<IrClass, Implementation>()
 
-    /** `Match` を持つ全部の文法に `Match$Impl` を足す。`matchEntire` の本体はこのあと [visitSimpleFunction] で入れる。 */
-    fun generateImplementations() {
+    /**
+     * `Match` を持つ全部の文法に `Match$Impl` を足す。`matchEntire` の本体はこのあと [visitSimpleFunction] で入れる。
+     *
+     * 入れ子にしたライブラリの文法の `Match` も、ここで実装を作る（ライブラリの実装クラスは IR にしかなく、こちらから見えない）。
+     * ライブラリのクラスには足せないので、こちらの最初に見つけた文法の中に置く。
+     */
+    fun generateImplementations(module: IrModuleFragment) {
+        val home = captures.grammars.firstOrNull { it.isInModule(module) }
         for (grammar in captures.grammars) {
             val match = grammar.matchInterface() ?: continue
-            implementations[grammar] = declareImplementation(grammar, match)
+            val holder = if (grammar.isInModule(module)) grammar else home ?: continue
+            implementations[grammar] = declareImplementation(holder, match, implementationName(grammar, holder))
         }
         for ((grammar, implementation) in implementations) {
             for (entry in captures.capturesOf(grammar)) addCaptureProperty(implementation, entry)
@@ -125,16 +136,16 @@ internal class MatchEntireGenerator(
     }
 
     /** `class Match$Impl(input: CharSequence, log: CaptureLog, from: Int, to: Int) : Match`。プロパティはまだ空。 */
-    private fun declareImplementation(grammar: IrClass, match: IrClass): Implementation {
+    private fun declareImplementation(holder: IrClass, match: IrClass, implName: Name): Implementation {
         val impl = context.irFactory.buildClass {
-            name = Name.identifier("Match\$Impl")
+            name = implName
             kind = ClassKind.CLASS
             modality = Modality.FINAL
             visibility = DescriptorVisibilities.PUBLIC
             origin = IrDeclarationOrigin.GeneratedByPlugin(MatchesGenerator.MatchEntireKey)
         }
-        impl.parent = grammar
-        grammar.declarations.add(impl)
+        impl.parent = holder
+        holder.declarations.add(impl)
         impl.superTypes = listOf(match.defaultType)
         impl.createThisReceiverParameter()
 
@@ -181,7 +192,7 @@ internal class MatchEntireGenerator(
             // 入れ子の読み出しはジェネリック（`nestedSingle<T>`）なので、呼び出し式の型も具体的な型にしておく
             val read = irCall(capture.readerFor(entry), overridden.returnType).apply {
                 arguments[0] = field(log)
-                arguments[1] = irInt(entry.id)
+                arguments[1] = irString(entry.key)
                 val nested = entry.nested
                 if (nested == null) {
                     arguments[2] = field(input)
@@ -224,6 +235,13 @@ internal class MatchEntireGenerator(
         val type = irBuiltIns.functionN(2).typeWith(intType, intType, resultType)
         return IrFunctionExpressionImpl(startOffset, endOffset, type, lambda, IrStatementOrigin.LAMBDA)
     }
+
+    /** 自分の文法の中なら `Match$Impl`、ライブラリの文法のものなら `lib_Uri$Match$Impl` のように元の文法の名前を入れる。 */
+    private fun implementationName(grammar: IrClass, holder: IrClass): Name =
+        if (grammar == holder) Name.identifier("Match\$Impl")
+        else Name.identifier(grammar.kotlinFqName.asString().replace('.', '_') + "\$Match\$Impl")
+
+    private fun IrClass.isInModule(module: IrModuleFragment): Boolean = fileOrNull?.module == module
 
     private class Implementation(val cls: IrClass, val constructor: IrConstructor, val fields: List<IrField>) {
         fun create(builder: IrBuilderWithScope, input: IrExpression, log: IrExpression, from: IrExpression, to: IrExpression) =

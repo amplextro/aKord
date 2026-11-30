@@ -31,7 +31,7 @@ class AkordIrGenerationExtension : IrGenerationExtension {
         // 別モジュールから使われたときのために、規則の性質を残す。規則の本体を読むので、書き換えより先にやる
         RuleInfoAnnotator(pluginContext, ruleInfo).annotate(moduleFragment)
 
-        // キャプチャの番号は、判定関数を作る前に全部振っておく（判定関数の中で記録するので）
+        // キャプチャの一覧は、判定関数を作る前に集めておく（判定関数の中で記録するので）
         val captures = CaptureTable()
         moduleFragment.allClasses().forEach(captures::register)
 
@@ -39,7 +39,7 @@ class AkordIrGenerationExtension : IrGenerationExtension {
         matchers.generate(moduleFragment)
         moduleFragment.transform(MatchesBodyGenerator(pluginContext, matchers), null)
         val matchEntire = MatchEntireGenerator(pluginContext, matchers, capture, captures)
-        matchEntire.generateImplementations()
+        matchEntire.generateImplementations(moduleFragment)
         moduleFragment.transform(matchEntire, null)
         moduleFragment.transform(LazyRuleCallTransformer(pluginContext, ruleRef), null)
     }

@@ -25,7 +25,7 @@ Kotlin コンパイラプラグイン（K2 / FIR）。コンパイラプラグ�
 - 別モジュールの規則: `@AkordRuleInfo` で性質を渡して解析し、判定はライブラリの `$match` を直接呼ぶ
 - キャプチャ: `interface Match` があれば FIR で `matchEntire(input): Match?` を生やし、checker で型と回数を照合、
   IR で判定関数に記録（`CaptureLog`）を通して `Match$Impl` を生成する。別の文法の `Match` の入れ子
-  （`val uri: Uri.Match`）は、記録をその規則の範囲で絞ったビュー
+  （`val uri: Uri.Match`）は、記録をその規則の範囲で絞ったビュー。ライブラリの文法の `Match` も入れ子にできる
 - テスト: 診断（`testData/diagnostics/`）、box（`testData/box/`）、差分（`testData/differential/`）、
   runtime のインタプリタ（`runtime/src/commonTest/`）
 
@@ -88,7 +88,7 @@ compiler-plugin/
     ir/                      IR の生成と書き換え。AkordIrGenerationExtension が順番を決めている
       RuleInfoAnnotator.kt        規則に @AkordRuleInfo を付ける。IR の本体を grammar/ のモデルに読み直して解析する
       RuleMatcherGenerator.kt     規則ごとの判定関数 規則名$match を足す。規則の本体の呼び出し木を直接読む
-      CaptureSymbols.kt           CaptureLog まわりのシンボルと、キャプチャする規則の番号（モジュールで一意）
+      CaptureSymbols.kt           CaptureLog まわりのシンボルと、キャプチャの一覧（記録のキー = 規則の完全修飾名）
       MatchEntireGenerator.kt     matchEntire の本体と Match$Impl（IR にしかない実装クラス）。別の文法の Match$Impl も
                                   作るので、先に全部のクラスを用意してから getter を入れる（2 パス）
       LazyRuleCallTransformer.kt  規則の本体の中の規則呼び出し → ruleRef { ... }
@@ -141,10 +141,12 @@ gradle-plugin/               Gradle から適用するためのプラグイン�
   を付け、利用側の FIR が読む。モジュールの依存は循環しないので、左再帰の閉路が別モジュールをまたぐことはなく、これで足りる。
   付いていなければ `RULE_FROM_LIBRARY`
 - **別モジュールの規則: ライブラリの `$match` を直接呼ぶ。** ライブラリ側で `registerFunctionAsMetadataVisible` でメタデータに載せ、
-  `@Deprecated(HIDDEN)` と `@AkordInternalApi` の両方で利用者から隠す。記録は null を渡す（キャプチャの番号がモジュールの中でしか
-  一意でないため）。`$match` が見つからない・シグネチャが違うときは `Lib.rule().matchAt(input, pos)` でインタプリタに落とす。
+  `@Deprecated(HIDDEN)` と `@AkordInternalApi` の両方で利用者から隠す。記録もそのまま渡す。`$match` が見つからない・シグネチャが違うときは `Lib.rule().matchAt(input, pos)` でインタプリタに落とす。
   （最初は ABI になるのを嫌ってインタプリタだけにしたが、ユーザーの判断で直接呼ぶほうに切り替えた。予備としてインタプリタを残している）
-- **ライブラリの文法の `Match` の入れ子は、いまはエラー（`NESTED_CAPTURE_FROM_LIBRARY`）。** `Match$Impl` が利用側から見えないため
+- **キャプチャの記録のキーは規則の完全修飾名（`lib.Uri.authority`）。** クラスパスの中で一意なので、別モジュールの記録が混ざってもぶつからない
+- **ライブラリの文法の `Match` の入れ子: 実装は利用側で作る。** `Match` は public な interface で、プロパティ名 = 規則名なので、
+  キーが分かる。ライブラリの `Match$Impl` を借りない（ABI を増やさない）。中身はライブラリの `$match` が記録する。
+  ライブラリに `$match` がなければ（古い aKord）`NESTED_CAPTURE_FROM_LIBRARY`。インタプリタは記録を取らないので代わりにならない
 
 ## 実装上の注意
 

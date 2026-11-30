@@ -410,10 +410,10 @@ FILE fqName:<root> fileName:/main.kt
             public abstract fun <get-major> (): kotlin.String declared in <root>.Version.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-major> (): kotlin.String declared in <root>.Version.Match$Impl'
-              CALL 'public final fun single (id: kotlin.Int, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String declared in io.github.amplextro.akord.CaptureLog' type=kotlin.String origin=null
+              CALL 'public final fun single (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String declared in io.github.amplextro.akord.CaptureLog' type=kotlin.String origin=null
                 ARG <this>: GET_FIELD 'FIELD name:log type:io.github.amplextro.akord.CaptureLog visibility:private declared in <root>.Version.Match$Impl' type=io.github.amplextro.akord.CaptureLog origin=null
                   receiver: GET_VAR '<this>: <root>.Version.Match$Impl declared in <root>.Version.Match$Impl.<get-major>' type=<root>.Version.Match$Impl origin=null
-                ARG id: CONST Int type=kotlin.Int value=0
+                ARG key: CONST String type=kotlin.String value="Version.major"
                 ARG input: GET_FIELD 'FIELD name:input type:kotlin.CharSequence visibility:private declared in <root>.Version.Match$Impl' type=kotlin.CharSequence origin=null
                   receiver: GET_VAR '<this>: <root>.Version.Match$Impl declared in <root>.Version.Match$Impl.<get-major>' type=<root>.Version.Match$Impl origin=null
                 ARG from: GET_FIELD 'FIELD name:from type:kotlin.Int visibility:private declared in <root>.Version.Match$Impl' type=kotlin.Int origin=null
@@ -430,10 +430,10 @@ FILE fqName:<root> fileName:/main.kt
             public abstract fun <get-minor> (): kotlin.String declared in <root>.Version.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-minor> (): kotlin.String declared in <root>.Version.Match$Impl'
-              CALL 'public final fun single (id: kotlin.Int, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String declared in io.github.amplextro.akord.CaptureLog' type=kotlin.String origin=null
+              CALL 'public final fun single (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String declared in io.github.amplextro.akord.CaptureLog' type=kotlin.String origin=null
                 ARG <this>: GET_FIELD 'FIELD name:log type:io.github.amplextro.akord.CaptureLog visibility:private declared in <root>.Version.Match$Impl' type=io.github.amplextro.akord.CaptureLog origin=null
                   receiver: GET_VAR '<this>: <root>.Version.Match$Impl declared in <root>.Version.Match$Impl.<get-minor>' type=<root>.Version.Match$Impl origin=null
-                ARG id: CONST Int type=kotlin.Int value=1
+                ARG key: CONST String type=kotlin.String value="Version.minor"
                 ARG input: GET_FIELD 'FIELD name:input type:kotlin.CharSequence visibility:private declared in <root>.Version.Match$Impl' type=kotlin.CharSequence origin=null
                   receiver: GET_VAR '<this>: <root>.Version.Match$Impl declared in <root>.Version.Match$Impl.<get-minor>' type=<root>.Version.Match$Impl origin=null
                 ARG from: GET_FIELD 'FIELD name:from type:kotlin.Int visibility:private declared in <root>.Version.Match$Impl' type=kotlin.Int origin=null
@@ -450,10 +450,10 @@ FILE fqName:<root> fileName:/main.kt
             public abstract fun <get-tag> (): kotlin.String? declared in <root>.Version.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-tag> (): kotlin.String? declared in <root>.Version.Match$Impl'
-              CALL 'public final fun optional (id: kotlin.Int, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String? declared in io.github.amplextro.akord.CaptureLog' type=kotlin.String? origin=null
+              CALL 'public final fun optional (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String? declared in io.github.amplextro.akord.CaptureLog' type=kotlin.String? origin=null
                 ARG <this>: GET_FIELD 'FIELD name:log type:io.github.amplextro.akord.CaptureLog visibility:private declared in <root>.Version.Match$Impl' type=io.github.amplextro.akord.CaptureLog origin=null
                   receiver: GET_VAR '<this>: <root>.Version.Match$Impl declared in <root>.Version.Match$Impl.<get-tag>' type=<root>.Version.Match$Impl origin=null
-                ARG id: CONST Int type=kotlin.Int value=2
+                ARG key: CONST String type=kotlin.String value="Version.tag"
                 ARG input: GET_FIELD 'FIELD name:input type:kotlin.CharSequence visibility:private declared in <root>.Version.Match$Impl' type=kotlin.CharSequence origin=null
                   receiver: GET_VAR '<this>: <root>.Version.Match$Impl declared in <root>.Version.Match$Impl.<get-tag>' type=<root>.Version.Match$Impl origin=null
                 ARG from: GET_FIELD 'FIELD name:from type:kotlin.Int visibility:private declared in <root>.Version.Match$Impl' type=kotlin.Int origin=null
@@ -561,7 +561,7 @@ FILE fqName:<root> fileName:/main.kt
             ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Number modality:FINAL visibility:public superTypes:[kotlin.Any]' type=lib.Number
             ARG input: GET_VAR 'input: kotlin.CharSequence declared in <root>.Version.major$match' type=kotlin.CharSequence origin=null
             ARG pos: GET_VAR 'pos: kotlin.Int declared in <root>.Version.major$match' type=kotlin.Int origin=null
-            ARG log: CONST Null type=kotlin.Nothing? value=null
+            ARG log: GET_VAR 'log: io.github.amplextro.akord.CaptureLog? declared in <root>.Version.major$match' type=io.github.amplextro.akord.CaptureLog? origin=null
         WHEN type=kotlin.Unit origin=null
           BRANCH
             if: WHEN type=kotlin.Boolean origin=null
@@ -573,9 +573,9 @@ FILE fqName:<root> fileName:/main.kt
               BRANCH
                 if: CONST Boolean type=kotlin.Boolean value=true
                 then: CONST Boolean type=kotlin.Boolean value=true
-            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, id: kotlin.Int, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
+            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, key: kotlin.String, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
               ARG <this>: GET_VAR 'log: io.github.amplextro.akord.CaptureLog? declared in <root>.Version.major$match' type=io.github.amplextro.akord.CaptureLog? origin=null
-              ARG id: CONST Int type=kotlin.Int value=0
+              ARG key: CONST String type=kotlin.String value="Version.major"
               ARG start: GET_VAR 'pos: kotlin.Int declared in <root>.Version.major$match' type=kotlin.Int origin=null
               ARG end: GET_VAR 'val tmp_3: kotlin.Int declared in <root>.Version.major$match' type=kotlin.Int origin=null
         RETURN type=kotlin.Nothing from='public final fun major$match (input: kotlin.CharSequence, pos: kotlin.Int, log: io.github.amplextro.akord.CaptureLog?): kotlin.Int declared in <root>.Version'
@@ -597,7 +597,7 @@ FILE fqName:<root> fileName:/main.kt
             ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Number modality:FINAL visibility:public superTypes:[kotlin.Any]' type=lib.Number
             ARG input: GET_VAR 'input: kotlin.CharSequence declared in <root>.Version.minor$match' type=kotlin.CharSequence origin=null
             ARG pos: GET_VAR 'pos: kotlin.Int declared in <root>.Version.minor$match' type=kotlin.Int origin=null
-            ARG log: CONST Null type=kotlin.Nothing? value=null
+            ARG log: GET_VAR 'log: io.github.amplextro.akord.CaptureLog? declared in <root>.Version.minor$match' type=io.github.amplextro.akord.CaptureLog? origin=null
         WHEN type=kotlin.Unit origin=null
           BRANCH
             if: WHEN type=kotlin.Boolean origin=null
@@ -609,9 +609,9 @@ FILE fqName:<root> fileName:/main.kt
               BRANCH
                 if: CONST Boolean type=kotlin.Boolean value=true
                 then: CONST Boolean type=kotlin.Boolean value=true
-            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, id: kotlin.Int, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
+            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, key: kotlin.String, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
               ARG <this>: GET_VAR 'log: io.github.amplextro.akord.CaptureLog? declared in <root>.Version.minor$match' type=io.github.amplextro.akord.CaptureLog? origin=null
-              ARG id: CONST Int type=kotlin.Int value=1
+              ARG key: CONST String type=kotlin.String value="Version.minor"
               ARG start: GET_VAR 'pos: kotlin.Int declared in <root>.Version.minor$match' type=kotlin.Int origin=null
               ARG end: GET_VAR 'val tmp_5: kotlin.Int declared in <root>.Version.minor$match' type=kotlin.Int origin=null
         RETURN type=kotlin.Nothing from='public final fun minor$match (input: kotlin.CharSequence, pos: kotlin.Int, log: io.github.amplextro.akord.CaptureLog?): kotlin.Int declared in <root>.Version'
@@ -652,7 +652,7 @@ FILE fqName:<root> fileName:/main.kt
                         ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Chars modality:FINAL visibility:public superTypes:[kotlin.Any]' type=lib.Chars
                         ARG input: GET_VAR 'input: kotlin.CharSequence declared in <root>.Version.tag$match' type=kotlin.CharSequence origin=null
                         ARG pos: GET_VAR 'var tmp_8: kotlin.Int declared in <root>.Version.tag$match' type=kotlin.Int origin=null
-                        ARG log: CONST Null type=kotlin.Nothing? value=null
+                        ARG log: GET_VAR 'log: io.github.amplextro.akord.CaptureLog? declared in <root>.Version.tag$match' type=io.github.amplextro.akord.CaptureLog? origin=null
                     WHEN type=kotlin.Int origin=null
                       BRANCH
                         if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
@@ -666,7 +666,7 @@ FILE fqName:<root> fileName:/main.kt
                             ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Chars modality:FINAL visibility:public superTypes:[kotlin.Any]' type=lib.Chars
                             ARG input: GET_VAR 'input: kotlin.CharSequence declared in <root>.Version.tag$match' type=kotlin.CharSequence origin=null
                             ARG pos: GET_VAR 'var tmp_8: kotlin.Int declared in <root>.Version.tag$match' type=kotlin.Int origin=null
-                            ARG log: CONST Null type=kotlin.Nothing? value=null
+                            ARG log: GET_VAR 'log: io.github.amplextro.akord.CaptureLog? declared in <root>.Version.tag$match' type=io.github.amplextro.akord.CaptureLog? origin=null
                       BRANCH
                         if: CONST Boolean type=kotlin.Boolean value=true
                         then: GET_VAR 'val tmp_14: kotlin.Int declared in <root>.Version.tag$match' type=kotlin.Int origin=null
@@ -727,9 +727,9 @@ FILE fqName:<root> fileName:/main.kt
               BRANCH
                 if: CONST Boolean type=kotlin.Boolean value=true
                 then: CONST Boolean type=kotlin.Boolean value=true
-            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, id: kotlin.Int, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
+            then: CALL 'public final fun record (<this>: io.github.amplextro.akord.CaptureLog?, key: kotlin.String, start: kotlin.Int, end: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord' type=kotlin.Unit origin=null
               ARG <this>: GET_VAR 'log: io.github.amplextro.akord.CaptureLog? declared in <root>.Version.tag$match' type=io.github.amplextro.akord.CaptureLog? origin=null
-              ARG id: CONST Int type=kotlin.Int value=2
+              ARG key: CONST String type=kotlin.String value="Version.tag"
               ARG start: GET_VAR 'pos: kotlin.Int declared in <root>.Version.tag$match' type=kotlin.Int origin=null
               ARG end: GET_VAR 'val tmp_7: kotlin.Int declared in <root>.Version.tag$match' type=kotlin.Int origin=null
         RETURN type=kotlin.Nothing from='public final fun tag$match (input: kotlin.CharSequence, pos: kotlin.Int, log: io.github.amplextro.akord.CaptureLog?): kotlin.Int declared in <root>.Version'
