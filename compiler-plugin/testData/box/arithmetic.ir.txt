@@ -1,0 +1,223 @@
+FILE fqName:<root> fileName:/arithmetic.kt
+  CLASS OBJECT name:Arithmetic modality:FINAL visibility:public superTypes:[kotlin.Any]
+    annotations:
+      Grammar
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Arithmetic
+    CONSTRUCTOR visibility:private returnType:<root>.Arithmetic [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS OBJECT name:Arithmetic modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+    FUN GENERATED[io.github.amplextro.akord.compiler.fir.MatchesGenerator.Key] name:matches visibility:public modality:FINAL returnType:kotlin.Boolean
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Arithmetic
+      VALUE_PARAMETER GENERATED[io.github.amplextro.akord.compiler.fir.MatchesGenerator.Key] kind:Regular name:input index:1 type:kotlin.CharSequence
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun matches (input: kotlin.CharSequence): kotlin.Boolean declared in <root>.Arithmetic'
+          CALL 'public final fun matches (<this>: io.github.amplextro.akord.Rule, input: kotlin.CharSequence): kotlin.Boolean declared in io.github.amplextro.akord' type=kotlin.Boolean origin=null
+            ARG <this>: CALL 'public final fun expr (): io.github.amplextro.akord.Rule declared in <root>.Arithmetic' type=io.github.amplextro.akord.Rule origin=null
+              ARG <this>: GET_VAR '<this>: <root>.Arithmetic declared in <root>.Arithmetic.matches' type=<root>.Arithmetic origin=null
+            ARG input: GET_VAR 'input: kotlin.CharSequence declared in <root>.Arithmetic.matches' type=kotlin.CharSequence origin=null
+    FUN name:expr visibility:public modality:FINAL returnType:io.github.amplextro.akord.Rule
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Arithmetic
+      annotations:
+        Start
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun expr (): io.github.amplextro.akord.Rule declared in <root>.Arithmetic'
+          CALL 'public final fun plus (<this>: io.github.amplextro.akord.Rule, other: io.github.amplextro.akord.Rule): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=PLUS
+            ARG <this>: CALL 'public final fun ruleRef (name: kotlin.String, body: kotlin.Function0<io.github.amplextro.akord.Rule>): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
+              ARG name: CONST String type=kotlin.String value="Arithmetic.term"
+              ARG body: FUN_EXPR type=kotlin.Function0<io.github.amplextro.akord.Rule> origin=LAMBDA
+                FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:io.github.amplextro.akord.Rule
+                  BLOCK_BODY
+                    RETURN type=kotlin.Nothing from='local final fun <anonymous> (): io.github.amplextro.akord.Rule declared in <root>.Arithmetic.expr'
+                      CALL 'public final fun term (): io.github.amplextro.akord.Rule declared in <root>.Arithmetic' type=io.github.amplextro.akord.Rule origin=null
+                        ARG <this>: GET_VAR '<this>: <root>.Arithmetic declared in <root>.Arithmetic.expr' type=<root>.Arithmetic origin=IMPLICIT_ARGUMENT
+            ARG other: CALL 'public final fun many (body: io.github.amplextro.akord.Rule): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
+              ARG body: CALL 'public final fun plus (<this>: io.github.amplextro.akord.Rule, other: io.github.amplextro.akord.Rule): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=PLUS
+                ARG <this>: CALL 'public final fun or (<this>: io.github.amplextro.akord.Rule, other: io.github.amplextro.akord.Rule): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
+                  ARG <this>: CALL 'public final fun lit (c: kotlin.Char): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
+                    ARG c: CONST Char type=kotlin.Char value='+'
+                  ARG other: CALL 'public final fun lit (c: kotlin.Char): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
+                    ARG c: CONST Char type=kotlin.Char value='-'
+                ARG other: CALL 'public final fun ruleRef (name: kotlin.String, body: kotlin.Function0<io.github.amplextro.akord.Rule>): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
+                  ARG name: CONST String type=kotlin.String value="Arithmetic.term"
+                  ARG body: FUN_EXPR type=kotlin.Function0<io.github.amplextro.akord.Rule> origin=LAMBDA
+                    FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:io.github.amplextro.akord.Rule
+                      BLOCK_BODY
+                        RETURN type=kotlin.Nothing from='local final fun <anonymous> (): io.github.amplextro.akord.Rule declared in <root>.Arithmetic.expr'
+                          CALL 'public final fun term (): io.github.amplextro.akord.Rule declared in <root>.Arithmetic' type=io.github.amplextro.akord.Rule origin=null
+                            ARG <this>: GET_VAR '<this>: <root>.Arithmetic declared in <root>.Arithmetic.expr' type=<root>.Arithmetic origin=IMPLICIT_ARGUMENT
+    FUN name:factor visibility:public modality:FINAL returnType:io.github.amplextro.akord.Rule
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Arithmetic
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun factor (): io.github.amplextro.akord.Rule declared in <root>.Arithmetic'
+          CALL 'public final fun or (<this>: io.github.amplextro.akord.Rule, other: io.github.amplextro.akord.Rule): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
+            ARG <this>: CALL 'public final fun ruleRef (name: kotlin.String, body: kotlin.Function0<io.github.amplextro.akord.Rule>): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
+              ARG name: CONST String type=kotlin.String value="Arithmetic.number"
+              ARG body: FUN_EXPR type=kotlin.Function0<io.github.amplextro.akord.Rule> origin=LAMBDA
+                FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:io.github.amplextro.akord.Rule
+                  BLOCK_BODY
+                    RETURN type=kotlin.Nothing from='local final fun <anonymous> (): io.github.amplextro.akord.Rule declared in <root>.Arithmetic.factor'
+                      CALL 'public final fun number (): io.github.amplextro.akord.Rule declared in <root>.Arithmetic' type=io.github.amplextro.akord.Rule origin=null
+                        ARG <this>: GET_VAR '<this>: <root>.Arithmetic declared in <root>.Arithmetic.factor' type=<root>.Arithmetic origin=IMPLICIT_ARGUMENT
+            ARG other: CALL 'public final fun plus (<this>: io.github.amplextro.akord.Rule, other: io.github.amplextro.akord.Rule): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=PLUS
+              ARG <this>: CALL 'public final fun plus (<this>: io.github.amplextro.akord.Rule, other: io.github.amplextro.akord.Rule): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=PLUS
+                ARG <this>: CALL 'public final fun lit (c: kotlin.Char): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
+                  ARG c: CONST Char type=kotlin.Char value='('
+                ARG other: CALL 'public final fun ruleRef (name: kotlin.String, body: kotlin.Function0<io.github.amplextro.akord.Rule>): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
+                  ARG name: CONST String type=kotlin.String value="Arithmetic.expr"
+                  ARG body: FUN_EXPR type=kotlin.Function0<io.github.amplextro.akord.Rule> origin=LAMBDA
+                    FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:io.github.amplextro.akord.Rule
+                      BLOCK_BODY
+                        RETURN type=kotlin.Nothing from='local final fun <anonymous> (): io.github.amplextro.akord.Rule declared in <root>.Arithmetic.factor'
+                          CALL 'public final fun expr (): io.github.amplextro.akord.Rule declared in <root>.Arithmetic' type=io.github.amplextro.akord.Rule origin=null
+                            ARG <this>: GET_VAR '<this>: <root>.Arithmetic declared in <root>.Arithmetic.factor' type=<root>.Arithmetic origin=IMPLICIT_ARGUMENT
+              ARG other: CALL 'public final fun lit (c: kotlin.Char): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
+                ARG c: CONST Char type=kotlin.Char value=')'
+    FUN name:number visibility:public modality:FINAL returnType:io.github.amplextro.akord.Rule
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Arithmetic
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun number (): io.github.amplextro.akord.Rule declared in <root>.Arithmetic'
+          CALL 'public final fun some (body: io.github.amplextro.akord.Rule): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
+            ARG body: CALL 'public final fun charIn (range: kotlin.ranges.CharRange): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
+              ARG range: CALL 'public final fun rangeTo (other: kotlin.Char): kotlin.ranges.CharRange declared in kotlin.Char' type=kotlin.ranges.CharRange origin=RANGE
+                ARG <this>: CONST Char type=kotlin.Char value='0'
+                ARG other: CONST Char type=kotlin.Char value='9'
+    FUN name:term visibility:public modality:FINAL returnType:io.github.amplextro.akord.Rule
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Arithmetic
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun term (): io.github.amplextro.akord.Rule declared in <root>.Arithmetic'
+          CALL 'public final fun plus (<this>: io.github.amplextro.akord.Rule, other: io.github.amplextro.akord.Rule): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=PLUS
+            ARG <this>: CALL 'public final fun ruleRef (name: kotlin.String, body: kotlin.Function0<io.github.amplextro.akord.Rule>): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
+              ARG name: CONST String type=kotlin.String value="Arithmetic.factor"
+              ARG body: FUN_EXPR type=kotlin.Function0<io.github.amplextro.akord.Rule> origin=LAMBDA
+                FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:io.github.amplextro.akord.Rule
+                  BLOCK_BODY
+                    RETURN type=kotlin.Nothing from='local final fun <anonymous> (): io.github.amplextro.akord.Rule declared in <root>.Arithmetic.term'
+                      CALL 'public final fun factor (): io.github.amplextro.akord.Rule declared in <root>.Arithmetic' type=io.github.amplextro.akord.Rule origin=null
+                        ARG <this>: GET_VAR '<this>: <root>.Arithmetic declared in <root>.Arithmetic.term' type=<root>.Arithmetic origin=IMPLICIT_ARGUMENT
+            ARG other: CALL 'public final fun many (body: io.github.amplextro.akord.Rule): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
+              ARG body: CALL 'public final fun plus (<this>: io.github.amplextro.akord.Rule, other: io.github.amplextro.akord.Rule): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=PLUS
+                ARG <this>: CALL 'public final fun or (<this>: io.github.amplextro.akord.Rule, other: io.github.amplextro.akord.Rule): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
+                  ARG <this>: CALL 'public final fun lit (c: kotlin.Char): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
+                    ARG c: CONST Char type=kotlin.Char value='*'
+                  ARG other: CALL 'public final fun lit (c: kotlin.Char): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
+                    ARG c: CONST Char type=kotlin.Char value='/'
+                ARG other: CALL 'public final fun ruleRef (name: kotlin.String, body: kotlin.Function0<io.github.amplextro.akord.Rule>): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
+                  ARG name: CONST String type=kotlin.String value="Arithmetic.factor"
+                  ARG body: FUN_EXPR type=kotlin.Function0<io.github.amplextro.akord.Rule> origin=LAMBDA
+                    FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:io.github.amplextro.akord.Rule
+                      BLOCK_BODY
+                        RETURN type=kotlin.Nothing from='local final fun <anonymous> (): io.github.amplextro.akord.Rule declared in <root>.Arithmetic.term'
+                          CALL 'public final fun factor (): io.github.amplextro.akord.Rule declared in <root>.Arithmetic' type=io.github.amplextro.akord.Rule origin=null
+                            ARG <this>: GET_VAR '<this>: <root>.Arithmetic declared in <root>.Arithmetic.term' type=<root>.Arithmetic origin=IMPLICIT_ARGUMENT
+  FUN name:box visibility:public modality:FINAL returnType:kotlin.String
+    BLOCK_BODY
+      VAR name:accepted type:kotlin.collections.List<kotlin.String> [val]
+        CALL 'public final fun listOf <T> (vararg elements: T of kotlin.collections.listOf): kotlin.collections.List<T of kotlin.collections.listOf> declared in kotlin.collections' type=kotlin.collections.List<kotlin.String> origin=null
+          TYPE_ARG T: kotlin.String
+          ARG elements: VARARG type=kotlin.Array<out kotlin.String> varargElementType=kotlin.String
+            CONST String type=kotlin.String value="1"
+            CONST String type=kotlin.String value="42"
+            CONST String type=kotlin.String value="1+2*3"
+            CONST String type=kotlin.String value="(1+2)*3"
+            CONST String type=kotlin.String value="((4))"
+            CONST String type=kotlin.String value="10/(2-3)"
+      VAR name:rejected type:kotlin.collections.List<kotlin.String> [val]
+        CALL 'public final fun listOf <T> (vararg elements: T of kotlin.collections.listOf): kotlin.collections.List<T of kotlin.collections.listOf> declared in kotlin.collections' type=kotlin.collections.List<kotlin.String> origin=null
+          TYPE_ARG T: kotlin.String
+          ARG elements: VARARG type=kotlin.Array<out kotlin.String> varargElementType=kotlin.String
+            CONST String type=kotlin.String value=""
+            CONST String type=kotlin.String value="1+"
+            CONST String type=kotlin.String value="(1"
+            CONST String type=kotlin.String value="1)"
+            CONST String type=kotlin.String value="()"
+            CONST String type=kotlin.String value="+1"
+            CONST String type=kotlin.String value="1 + 2"
+      TYPE_OP type=kotlin.Unit origin=IMPLICIT_COERCION_TO_UNIT typeOperand=kotlin.Unit
+        BLOCK type=kotlin.Nothing? origin=SAFE_CALL
+          VAR IR_TEMPORARY_VARIABLE name:tmp_0 type:kotlin.String? [val]
+            CALL 'public final fun firstOrNull <T> (<this>: kotlin.collections.Iterable<T of kotlin.collections.firstOrNull>, predicate: kotlin.Function1<T of kotlin.collections.firstOrNull, kotlin.Boolean>): T of kotlin.collections.firstOrNull? declared in kotlin.collections' type=kotlin.String? origin=null
+              TYPE_ARG T: kotlin.String
+              ARG <this>: GET_VAR 'val accepted: kotlin.collections.List<kotlin.String> declared in <root>.box' type=kotlin.collections.List<kotlin.String> origin=null
+              ARG predicate: FUN_EXPR type=kotlin.Function1<kotlin.String, kotlin.Boolean> origin=LAMBDA
+                FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Boolean
+                  VALUE_PARAMETER kind:Regular name:it index:0 type:kotlin.String
+                  BLOCK_BODY
+                    RETURN type=kotlin.Nothing from='local final fun <anonymous> (it: kotlin.String): kotlin.Boolean declared in <root>.box'
+                      CALL 'public final fun not (): kotlin.Boolean declared in kotlin.Boolean' type=kotlin.Boolean origin=null
+                        ARG <this>: CALL 'public final fun matches (input: kotlin.CharSequence): kotlin.Boolean declared in <root>.Arithmetic' type=kotlin.Boolean origin=null
+                          ARG <this>: GET_OBJECT 'CLASS OBJECT name:Arithmetic modality:FINAL visibility:public superTypes:[kotlin.Any]' type=<root>.Arithmetic
+                          ARG input: GET_VAR 'it: kotlin.String declared in <root>.box.<anonymous>' type=kotlin.String origin=null
+          WHEN type=kotlin.Nothing? origin=null
+            BRANCH
+              if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+                ARG arg0: GET_VAR 'val tmp_0: kotlin.String? declared in <root>.box' type=kotlin.String? origin=null
+                ARG arg1: CONST Null type=kotlin.Nothing? value=null
+              then: CONST Null type=kotlin.Nothing? value=null
+            BRANCH
+              if: CONST Boolean type=kotlin.Boolean value=true
+              then: CALL 'public final fun let <T, R> (<this>: T of kotlin.let, block: kotlin.Function1<T of kotlin.let, R of kotlin.let>): R of kotlin.let declared in kotlin' type=kotlin.Nothing origin=null
+                TYPE_ARG T: kotlin.String
+                TYPE_ARG R: kotlin.Nothing
+                ARG <this>: TYPE_OP type=kotlin.String origin=IMPLICIT_CAST typeOperand=kotlin.String
+                  GET_VAR 'val tmp_0: kotlin.String? declared in <root>.box' type=kotlin.String? origin=null
+                ARG block: FUN_EXPR type=kotlin.Function1<kotlin.String, kotlin.Nothing> origin=LAMBDA
+                  FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Nothing
+                    VALUE_PARAMETER kind:Regular name:it index:0 type:kotlin.String
+                    BLOCK_BODY
+                      RETURN type=kotlin.Nothing from='public final fun box (): kotlin.String declared in <root>'
+                        STRING_CONCATENATION type=kotlin.String
+                          CONST String type=kotlin.String value="should match: \""
+                          GET_VAR 'it: kotlin.String declared in <root>.box.<anonymous>' type=kotlin.String origin=null
+                          CONST String type=kotlin.String value="\""
+      TYPE_OP type=kotlin.Unit origin=IMPLICIT_COERCION_TO_UNIT typeOperand=kotlin.Unit
+        BLOCK type=kotlin.Nothing? origin=SAFE_CALL
+          VAR IR_TEMPORARY_VARIABLE name:tmp_1 type:kotlin.String? [val]
+            CALL 'public final fun firstOrNull <T> (<this>: kotlin.collections.Iterable<T of kotlin.collections.firstOrNull>, predicate: kotlin.Function1<T of kotlin.collections.firstOrNull, kotlin.Boolean>): T of kotlin.collections.firstOrNull? declared in kotlin.collections' type=kotlin.String? origin=null
+              TYPE_ARG T: kotlin.String
+              ARG <this>: GET_VAR 'val rejected: kotlin.collections.List<kotlin.String> declared in <root>.box' type=kotlin.collections.List<kotlin.String> origin=null
+              ARG predicate: FUN_EXPR type=kotlin.Function1<kotlin.String, kotlin.Boolean> origin=LAMBDA
+                FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Boolean
+                  VALUE_PARAMETER kind:Regular name:it index:0 type:kotlin.String
+                  BLOCK_BODY
+                    RETURN type=kotlin.Nothing from='local final fun <anonymous> (it: kotlin.String): kotlin.Boolean declared in <root>.box'
+                      CALL 'public final fun matches (input: kotlin.CharSequence): kotlin.Boolean declared in <root>.Arithmetic' type=kotlin.Boolean origin=null
+                        ARG <this>: GET_OBJECT 'CLASS OBJECT name:Arithmetic modality:FINAL visibility:public superTypes:[kotlin.Any]' type=<root>.Arithmetic
+                        ARG input: GET_VAR 'it: kotlin.String declared in <root>.box.<anonymous>' type=kotlin.String origin=null
+          WHEN type=kotlin.Nothing? origin=null
+            BRANCH
+              if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+                ARG arg0: GET_VAR 'val tmp_1: kotlin.String? declared in <root>.box' type=kotlin.String? origin=null
+                ARG arg1: CONST Null type=kotlin.Nothing? value=null
+              then: CONST Null type=kotlin.Nothing? value=null
+            BRANCH
+              if: CONST Boolean type=kotlin.Boolean value=true
+              then: CALL 'public final fun let <T, R> (<this>: T of kotlin.let, block: kotlin.Function1<T of kotlin.let, R of kotlin.let>): R of kotlin.let declared in kotlin' type=kotlin.Nothing origin=null
+                TYPE_ARG T: kotlin.String
+                TYPE_ARG R: kotlin.Nothing
+                ARG <this>: TYPE_OP type=kotlin.String origin=IMPLICIT_CAST typeOperand=kotlin.String
+                  GET_VAR 'val tmp_1: kotlin.String? declared in <root>.box' type=kotlin.String? origin=null
+                ARG block: FUN_EXPR type=kotlin.Function1<kotlin.String, kotlin.Nothing> origin=LAMBDA
+                  FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Nothing
+                    VALUE_PARAMETER kind:Regular name:it index:0 type:kotlin.String
+                    BLOCK_BODY
+                      RETURN type=kotlin.Nothing from='public final fun box (): kotlin.String declared in <root>'
+                        STRING_CONCATENATION type=kotlin.String
+                          CONST String type=kotlin.String value="should not match: \""
+                          GET_VAR 'it: kotlin.String declared in <root>.box.<anonymous>' type=kotlin.String origin=null
+                          CONST String type=kotlin.String value="\""
+      RETURN type=kotlin.Nothing from='public final fun box (): kotlin.String declared in <root>'
+        CONST String type=kotlin.String value="OK"

@@ -5,9 +5,9 @@ import io.github.amplextro.akord.compiler.grammar.EndOfInput
 import io.github.amplextro.akord.compiler.grammar.GrammarModel
 import io.github.amplextro.akord.compiler.grammar.Literal
 import io.github.amplextro.akord.compiler.grammar.Lookahead
-import io.github.amplextro.akord.compiler.grammar.RuleExpr
 import io.github.amplextro.akord.compiler.grammar.Repetition
 import io.github.amplextro.akord.compiler.grammar.RuleDef
+import io.github.amplextro.akord.compiler.grammar.RuleExpr
 import io.github.amplextro.akord.compiler.grammar.RuleRef
 import io.github.amplextro.akord.compiler.grammar.Sequence
 import io.github.amplextro.akord.compiler.grammar.SingleChar

@@ -1,0 +1,44 @@
+FILE: arithmetic.kt
+    @R|io/github/amplextro/akord/Grammar|() public final object Arithmetic : R|kotlin/Any| {
+        private constructor(): R|Arithmetic| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|io/github/amplextro/akord/Start|() public final fun expr(): R|io/github/amplextro/akord/Rule| {
+            ^expr this@R|/Arithmetic|.R|/Arithmetic.term|().R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/many|(R|io/github/amplextro/akord/lit|(Char(+)).R|io/github/amplextro/akord/or|(R|io/github/amplextro/akord/lit|(Char(-))).R|io/github/amplextro/akord/plus|(this@R|/Arithmetic|.R|/Arithmetic.term|())))
+        }
+
+        public final fun term(): R|io/github/amplextro/akord/Rule| {
+            ^term this@R|/Arithmetic|.R|/Arithmetic.factor|().R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/many|(R|io/github/amplextro/akord/lit|(Char(*)).R|io/github/amplextro/akord/or|(R|io/github/amplextro/akord/lit|(Char(/))).R|io/github/amplextro/akord/plus|(this@R|/Arithmetic|.R|/Arithmetic.factor|())))
+        }
+
+        public final fun factor(): R|io/github/amplextro/akord/Rule| {
+            ^factor this@R|/Arithmetic|.R|/Arithmetic.number|().R|io/github/amplextro/akord/or|(R|io/github/amplextro/akord/lit|(Char(()).R|io/github/amplextro/akord/plus|(this@R|/Arithmetic|.R|/Arithmetic.expr|()).R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/lit|(Char()))))
+        }
+
+        public final fun number(): R|io/github/amplextro/akord/Rule| {
+            ^number R|io/github/amplextro/akord/some|(R|io/github/amplextro/akord/charIn|(Char(0).R|kotlin/Char.rangeTo|(Char(9))))
+        }
+
+        public final fun matches(input: R|kotlin/CharSequence|): R|kotlin/Boolean|
+
+    }
+    public final fun box(): R|kotlin/String| {
+        lval accepted: R|kotlin/collections/List<kotlin/String>| = R|kotlin/collections/listOf|<R|kotlin/String|>(vararg(String(1), String(42), String(1+2*3), String((1+2)*3), String(((4))), String(10/(2-3))))
+        lval rejected: R|kotlin/collections/List<kotlin/String>| = R|kotlin/collections/listOf|<R|kotlin/String|>(vararg(String(), String(1+), String((1), String(1)), String(()), String(+1), String(1 + 2)))
+        R|<local>/accepted|.R|kotlin/collections/firstOrNull|<R|kotlin/String|>(<L> = firstOrNull@fun <anonymous>(it: R|kotlin/String|): R|kotlin/Boolean| <inline=Inline, kind=UNKNOWN>  {
+            ^ Q|Arithmetic|.R|/Arithmetic.matches|(R|<local>/it|).R|kotlin/Boolean.not|()
+        }
+        )?.{ $subj$.R|kotlin/let|<R|kotlin/String|, R|kotlin/Nothing|>(<L> = let@fun <anonymous>(it: R|kotlin/String|): R|kotlin/Nothing| <inline=Inline, kind=EXACTLY_ONCE>  {
+            ^box <strcat>(String(should match: ), String("), R|<local>/it|, String("))
+        }
+        ) }
+        R|<local>/rejected|.R|kotlin/collections/firstOrNull|<R|kotlin/String|>(<L> = firstOrNull@fun <anonymous>(it: R|kotlin/String|): R|kotlin/Boolean| <inline=Inline, kind=UNKNOWN>  {
+            ^ Q|Arithmetic|.R|/Arithmetic.matches|(R|<local>/it|)
+        }
+        )?.{ $subj$.R|kotlin/let|<R|kotlin/String|, R|kotlin/Nothing|>(<L> = let@fun <anonymous>(it: R|kotlin/String|): R|kotlin/Nothing| <inline=Inline, kind=EXACTLY_ONCE>  {
+            ^box <strcat>(String(should not match: ), String("), R|<local>/it|, String("))
+        }
+        ) }
+        ^box String(OK)
+    }

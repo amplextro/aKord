@@ -1,0 +1,68 @@
+FILE: recursion.kt
+    @R|io/github/amplextro/akord/Grammar|() public final object Parens : R|kotlin/Any| {
+        private constructor(): R|Parens| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|io/github/amplextro/akord/Start|() public final fun balanced(): R|io/github/amplextro/akord/Rule| {
+            ^balanced R|io/github/amplextro/akord/many|(this@R|/Parens|.R|/Parens.group|())
+        }
+
+        public final fun group(): R|io/github/amplextro/akord/Rule| {
+            ^group R|io/github/amplextro/akord/lit|(Char(()).R|io/github/amplextro/akord/plus|(this@R|/Parens|.R|/Parens.balanced|()).R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/lit|(Char())))
+        }
+
+        public final fun matches(input: R|kotlin/CharSequence|): R|kotlin/Boolean|
+
+    }
+    @R|io/github/amplextro/akord/Grammar|() public final object Nested : R|kotlin/Any| {
+        private constructor(): R|Nested| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|io/github/amplextro/akord/Start|() public final fun list(): R|io/github/amplextro/akord/Rule| {
+            ^list R|io/github/amplextro/akord/lit|(Char([)).R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/opt|(this@R|/Nested|.R|/Nested.item|().R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/many|(R|io/github/amplextro/akord/lit|(Char(,)).R|io/github/amplextro/akord/plus|(this@R|/Nested|.R|/Nested.item|()))))).R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/lit|(Char(])))
+        }
+
+        public final fun item(): R|io/github/amplextro/akord/Rule| {
+            ^item Q|Parens|.R|/Parens.balanced|().R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/opt|(this@R|/Nested|.R|/Nested.list|()))
+        }
+
+        public final fun matches(input: R|kotlin/CharSequence|): R|kotlin/Boolean|
+
+    }
+    public final fun box(): R|kotlin/String| {
+        lval cases: R|kotlin/collections/List<kotlin/Triple<kotlin/String, kotlin/reflect/KFunction1<@R|kotlin/ParameterName|(name = String(input))  kotlin/CharSequence, kotlin/Boolean>, kotlin/Pair<kotlin/collections/List<kotlin/String>, kotlin/collections/List<kotlin/String>>>>| = R|kotlin/collections/listOf|<R|kotlin/Triple<kotlin/String, kotlin/reflect/KFunction1<@R|kotlin/ParameterName|(name = String(input))  kotlin/CharSequence, kotlin/Boolean>, kotlin/Pair<kotlin/collections/List<kotlin/String>, kotlin/collections/List<kotlin/String>>>|>(vararg(R|kotlin/Triple.Triple|<R|kotlin/String|, R|kotlin/reflect/KFunction1<@R|kotlin/ParameterName|(name = String(input))  kotlin/CharSequence, kotlin/Boolean>|, R|kotlin/Pair<kotlin/collections/List<kotlin/String>, kotlin/collections/List<kotlin/String>>|>(String(Parens), Q|Parens|::R|/Parens.matches|, R|kotlin/collections/listOf|<R|kotlin/String|>(vararg(String(), String(()), String((())()), String((()(()))))).R|kotlin/to|<R|kotlin/collections/List<kotlin/String>|, R|kotlin/collections/List<kotlin/String>|>(R|kotlin/collections/listOf|<R|kotlin/String|>(vararg(String((), String()(), String((()))))), R|kotlin/Triple.Triple|<R|kotlin/String|, R|kotlin/reflect/KFunction1<@R|kotlin/ParameterName|(name = String(input))  kotlin/CharSequence, kotlin/Boolean>|, R|kotlin/Pair<kotlin/collections/List<kotlin/String>, kotlin/collections/List<kotlin/String>>|>(String(Nested), Q|Nested|::R|/Nested.matches|, R|kotlin/collections/listOf|<R|kotlin/String|>(vararg(String([]), String([()]), String([[]]), String([,]), String([(),[[()]]]))).R|kotlin/to|<R|kotlin/collections/List<kotlin/String>|, R|kotlin/collections/List<kotlin/String>|>(R|kotlin/collections/listOf|<R|kotlin/String|>(vararg(String([), String([[]), String([)]), String([]])))))))
+         {
+            lval <iterator>: R|kotlin/collections/Iterator<kotlin/Triple<kotlin/String, kotlin/reflect/KFunction1<@R|kotlin/ParameterName|(name = String(input))  kotlin/CharSequence, kotlin/Boolean>, kotlin/Pair<kotlin/collections/List<kotlin/String>, kotlin/collections/List<kotlin/String>>>>| = R|<local>/cases|.R|SubstitutionOverride<kotlin/collections/List.iterator: R|kotlin/collections/Iterator<kotlin/Triple<kotlin/String, kotlin/reflect/KFunction1<@R|kotlin/ParameterName|(name = String(input))  kotlin/CharSequence, kotlin/Boolean>, kotlin/Pair<kotlin/collections/List<kotlin/String>, kotlin/collections/List<kotlin/String>>>>|>|()
+            while(R|<local>/<iterator>|.R|SubstitutionOverride<kotlin/collections/Iterator.hasNext: R|kotlin/Boolean|>|()) {
+                lval <destruct>: R|kotlin/Triple<kotlin/String, kotlin/reflect/KFunction1<@R|kotlin/ParameterName|(name = String(input))  kotlin/CharSequence, kotlin/Boolean>, kotlin/Pair<kotlin/collections/List<kotlin/String>, kotlin/collections/List<kotlin/String>>>| = R|<local>/<iterator>|.R|SubstitutionOverride<kotlin/collections/Iterator.next: R|kotlin/Triple<kotlin/String, kotlin/reflect/KFunction1<@R|kotlin/ParameterName|(name = String(input))  kotlin/CharSequence, kotlin/Boolean>, kotlin/Pair<kotlin/collections/List<kotlin/String>, kotlin/collections/List<kotlin/String>>>|>|()
+                lval name: R|kotlin/String| = R|<local>/<destruct>|.R|SubstitutionOverride<kotlin/Triple.component1: R|kotlin/String|>|()
+                lval matches: R|kotlin/reflect/KFunction1<@R|kotlin/ParameterName|(name = String(input))  kotlin/CharSequence, kotlin/Boolean>| = R|<local>/<destruct>|.R|SubstitutionOverride<kotlin/Triple.component2: R|kotlin/reflect/KFunction1<@R|kotlin/ParameterName|(name = String(input))  kotlin/CharSequence, kotlin/Boolean>|>|()
+                lval inputs: R|kotlin/Pair<kotlin/collections/List<kotlin/String>, kotlin/collections/List<kotlin/String>>| = R|<local>/<destruct>|.R|SubstitutionOverride<kotlin/Triple.component3: R|kotlin/Pair<kotlin/collections/List<kotlin/String>, kotlin/collections/List<kotlin/String>>|>|()
+                 {
+                    lval <destruct>: R|kotlin/Pair<kotlin/collections/List<kotlin/String>, kotlin/collections/List<kotlin/String>>| = R|<local>/inputs|
+                    lval accepted: R|kotlin/collections/List<kotlin/String>| = R|<local>/<destruct>|.R|SubstitutionOverride<kotlin/Pair.component1: R|kotlin/collections/List<kotlin/String>|>|()
+                    lval rejected: R|kotlin/collections/List<kotlin/String>| = R|<local>/<destruct>|.R|SubstitutionOverride<kotlin/Pair.component2: R|kotlin/collections/List<kotlin/String>|>|()
+                    R|<local>/accepted|.R|kotlin/collections/firstOrNull|<R|kotlin/String|>(<L> = firstOrNull@fun <anonymous>(it: R|kotlin/String|): R|kotlin/Boolean| <inline=Inline, kind=UNKNOWN>  {
+                        ^ R|<local>/matches|.R|SubstitutionOverride<kotlin/reflect/KFunction1.invoke: R|kotlin/Boolean|>|(R|<local>/it|).R|kotlin/Boolean.not|()
+                    }
+                    )?.{ $subj$.R|kotlin/let|<R|kotlin/String|, R|kotlin/Nothing|>(<L> = let@fun <anonymous>(it: R|kotlin/String|): R|kotlin/Nothing| <inline=Inline, kind=EXACTLY_ONCE>  {
+                        ^box <strcat>(R|<local>/name|, String( should match: ), String("), R|<local>/it|, String("))
+                    }
+                    ) }
+                    R|<local>/rejected|.R|kotlin/collections/firstOrNull|<R|kotlin/String|>(<L> = firstOrNull@fun <anonymous>(it: R|kotlin/String|): R|kotlin/Boolean| <inline=Inline, kind=UNKNOWN>  {
+                        ^ R|<local>/matches|.R|SubstitutionOverride<kotlin/reflect/KFunction1.invoke: R|kotlin/Boolean|>|(R|<local>/it|)
+                    }
+                    )?.{ $subj$.R|kotlin/let|<R|kotlin/String|, R|kotlin/Nothing|>(<L> = let@fun <anonymous>(it: R|kotlin/String|): R|kotlin/Nothing| <inline=Inline, kind=EXACTLY_ONCE>  {
+                        ^box <strcat>(R|<local>/name|, String( should not match: ), String("), R|<local>/it|, String("))
+                    }
+                    ) }
+                }
+
+            }
+
+        }
+
+        ^box String(OK)
+    }

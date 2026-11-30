@@ -3,8 +3,8 @@ package io.github.amplextro.akord
 /**
  * 解析表現（Parsing Expression）。
  *
- * いまは DSL の「形」を置いてあるだけ。コンパイラプラグインの FIR checker は
- * 規則の本体をこの DSL の呼び出し木として読む。
+ * DSL の関数はこの木を組み立てるだけで、判定は [matches] がこの木を解釈して行う。
+ * コンパイラプラグインの FIR checker は、規則の本体をこの DSL の呼び出し木として読む。
  */
 public sealed interface Rule
 
@@ -16,6 +16,22 @@ internal data class Sequence(val first: Rule, val second: Rule) : Rule
 internal data class Choice(val first: Rule, val second: Rule) : Rule
 internal data class Repeat(val body: Rule, val min: Int, val max: Int?) : Rule
 internal data class Lookahead(val body: Rule, val negated: Boolean) : Rule
+
+/**
+ * 規則の呼び出しを、判定で必要になるまで遅らせたもの。
+ *
+ * 規則の関数は呼ぶとすぐに木を組み立てるので、規則同士が再帰していると
+ * そのまま呼んだだけで無限に組み立て続けてしまう。コンパイラプラグインが規則の本体の中の
+ * 規則呼び出しを [ruleRef] に書き換えて、展開を判定の途中まで遅らせる。
+ *
+ * data class にしないのは、[body] の比較や文字列化で規則を展開してしまわないため。
+ */
+internal class RuleRef(val name: String, body: () -> Rule) : Rule {
+    // 一度展開したらこの参照の中では使い回す。many の中から何度も呼ばれる規則を毎回組み立て直さない
+    val resolved: Rule by lazy(body)
+
+    override fun toString(): String = "RuleRef($name)"
+}
 
 // ---- 1文字・文字列 ----
 

@@ -11,6 +11,8 @@ object VersionCode {
 
     fun number(): Rule = lit('0') or charIn('1'..'9') + many(Chars.digit())
 }
+
+VersionCode.matches("1.20.3") // true
 ```
 
 対象の Kotlin バージョン: **2.4.20**（コンパイラプラグイン API は非安定なので、他のバージョンでは動かない可能性が高い）
@@ -54,9 +56,26 @@ object VersionCode {
 | `a * 3` / `a * (2..4)` | 回数指定の繰り返し |
 | `ahead(a)` / `notAhead(a)` | 肯定 / 否定の先読み（何も消費しない） |
 
+### 判定
+
+| 書き方 | 意味 |
+|---|---|
+| `VersionCode.matches(s)` | `@Grammar` の object に生える。`@Start` の規則で `s` の全体を判定する |
+| `Chars.digit().matches(s)` | 任意の `Rule` で `s` の全体を判定する。`@Ruleset` の規則を単体で試すときにも使える |
+
+`Regex.matches` と同じく全体一致。判定は PEG の意味論どおりで、選択は前から試して最初に成功したものを採用し、
+繰り返しは貪欲で戻らない（`many(lit('a')) + lit('a')` はどの入力にもマッチしない）。
+
+規則同士の再帰は、普通に関数を呼ぶだけで書ける。規則の関数は呼ぶとすぐに `Rule` の木を組み立てるので、
+そのままだと再帰する文法は組み立てるだけで止まらない。コンパイラプラグインが規則の本体の中の規則呼び出しを
+遅延参照（runtime の `ruleRef`）に書き換えて、判定の途中で必要になるまで展開を遅らせている。
+`ruleRef` は生成コードのための API なので、`@AkordInternalApi`（opt-in 必須）で直接は使えないようにしてある。
+
 ## いまできること
 
-FIR checker によるコンパイル時の診断:
+- `matches` による判定（runtime のインタプリタが `Rule` の木を解釈する）
+- 再帰する文法（IR で規則呼び出しを遅延参照に書き換える）
+- FIR checker によるコンパイル時の診断:
 
 | 診断 | 内容 |
 |---|---|
@@ -73,8 +92,8 @@ FIR checker によるコンパイル時の診断:
 
 ## まだないもの
 
-- IR 側（パーサーの生成）。いまは規則同士が再帰していると実行時にスタックオーバーフローする
-- runtime のインタプリタと `matches()`
+- 再帰下降のコードの直接生成。いまは `Rule` の木をインタプリタで解釈している
+- packrat 化（結果のメモ化）。いまは選択の失敗が重なる文法で、入力長に対して指数時間になりうる
 - 別モジュール（コンパイル済みライブラリ）の規則の参照。いまは `RULE_FROM_LIBRARY` でエラーにしている（この経路はテストもまだない）
 - IDE 上での動作確認
 - JS / Native ターゲット（テンプレから一時的に外してある）
@@ -124,18 +143,23 @@ println(match.major) // "1"
 
 ## モジュール
 
-- `runtime` — アノテーションと DSL
+- `runtime` — アノテーション、DSL、`matches` のインタプリタ
 - `compiler-plugin` — プラグイン本体
   - `grammar/` — 文法モデルと解析（nullable、左再帰、到達可能性）。FIR に依存しない
-  - `fir/` — FIR から文法モデルを取り出す部分と checker、診断の定義
+  - `fir/` — FIR から文法モデルを取り出す部分と checker、診断の定義、`matches` の宣言の生成
+  - `ir/` — 規則呼び出しの遅延参照への書き換え、`matches` の本体の生成
 - `gradle-plugin` — Gradle から適用するためのプラグイン（テンプレのまま）
 
 ## テスト
 
 ```
-./gradlew :compiler-plugin:test                   # 実行
+./gradlew build                                   # 全部
+./gradlew :compiler-plugin:test                   # プラグインのテスト（診断と box）
+./gradlew :runtime:jvmTest                        # インタプリタのテスト
 ./gradlew :compiler-plugin:test -PupdateTestData  # 期待値を実際の出力で上書き
 ```
 
-テストデータは `compiler-plugin/testData/diagnostics/`。`<!LEFT_RECURSION!>...<!>` が診断の出る範囲で、
-メッセージの全文は隣の `*.diag.txt` に入っている。
+- `compiler-plugin/testData/diagnostics/` — 診断テスト。`<!LEFT_RECURSION!>...<!>` が診断の出る範囲で、
+  メッセージの全文は隣の `*.diag.txt` に入っている
+- `compiler-plugin/testData/box/` — プラグインを通してコンパイルし、実行して `box()` が `"OK"` を返すか見るテスト。
+  隣の `*.fir.txt` / `*.ir.txt` は FIR と IR のダンプで、生成した宣言や書き換えの結果もここで固定している

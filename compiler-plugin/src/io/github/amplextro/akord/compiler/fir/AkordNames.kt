@@ -27,5 +27,11 @@ internal object AkordNames {
     val AHEAD = dsl("ahead")
     val NOT_AHEAD = dsl("notAhead")
 
+    /** 判定。`Rule.matches(input)` と、@Grammar の object に生やす `matches(input)` の両方の名前。 */
+    val MATCHES = dsl("matches")
+
+    /** IR が規則呼び出しを書き換える先の、遅延参照。 */
+    val RULE_REF = dsl("ruleRef")
+
     private fun dsl(name: String) = CallableId(PACKAGE, Name.identifier(name))
 }

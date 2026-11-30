@@ -1,0 +1,100 @@
+FILE: composition.kt
+    @R|io/github/amplextro/akord/Ruleset|() public final object Chars : R|kotlin/Any| {
+        private constructor(): R|Chars| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final fun digit(): R|io/github/amplextro/akord/Rule| {
+            ^digit R|io/github/amplextro/akord/charIn|(Char(0).R|kotlin/Char.rangeTo|(Char(9)))
+        }
+
+        public final fun alpha(): R|io/github/amplextro/akord/Rule| {
+            ^alpha R|io/github/amplextro/akord/charIn|(Char(a).R|kotlin/Char.rangeTo|(Char(z))).R|io/github/amplextro/akord/or|(R|io/github/amplextro/akord/charIn|(Char(A).R|kotlin/Char.rangeTo|(Char(Z))))
+        }
+
+    }
+    @R|io/github/amplextro/akord/Grammar|() public final object VersionCode : R|kotlin/Any| {
+        private constructor(): R|VersionCode| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|io/github/amplextro/akord/Start|() public final fun code(): R|io/github/amplextro/akord/Rule| {
+            ^code this@R|/VersionCode|.R|/VersionCode.number|().R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/lit|(Char(.)).R|io/github/amplextro/akord/plus|(this@R|/VersionCode|.R|/VersionCode.number|()).R|io/github/amplextro/akord/times|(Int(2)))
+        }
+
+        public final fun number(): R|io/github/amplextro/akord/Rule| {
+            ^number R|io/github/amplextro/akord/lit|(Char(0)).R|io/github/amplextro/akord/or|(R|io/github/amplextro/akord/charIn|(Char(1).R|kotlin/Char.rangeTo|(Char(9))).R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/many|(Q|Chars|.R|/Chars.digit|())))
+        }
+
+        public final fun matches(input: R|kotlin/CharSequence|): R|kotlin/Boolean|
+
+    }
+    @R|io/github/amplextro/akord/Grammar|() public final object SemVer : R|kotlin/Any| {
+        private constructor(): R|SemVer| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|io/github/amplextro/akord/Start|() public final fun version(): R|io/github/amplextro/akord/Rule| {
+            ^version Q|VersionCode|.R|/VersionCode.code|().R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/opt|(R|io/github/amplextro/akord/lit|(Char(-)).R|io/github/amplextro/akord/plus|(this@R|/SemVer|.R|/SemVer.identifiers|()))).R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/opt|(R|io/github/amplextro/akord/lit|(Char(+)).R|io/github/amplextro/akord/plus|(this@R|/SemVer|.R|/SemVer.identifiers|())))
+        }
+
+        public final fun identifiers(): R|io/github/amplextro/akord/Rule| {
+            ^identifiers this@R|/SemVer|.R|/SemVer.identifier|().R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/many|(R|io/github/amplextro/akord/lit|(Char(.)).R|io/github/amplextro/akord/plus|(this@R|/SemVer|.R|/SemVer.identifier|())))
+        }
+
+        public final fun identifier(): R|io/github/amplextro/akord/Rule| {
+            ^identifier R|io/github/amplextro/akord/some|(Q|Chars|.R|/Chars.alpha|().R|io/github/amplextro/akord/or|(Q|Chars|.R|/Chars.digit|()).R|io/github/amplextro/akord/or|(R|io/github/amplextro/akord/lit|(Char(-))))
+        }
+
+        public final fun matches(input: R|kotlin/CharSequence|): R|kotlin/Boolean|
+
+    }
+    @R|io/github/amplextro/akord/Grammar|() public final object Uri : R|kotlin/Any| {
+        private constructor(): R|Uri| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|io/github/amplextro/akord/Start|() public final fun uri(): R|io/github/amplextro/akord/Rule| {
+            ^uri this@R|/Uri|.R|/Uri.scheme|().R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/lit|(Char(:))).R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/some|(R|io/github/amplextro/akord/anyChar|()))
+        }
+
+        public final fun scheme(): R|io/github/amplextro/akord/Rule| {
+            ^scheme Q|Chars|.R|/Chars.alpha|().R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/many|(Q|Chars|.R|/Chars.alpha|().R|io/github/amplextro/akord/or|(Q|Chars|.R|/Chars.digit|()).R|io/github/amplextro/akord/or|(R|io/github/amplextro/akord/lit|(Char(+))).R|io/github/amplextro/akord/or|(R|io/github/amplextro/akord/lit|(Char(-))).R|io/github/amplextro/akord/or|(R|io/github/amplextro/akord/lit|(Char(.)))))
+        }
+
+        public final fun matches(input: R|kotlin/CharSequence|): R|kotlin/Boolean|
+
+    }
+    @R|io/github/amplextro/akord/Grammar|() public final object HttpsUrl : R|kotlin/Any| {
+        private constructor(): R|HttpsUrl| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|io/github/amplextro/akord/Start|() public final fun url(): R|io/github/amplextro/akord/Rule| {
+            ^url R|io/github/amplextro/akord/ahead|(R|io/github/amplextro/akord/lit|(String(https://))).R|io/github/amplextro/akord/plus|(Q|Uri|.R|/Uri.uri|())
+        }
+
+        public final fun matches(input: R|kotlin/CharSequence|): R|kotlin/Boolean|
+
+    }
+    private final fun check(name: R|kotlin/String|, matches: R|(kotlin/String) -> kotlin/Boolean|, accepted: R|kotlin/collections/List<kotlin/String>|, rejected: R|kotlin/collections/List<kotlin/String>|): R|kotlin/String?| {
+        ^check R|<local>/accepted|.R|kotlin/collections/firstOrNull|<R|kotlin/String|>(<L> = firstOrNull@fun <anonymous>(it: R|kotlin/String|): R|kotlin/Boolean| <inline=Inline, kind=UNKNOWN>  {
+            ^ R|<local>/matches|.R|SubstitutionOverride<kotlin/Function1.invoke: R|kotlin/Boolean|>|(R|<local>/it|).R|kotlin/Boolean.not|()
+        }
+        )?.{ $subj$.R|kotlin/let|<R|kotlin/String|, R|kotlin/String|>(<L> = let@fun <anonymous>(it: R|kotlin/String|): R|kotlin/String| <inline=Inline, kind=EXACTLY_ONCE>  {
+            ^ <strcat>(R|<local>/name|, String( should match: ), String("), R|<local>/it|, String("))
+        }
+        ) } ?: R|<local>/rejected|.R|kotlin/collections/firstOrNull|<R|kotlin/String|>(<L> = firstOrNull@fun <anonymous>(it: R|kotlin/String|): R|kotlin/Boolean| <inline=Inline, kind=UNKNOWN>  {
+            ^ R|<local>/matches|.R|SubstitutionOverride<kotlin/Function1.invoke: R|kotlin/Boolean|>|(R|<local>/it|)
+        }
+        )?.{ $subj$.R|kotlin/let|<R|kotlin/String|, R|kotlin/String|>(<L> = let@fun <anonymous>(it: R|kotlin/String|): R|kotlin/String| <inline=Inline, kind=EXACTLY_ONCE>  {
+            ^ <strcat>(R|<local>/name|, String( should not match: ), String("), R|<local>/it|, String("))
+        }
+        ) }
+    }
+    public final fun box(): R|kotlin/String| {
+        ^box R|/check|(String(VersionCode), Q|VersionCode|::R|/VersionCode.matches|, R|kotlin/collections/listOf|<R|kotlin/String|>(vararg(String(0.0.0), String(1.20.3))), R|kotlin/collections/listOf|<R|kotlin/String|>(vararg(String(1.2), String(01.2.3), String(1.2.3.4)))) ?: R|/check|(String(SemVer), Q|SemVer|::R|/SemVer.matches|, R|kotlin/collections/listOf|<R|kotlin/String|>(vararg(String(1.2.3), String(1.2.3-rc.1), String(1.2.3+build.5), String(1.2.3-a+b))), R|kotlin/collections/listOf|<R|kotlin/String|>(vararg(String(1.2.3-), String(1.2.3+), String(v1.2.3)))) ?: R|/check|(String(Uri), Q|Uri|::R|/Uri.matches|, R|kotlin/collections/listOf|<R|kotlin/String|>(vararg(String(https://example.com), String(mailto:a@b))), R|kotlin/collections/listOf|<R|kotlin/String|>(vararg(String(://x), String(1http:x)))) ?: R|/check|(String(HttpsUrl), Q|HttpsUrl|::R|/HttpsUrl.matches|, R|kotlin/collections/listOf|<R|kotlin/String|>(String(https://example.com)), R|kotlin/collections/listOf|<R|kotlin/String|>(vararg(String(http://example.com), String(mailto:a@b)))) ?: R|/check|(String(Chars.digit), check@fun <anonymous>(it: R|kotlin/String|): R|kotlin/Boolean| <inline=NoInline>  {
+            ^ Q|Chars|.R|/Chars.digit|().R|io/github/amplextro/akord/matches|(R|<local>/it|)
+        }
+        , R|kotlin/collections/listOf|<R|kotlin/String|>(String(7)), R|kotlin/collections/listOf|<R|kotlin/String|>(vararg(String(a), String(77)))) ?: String(OK)
+    }

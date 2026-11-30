@@ -1,5 +1,6 @@
 package io.github.amplextro.akord.compiler
 
+import io.github.amplextro.akord.compiler.runners.AbstractJvmBoxTest
 import io.github.amplextro.akord.compiler.runners.AbstractJvmDiagnosticTest
 import org.jetbrains.kotlin.generators.dsl.junit5.generateTestGroupSuiteWithJUnit5
 
@@ -9,7 +10,9 @@ fun main(args: Array<String>) {
             testClass<AbstractJvmDiagnosticTest> {
                 model("diagnostics")
             }
-            // TODO: IR 側を作ったら box テスト（AbstractJvmBoxTest）を戻す
+            testClass<AbstractJvmBoxTest> {
+                model("box")
+            }
         }
     }
 }

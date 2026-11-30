@@ -17,14 +17,13 @@ Kotlin コンパイラプラグイン（K2 / FIR）。コンパイラプラグ�
 できていること:
 
 - FIR checker による診断（左再帰、空の繰り返し、到達不能、アクセス制御、入口の数、DSL 以外の式など）
-- 診断テスト（`testData/diagnostics/` のケースはすべて通る）
+- runtime のインタプリタと `Rule.matches(input)`
+- FIR で `@Grammar` の object に `matches(input)` を生やし、IR で本体を `@Start の規則().matches(input)` にする
+- IR で規則の本体の中の規則呼び出しを `ruleRef("Owner.name") { 呼び出し }` に書き換えて、再帰する文法を動かす
+- テスト: 診断（`testData/diagnostics/`）、box（`testData/box/`）、runtime のインタプリタ（`runtime/src/commonTest/`）
 
 まだないもの:
 
-- **パーサーとして動かない。** runtime の DSL 関数は AST を組み立てるだけで、規則同士が再帰していると
-  呼んだ瞬間にスタックオーバーフローする
-- runtime のインタプリタ、`matches()`
-- IR 側（`AkordCompilerPluginRegistrar` に `IrGenerationExtension` を足すところから）
 - Gradle プラグイン経由で実プロジェクトに適用する確認、IDE 上での確認
 - JS / Native ターゲット（テンプレから外してある）
 
@@ -32,20 +31,13 @@ Kotlin コンパイラプラグイン（K2 / FIR）。コンパイラプラグ�
 
 この順番で進める。
 
-1. **runtime のインタプリタ** — `Rule` の AST を解釈して判定する。規則の参照を遅延させる仕組みが要る
-2. **`matches()`** — `SemVer.matches("1.2.3")` と書けるようにする
-3. **IR 最小構成** — 規則の本体の中にある規則呼び出しを遅延参照に書き換えて、インタプリタで動かす。
-   box テストを復活させる（`AbstractJvmBoxTest` は残してある。`GenerateTests.kt` に登録し直す）
-4. **IR 本気構成** — 再帰下降のコードを直接生成する
-5. **差分テスト** — 同じ入力でインタプリタと生成コードの結果が一致するか。IR 生成のバグはここで捕まえる
-6. 余力があれば: キャプチャ（README の将来仕様）、PEG の選択で後ろが死んでいる警告
+1. **IR 本気構成** — 再帰下降のコードを直接生成する
+2. **差分テスト** — 同じ入力でインタプリタと生成コードの結果が一致するか。IR 生成のバグはここで捕まえる
+3. 余力があれば: キャプチャ（README の将来仕様）、PEG の選択で後ろが死んでいる警告
    （`lit("a") or lit("ab")`）、別モジュールの規則の参照、packrat 化
 
 ### まだ決めていないこと（勝手に決めずに聞く）
 
-- `matches()` の生やし方。`FirDeclarationGenerationExtension` で `@Grammar` object にメンバーを生成するか、
-  runtime 側の仕組みで済ませるか
-- `@Ruleset` の規則を単体で判定に使えるようにするか
 - `ahead` / `notAhead` の名前（仮）
 - 回数指定を `*` 演算子にしたこと（`digit() * (2..4)`）。実装済みだが、ユーザーの最終確認はまだ
 
@@ -53,20 +45,25 @@ Kotlin コンパイラプラグイン（K2 / FIR）。コンパイラプラグ�
 
 ```sh
 ./gradlew build                                    # 全部ビルドしてテスト
-./gradlew :compiler-plugin:test                    # 診断テストだけ
+./gradlew :compiler-plugin:test                    # プラグインのテスト（診断と box）
 ./gradlew :compiler-plugin:test --tests "*JvmDiagnosticTestGenerated.testLeftRecursion"
+./gradlew :compiler-plugin:test --tests "*JvmBoxTestGenerated.testArithmetic"
+./gradlew :runtime:jvmTest                          # インタプリタのテスト
 ./gradlew :compiler-plugin:test -PupdateTestData   # 期待値を実際の出力で上書き
 ```
 
 `-PupdateTestData` は、期待値を書き換えた回は失敗として報告される。もう一度普通に実行して通ることを確認する。
-書き換わった `<!...!>` マーカーと `.diag.txt` は必ず目で見て、意図どおりか確かめる。
+書き換わった `<!...!>` マーカーと `.diag.txt`、box テストの `.fir.txt` / `.ir.txt` は必ず目で見て、意図どおりか確かめる。
 
 CI（`.github/workflows/build.yml`）は macOS + JDK 21 で `./gradlew build --continue` を回すだけ。
 
 ## 構成
 
 ```
-runtime/                     アノテーション（@Grammar @Ruleset @Start）と DSL。JVM のみ
+runtime/                     アノテーション（@Grammar @Ruleset @Start）、DSL、インタプリタ。JVM のみ
+  Rule.kt                      Rule（式の木）と DSL。RuleRef は遅延参照
+  Matching.kt                  Rule.matches とインタプリタ
+  AkordInternalApi.kt          生成コード専用の API（ruleRef）
 compiler-plugin/
   src/io/github/amplextro/akord/compiler/
     grammar/                 文法モデルと解析。FIR に依存しない普通の Kotlin
@@ -79,7 +76,12 @@ compiler-plugin/
       AkordErrors.kt           診断の定義とメッセージ
       AkordNames.kt            runtime 側の宣言の ClassId / CallableId
       AkordCheckersExtension.kt checker の登録
+      MatchesGenerator.kt      @Grammar の object に matches の宣言を生やす
+    ir/                      IR の書き換え
+      LazyRuleCallTransformer.kt  規則の本体の中の規則呼び出し → ruleRef { ... }
+      MatchesBodyGenerator.kt     生やした matches の本体
   testData/diagnostics/      診断テスト。*.kt と *.diag.txt
+  testData/box/              実行するテスト。box() が "OK" を返すか。*.fir.txt / *.ir.txt はダンプ
   test-fixtures/             テスト基盤（テンプレ由来）
 gradle-plugin/               Gradle から適用するためのプラグイン（テンプレのまま、未検証）
 ```
@@ -111,6 +113,11 @@ gradle-plugin/               Gradle から適用するためのプラグイン�
 - **「閉じた規則」は checker で強制する。** `FirStatusTransformerExtension` で本当に private にする手もあるが未検証
 - **キャプチャの型はユーザーが書き、プラグインは検証する。** 宣言の生成は関数本体の解決より前の段階で
   呼ばれうるので、文法の中身から型を決めることができない
+- **`matches` は runtime と生成の両方。** runtime の `Rule.matches(input)` を土台にして、`@Grammar` の object には
+  `matches(input)` を FIR で生やす。宣言の生成はアノテーションを見るだけで済むので、本体が読めない段階の制約に引っかからない。
+  `@Ruleset` の規則は `Chars.digit().matches(s)` で単体でも判定できる
+- **遅延参照の `ruleRef` は内部 API。** 生成コードから呼ぶので public だが、`@AkordInternalApi`（RequiresOptIn, ERROR）で
+  ユーザーが直接書けないようにする。再帰は普通に関数を呼ぶだけで書ける、という書き味を崩さない
 - **別モジュールの規則の参照は、いまはエラー（`RULE_FROM_LIBRARY`）。** 本体が読めないため。
   ただしモジュールの依存は循環しないので、左再帰の閉路が別モジュールをまたぐことはない。
   参照先が「空にマッチしうるか」さえ分かれば解析できる見込み
@@ -144,12 +151,20 @@ gradle-plugin/               Gradle から適用するためのプラグイン�
   そっちの間違いは、その object の検査で報告される
 - `FirDeclarationGenerationExtension` の `generateFunctions` / `generateProperties` は STATUS 段階で呼ばれうる。
   関数本体は読めない前提で設計する
+- 宣言の生成は `LookupPredicate` を `registerPredicates` で登録して、`session.predicateBasedProvider.matches` で対象を判定する。
+  IR では生成した関数の `origin` が `GeneratedByPlugin(key)` になるので、key で見分けて本体を入れる
+- IR から runtime の関数を引くのは `pluginContext.finderForBuiltins().findFunctions(CallableId)`。
+  `referenceFunctions` は非推奨（IC 非対応）
+- IR の呼び出しの引数は `arguments[i]` で、dispatch / extension receiver も 0 番目から数える（`matches(<this>, input)`）
+- 2.4.20 にはラムダを作るヘルパーがない。`buildFun`（origin `LOCAL_FUNCTION_FOR_LAMBDA`、名前 `SpecialNames.ANONYMOUS`、
+  可視性 `LOCAL`、親は囲む関数）と `IrFunctionExpressionImpl`（origin `LAMBDA`、型 `functionN(0).typeWith(戻り値)`）で手で組む
 
 ### テスト
 
-- テストデータは `// RUN_PIPELINE_TILL: FRONTEND` で始める。診断の範囲は `<!NAME!>...<!>`
+- 診断テストのデータは `// RUN_PIPELINE_TILL: FRONTEND` で始める。診断の範囲は `<!NAME!>...<!>`
 - メッセージの全文は `*.diag.txt` に出る（`RENDER_DIAGNOSTICS_FULL_TEXT`）。文面もテストで固定している
-- テストクラスは `build/test-gen` に自動生成される。`testData/diagnostics/` にファイルを足すだけでいい
+- box テストは `fun box(): String` が `"OK"` を返せば成功。失敗時はどの入力で外れたかを返すように書く
+- テストクラスは `build/test-gen` に自動生成される。`testData/diagnostics/` や `testData/box/` にファイルを足すだけでいい
 - テスト対象のコードは runtime を `import io.github.amplextro.akord.*` で使える
 
 ## 規約
