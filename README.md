@@ -238,7 +238,7 @@ nested in captures.
 | `NULLABLE_REPETITION` | `many` / `some` repeats an expression that can match the empty string |
 | `UNREACHABLE_RULE` (warning) | A rule in a `@Grammar` cannot be reached from its `@Start` rule |
 | `UNREACHABLE_ALTERNATIVE` (warning) | An alternative can never be chosen because an earlier one always succeeds first, as in `lit("a") or lit("ab")`, `opt(x) or y`, or `charIn('a'..'z') or lit('x')`. Only cases that are certain are reported |
-| `INACCESSIBLE_RULE` | A rule of a `@Grammar` other than its `@Start` rule is called from outside the grammar |
+| `INACCESSIBLE_RULE` | A rule of a `@Grammar` other than its `@Start` rule is called or referenced (`Grammar::rule`) from outside the grammar |
 | `MISSING_START_RULE` / `MULTIPLE_START_RULES` / `START_IN_RULESET` | The number of entry points is wrong |
 | `NOT_AN_OBJECT` / `GRAMMAR_AND_RULESET` | The annotations are on the wrong kind of declaration |
 | `UNSUPPORTED_GRAMMAR_EXPRESSION` | A rule body contains something other than the DSL and calls to rules |

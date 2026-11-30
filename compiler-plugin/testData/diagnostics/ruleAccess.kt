@@ -7,6 +7,15 @@ object Inner {
     fun start(): Rule = part() + part()
 
     fun part(): Rule = lit('p')
+
+    // 文法の中なら、入れ子の object や無名 object の中からでも呼べる
+    object Helpers {
+        fun helper(): Rule = part()
+    }
+
+    val anonymous = object {
+        fun helper(): Rule = part()
+    }
 }
 
 @Grammar
@@ -19,6 +28,10 @@ object Outer {
 // 文法の外の普通のコードからでも同じ
 fun allowed(): Rule = Inner.start()
 fun forbidden(): Rule = <!INACCESSIBLE_RULE!>Inner.part()<!>
+
+// 関数参照でも同じ。参照を経由して呼べてしまうので
+val allowedReference = Inner::start
+val forbiddenReference = <!INACCESSIBLE_RULE!>Inner::part<!>
 
 @Ruleset
 object Shared {

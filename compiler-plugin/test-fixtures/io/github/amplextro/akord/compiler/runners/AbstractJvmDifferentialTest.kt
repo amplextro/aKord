@@ -26,7 +26,7 @@ open class AbstractJvmDifferentialTest : AbstractJvmBlackBoxCodegenTestBase(FirP
         super.configure(this)
         defaultDirectives {
             +JvmEnvironmentConfigurationDirectives.FULL_JDK
-            +CodegenTestDirectives.IGNORE_DEXING // Avoids loading R8 from the classpath.
+            +CodegenTestDirectives.IGNORE_DEXING // R8 をクラスパスから読み込まないようにする
         }
         useAdditionalSourceProviders(::DifferentialHelperProvider)
         configurePlugin()

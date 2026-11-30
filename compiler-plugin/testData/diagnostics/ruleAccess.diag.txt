@@ -1,5 +1,7 @@
-/ruleAccess.kt:16:41: error: Rule 'part' is internal to grammar 'Inner'. Only the @Start rule of a grammar can be used from outside.
+/ruleAccess.kt:25:41: error: Rule 'part' is internal to grammar 'Inner'. Only the @Start rule of a grammar can be used from outside.
 
-/ruleAccess.kt:21:25: error: Rule 'part' is internal to grammar 'Inner'. Only the @Start rule of a grammar can be used from outside.
+/ruleAccess.kt:30:25: error: Rule 'part' is internal to grammar 'Inner'. Only the @Start rule of a grammar can be used from outside.
 
-/ruleAccess.kt:34:51: error: Cannot access 'fun hidden(): Rule': it is private in 'Shared'.
+/ruleAccess.kt:34:26: error: Rule 'part' is internal to grammar 'Inner'. Only the @Start rule of a grammar can be used from outside.
+
+/ruleAccess.kt:47:51: error: Cannot access 'fun hidden(): Rule': it is private in 'Shared'.

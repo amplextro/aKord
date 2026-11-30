@@ -17,23 +17,15 @@ open class AbstractJvmBoxTest : AbstractJvmBlackBoxCodegenTestBase(FirParser.Lig
 
     override fun configure(builder: TestConfigurationBuilder) = with(builder) {
         super.configure(this)
-        /*
-         * Containers of different directives, which can be used in tests:
-         * - ModuleStructureDirectives
-         * - LanguageSettingsDirectives
-         * - DiagnosticsDirectives
-         * - FirDiagnosticsDirectives
-         * - CodegenTestDirectives
-         * - JvmEnvironmentConfigurationDirectives
-         *
-         * All of them are located in `org.jetbrains.kotlin.test.directives` package
-         */
+        // テストで使えるディレクティブの入れ物は org.jetbrains.kotlin.test.directives パッケージにある
+        // （ModuleStructureDirectives、LanguageSettingsDirectives、DiagnosticsDirectives、FirDiagnosticsDirectives、
+        // CodegenTestDirectives、JvmEnvironmentConfigurationDirectives など）
         defaultDirectives {
             +CodegenTestDirectives.DUMP_IR
             +FirDiagnosticsDirectives.FIR_DUMP
             +JvmEnvironmentConfigurationDirectives.FULL_JDK
 
-            +CodegenTestDirectives.IGNORE_DEXING // Avoids loading R8 from the classpath.
+            +CodegenTestDirectives.IGNORE_DEXING // R8 をクラスパスから読み込まないようにする
         }
 
         configurePlugin()

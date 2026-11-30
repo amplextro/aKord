@@ -42,7 +42,11 @@ public fun lit(c: Char): Rule = Literal(c.toString())
 public fun lit(s: String): Rule = Literal(s)
 
 /** [range] に含まれる1文字。 */
-public fun charIn(range: CharRange): Rule = CharIn(range)
+public fun charIn(range: CharRange): Rule {
+    // 逆向きの範囲はどの文字にもマッチしない。プラグインの EMPTY_CHAR_RANGE と同じ
+    require(!range.isEmpty()) { "The range $range is empty, so it never matches anything." }
+    return CharIn(range)
+}
 
 /** 任意の1文字。 */
 public fun anyChar(): Rule = AnyChar
@@ -67,11 +71,22 @@ public fun some(body: Rule): Rule = Repeat(body, min = 1, max = null)
 /** 省略可能 */
 public fun opt(body: Rule): Rule = Repeat(body, min = 0, max = 1)
 
+// 回数と範囲の検査は、コンパイラプラグインの checker（リテラルのとき）と同じ基準。
+// プラグインを通さずに組み立てたときや、計算した値を渡したときのために、ここでも確かめる
+
 /** ちょうど [count] 回の繰り返し: `digit() * 4` */
-public operator fun Rule.times(count: Int): Rule = Repeat(this, min = count, max = count)
+public operator fun Rule.times(count: Int): Rule {
+    require(count >= 1) { "A repeat count must be positive, but was $count." }
+    return Repeat(this, min = count, max = count)
+}
 
 /** [count] の範囲の回数の繰り返し: `digit() * (2..4)` */
-public operator fun Rule.times(count: IntRange): Rule = Repeat(this, min = count.first, max = count.last)
+public operator fun Rule.times(count: IntRange): Rule {
+    require(count.first >= 0 && count.last >= count.first && count.last >= 1) {
+        "A repeat range must be non-negative, non-empty and allow at least one repetition, but was $count."
+    }
+    return Repeat(this, min = count.first, max = count.last)
+}
 
 // ---- 先読み（入力を消費しない） ----
 

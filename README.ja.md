@@ -230,7 +230,7 @@ object Doc { ... }
 | `NULLABLE_REPETITION` | `many` / `some` が、空文字列にマッチしうる式を繰り返している |
 | `UNREACHABLE_RULE`（警告） | `@Grammar` の規則が、`@Start` の規則から届かない |
 | `UNREACHABLE_ALTERNATIVE`（警告） | 前の選択肢が必ず先に成功するので、決して選ばれない選択肢。`lit("a") or lit("ab")`、`opt(x) or y`、`charIn('a'..'z') or lit('x')` など。確実なものだけを報告する |
-| `INACCESSIBLE_RULE` | `@Grammar` の `@Start` 以外の規則を、文法の外から呼んでいる |
+| `INACCESSIBLE_RULE` | `@Grammar` の `@Start` 以外の規則を、文法の外から呼んでいる、または参照している（`Grammar::rule`） |
 | `MISSING_START_RULE` / `MULTIPLE_START_RULES` / `START_IN_RULESET` | 入口の数がおかしい |
 | `NOT_AN_OBJECT` / `GRAMMAR_AND_RULESET` | アノテーションを付けた宣言の種類がおかしい |
 | `UNSUPPORTED_GRAMMAR_EXPRESSION` | 規則の本体に、DSL と規則の呼び出し以外のものがある |

@@ -170,7 +170,7 @@ internal class MatchEntireGenerator(
     }
 
     /**
-     * `override val major: String get() = state.single(id, input, from, to)`。
+     * `override val major: String get() = state.single(key, input, from, to)`。
      * 入れ子なら `override val uri: Uri.Match get() = state.nestedSingle(id, from, to) { s, e -> Uri.Match$Impl(input, state, s, e) }`。
      */
     private fun addCaptureProperty(implementation: Implementation, entry: CaptureEntry) {

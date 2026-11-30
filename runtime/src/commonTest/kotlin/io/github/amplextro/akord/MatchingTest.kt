@@ -1,6 +1,7 @@
 package io.github.amplextro.akord
 
 import kotlin.test.Test
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -58,6 +59,21 @@ class MatchingTest {
         (digit * (2..4)).assertMatches("12", "123", "1234")
         (digit * (2..4)).assertNotMatches("1", "12345")
         (digit * (0..1)).assertMatches("", "1")
+    }
+
+    // プラグインを通さずに組み立てても、ありえない回数や範囲は作れない
+    @Test
+    fun invalidArgumentsAreRejected() {
+        assertFailsWith<IllegalArgumentException> { lit('a') * 0 }
+        assertFailsWith<IllegalArgumentException> { lit('a') * -1 }
+        assertFailsWith<IllegalArgumentException> { lit('a') * (4..2) }
+        assertFailsWith<IllegalArgumentException> { lit('a') * (-1..2) }
+        assertFailsWith<IllegalArgumentException> { lit('a') * (0..0) }
+        assertFailsWith<IllegalArgumentException> { charIn('9'..'0') }
+        // 境界はどれも作れる
+        lit('a') * 1
+        lit('a') * (0..1)
+        charIn('a'..'a')
     }
 
     @Test

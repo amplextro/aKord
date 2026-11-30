@@ -23,7 +23,7 @@ sourceSets {
 }
 
 idea {
-    // This is needed until IDEA fixes IDEA-339729.
+    // IDEA-339729 が直るまで、生成したテストのソースを IDE に教える必要がある
     module.generatedSourceDirs.add(testGenDirectory.get().asFile)
 }
 
@@ -46,7 +46,7 @@ dependencies {
 
     annotationsRuntimeClasspath(project(":runtime"))
 
-    // Dependencies required to run the internal test framework.
+    // Kotlin のコンパイラのテスト基盤を動かすのに必要な依存
     testArtifacts(libs.kotlin.stdlib)
     testArtifacts(libs.kotlin.stdlib.jdk8)
     testArtifacts(libs.kotlin.reflect)
@@ -73,7 +73,7 @@ tasks.test {
 
     systemProperty("annotationsRuntime.jvm.classpath", annotationsJvmRuntimeClasspath.get().asPath)
 
-    // Properties required to run the internal test framework.
+    // Kotlin のコンパイラのテスト基盤を動かすのに必要なプロパティ
     setLibraryProperty("org.jetbrains.kotlin.test.kotlin-stdlib", "kotlin-stdlib")
     setLibraryProperty("org.jetbrains.kotlin.test.kotlin-stdlib-jdk8", "kotlin-stdlib-jdk8")
     setLibraryProperty("org.jetbrains.kotlin.test.kotlin-reflect", "kotlin-reflect")
