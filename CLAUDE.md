@@ -151,6 +151,8 @@ gradle-plugin/               Gradle から適用するためのプラグイン�
   そっちの間違いは、その object の検査で報告される
 - `FirDeclarationGenerationExtension` の `generateFunctions` / `generateProperties` は STATUS 段階で呼ばれうる。
   関数本体は読めない前提で設計する
+- 生やした宣言とユーザーの宣言が同じシグネチャでも、FIR は重複のエラーを出さない（JVM の `CONFLICTING_JVM_DECLARATIONS` が
+  object 全体に付くだけ）。生成側はユーザーの宣言の名前だけ見て譲り（型は未解決かもしれない）、checker で専用の診断を出す
 - 宣言の生成は `LookupPredicate` を `registerPredicates` で登録して、`session.predicateBasedProvider.matches` で対象を判定する。
   IR では生成した関数の `origin` が `GeneratedByPlugin(key)` になるので、key で見分けて本体を入れる
 - IR から runtime の関数を引くのは `pluginContext.finderForBuiltins().findFunctions(CallableId)`。

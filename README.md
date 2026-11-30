@@ -84,6 +84,7 @@ VersionCode.matches("1.20.3") // true
 | `UNREACHABLE_RULE`（警告） | `@Grammar` の中で `@Start` から届かない規則 |
 | `INACCESSIBLE_RULE` | `@Grammar` の `@Start` 以外の規則を文法の外から呼んでいる |
 | `MISSING_START_RULE` / `MULTIPLE_START_RULES` / `START_IN_RULESET` | 入口の数がおかしい |
+| `MATCHES_IS_GENERATED` | `@Grammar` の中に `matches` という関数を書いている。`matches` はプラグインが生やすので予約されている（オーバーロードも不可） |
 | `NOT_AN_OBJECT` / `GRAMMAR_AND_RULESET` | アノテーションをつける対象がおかしい |
 | `UNSUPPORTED_GRAMMAR_EXPRESSION` | 規則の本体に DSL 以外の式がある |
 | `NON_LITERAL_ARGUMENT` / `INVALID_REPEAT_COUNT` | `lit` や回数の引数がリテラルでない、値がおかしい |

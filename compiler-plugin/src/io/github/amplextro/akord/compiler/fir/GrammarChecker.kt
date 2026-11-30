@@ -7,6 +7,8 @@ import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirRegularClassChecker
+import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
+import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
 import org.jetbrains.kotlin.fir.declarations.hasAnnotation
 import org.jetbrains.kotlin.name.CallableId
@@ -29,6 +31,8 @@ internal object GrammarChecker : FirRegularClassChecker(MppCheckerKind.Common) {
             reporter.reportOn(declaration.source, AkordErrors.NOT_AN_OBJECT)
             return
         }
+
+        if (isGrammar) checkMatchesNotDeclared(declaration)
 
         val extractor = GrammarExtractor(session, declaration)
 
@@ -56,6 +60,18 @@ internal object GrammarChecker : FirRegularClassChecker(MppCheckerKind.Common) {
                 reporter.reportOn(rule.source, AkordErrors.UNREACHABLE_RULE)
             }
         }
+    }
+
+    /**
+     * `matches` は [MatchesGenerator] が生やすので、ユーザーは書けない。
+     * 生成側は名前だけ見て譲るので、オーバーロード（`matches(String)` など）もここで止めないと、生成版が黙って消える。
+     */
+    @OptIn(DirectDeclarationsAccess::class)
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    private fun checkMatchesNotDeclared(declaration: FirRegularClass) {
+        declaration.declarations
+            .filter { it is FirNamedFunction && it.name == MatchesGenerator.MATCHES_NAME }
+            .forEach { reporter.reportOn(it.source, AkordErrors.MATCHES_IS_GENERATED) }
     }
 
     /** 自分の規則は `expr`、他の object の規則は `Lit.digit` のように表示する。 */

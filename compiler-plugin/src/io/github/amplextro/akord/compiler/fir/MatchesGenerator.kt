@@ -2,6 +2,7 @@ package io.github.amplextro.akord.compiler.fir
 
 import org.jetbrains.kotlin.GeneratedDeclarationKey
 import org.jetbrains.kotlin.fir.FirSession
+import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
 import org.jetbrains.kotlin.fir.extensions.FirDeclarationGenerationExtension
 import org.jetbrains.kotlin.fir.extensions.FirDeclarationPredicateRegistrar
 import org.jetbrains.kotlin.fir.extensions.MemberGenerationContext
@@ -21,6 +22,11 @@ import org.jetbrains.kotlin.name.StandardClassIds
  * ここでは宣言（シグネチャ）だけを作り、本体は IR で `@Start の規則().matches(input)` に埋める。
  * 宣言の生成は関数本体の解決より前に呼ばれうるので、どの関数が `@Start` かはここでは見ない。
  * アノテーションだけで決まる「@Grammar の object なら生やす」で済むようにしている。
+ *
+ * ユーザーが同じ名前の関数を書いていたら生やさない。生やすと、FIR では何も言われないまま
+ * JVM のシグネチャの衝突（`CONFLICTING_JVM_DECLARATIONS`）として object 全体にエラーが出てしまう。
+ * ここでは型の解決が済んでいる保証がないので名前だけで譲り、何がまずいのかは [GrammarChecker] が
+ * `MATCHES_IS_GENERATED` で知らせる。
  */
 internal class MatchesGenerator(session: FirSession) : FirDeclarationGenerationExtension(session) {
 
@@ -28,8 +34,16 @@ internal class MatchesGenerator(session: FirSession) : FirDeclarationGenerationE
         register(GRAMMAR_PREDICATE)
     }
 
-    override fun getCallableNamesForClass(classSymbol: FirClassSymbol<*>, context: MemberGenerationContext): Set<Name> =
-        if (session.predicateBasedProvider.matches(GRAMMAR_PREDICATE, classSymbol)) setOf(MATCHES_NAME) else emptySet()
+    override fun getCallableNamesForClass(classSymbol: FirClassSymbol<*>, context: MemberGenerationContext): Set<Name> {
+        if (!session.predicateBasedProvider.matches(GRAMMAR_PREDICATE, classSymbol)) return emptySet()
+        if (classSymbol.declaresMatches()) return emptySet()
+        return setOf(MATCHES_NAME)
+    }
+
+    // 宣言の一覧は解決前の形でも名前は分かるので、どの段階で呼ばれても読める
+    @OptIn(DirectDeclarationsAccess::class)
+    private fun FirClassSymbol<*>.declaresMatches(): Boolean =
+        declarationSymbols.any { it is FirNamedFunctionSymbol && it.name == MATCHES_NAME }
 
     override fun generateFunctions(callableId: CallableId, context: MemberGenerationContext?): List<FirNamedFunctionSymbol> {
         val owner = context?.owner ?: return emptyList()

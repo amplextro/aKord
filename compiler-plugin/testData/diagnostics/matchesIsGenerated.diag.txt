@@ -1,0 +1,3 @@
+/matchesIsGenerated.kt:10:9: error: 'matches' is reserved in a grammar: aKord generates 'matches(input: CharSequence)' from the @Start rule.
+
+/matchesIsGenerated.kt:19:9: error: 'matches' is reserved in a grammar: aKord generates 'matches(input: CharSequence)' from the @Start rule.
