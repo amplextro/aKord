@@ -1,9 +1,10 @@
 # aKord
 
-Write grammars. Let Kotlin keep them in aKord.
+Write grammars. Kotlin keeps them in aKord.
 
 [![Build](https://github.com/amplextro/aKord/actions/workflows/build.yml/badge.svg)](https://github.com/amplextro/aKord/actions/workflows/build.yml)
 [![Kotlin](https://img.shields.io/badge/kotlin-2.4.20-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
+![badge-jvm](https://img.shields.io/badge/platform-jvm-DB413D.svg?style=flat)
 [![Version](https://img.shields.io/badge/version-unreleased-lightgrey)](#現状)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE.txt)
 
@@ -12,9 +13,10 @@ Write grammars. Let Kotlin keep them in aKord.
 ---
 
 PEG 流の再帰する文法で、文字列を判定したり、部分を取り出したりするための Kotlin コンパイラプラグイン。
-文法は普通の Kotlin の関数として書く。左再帰、止まらない繰り返し、届かない規則は、実行時に驚かされる前に
-コンパイル時に見つかる。文法はコンパイル時に再帰下降のコードになる。キャプチャも検査される。
-取り出したいものを宣言すると、その型が文法と合っているかをコンパイラが確かめる。
+
+文法は普通の Kotlin の関数として書く。左再帰、止まらない繰り返し、届かない規則はコンパイル時に見つかり、
+文法は再帰下降のコードにコンパイルされる。キャプチャも検査される。取り出したいものを宣言すると、
+その型が文法と合っているかをコンパイラが確かめる。
 
 ```kotlin
 @Ruleset

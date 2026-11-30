@@ -1,9 +1,10 @@
 # aKord
 
-Write grammars. Let Kotlin keep them in aKord.
+Write grammars. Kotlin keeps them in aKord.
 
 [![Build](https://github.com/amplextro/aKord/actions/workflows/build.yml/badge.svg)](https://github.com/amplextro/aKord/actions/workflows/build.yml)
 [![Kotlin](https://img.shields.io/badge/kotlin-2.4.20-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
+![badge-jvm](https://img.shields.io/badge/platform-jvm-DB413D.svg?style=flat)
 [![Version](https://img.shields.io/badge/version-unreleased-lightgrey)](#status)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE.txt)
 
@@ -11,11 +12,14 @@ English | [日本語](README.ja.md)
 
 ---
 
-A Kotlin compiler plugin for matching and extracting text with PEG-style recursive grammars.
-Write your grammar as plain Kotlin functions: left recursion, infinite loops, and unreachable rules
-are caught at compile time instead of surprising you at runtime, and the grammar is compiled into
-recursive-descent code. Captures are checked too: declare what you want to extract, and the
-compiler verifies the types against the grammar.
+A Kotlin compiler plugin for matching and extracting text with PEG-style
+recursive grammars.
+
+Write your grammar as plain Kotlin functions. Left recursion, infinite
+loops, and unreachable rules are caught at compile time, and the grammar
+is compiled into recursive-descent code. Captures are checked too: declare
+what you want to extract, and the compiler verifies the types against the
+grammar.
 
 ```kotlin
 @Ruleset
