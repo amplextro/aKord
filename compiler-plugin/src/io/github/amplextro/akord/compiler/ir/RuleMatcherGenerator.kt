@@ -436,11 +436,17 @@ internal fun readLiteral(expr: IrExpression?): String = when (val value = (expr 
     else -> error("aKord: the argument of lit must be a literal: $expr")
 }
 
-/** `3` か `2..4`。checker が値の範囲まで確かめている。 */
+/** `3`、`2..4`、`2..<5`。checker が値の範囲まで確かめている。 */
 internal fun readRepeatCount(expr: IrExpression): Pair<Int, Int> {
     if (expr is IrConst) return expr.constValue<Int>().let { it to it }
     val range = expr as? IrCall ?: error("aKord: unexpected repeat count: $expr")
-    return range.arguments[0].constValue<Int>() to range.arguments[1].constValue<Int>()
+    val first = range.arguments[0].constValue<Int>()
+    val end = range.arguments[1].constValue<Int>()
+    return when (val name = range.symbol.owner.name.asString()) {
+        "rangeTo" -> first to end
+        "rangeUntil" -> first to end - 1
+        else -> error("aKord: unexpected repeat count: $name")
+    }
 }
 
 internal inline fun <reified T> IrExpression?.constValue(): T =

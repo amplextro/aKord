@@ -20,6 +20,13 @@ object Repeats {
     fun start(): Rule = lit('a') * 2 + lit('b') * (1..3) + many(lit('c')) + opt(lit('a'))
 }
 
+// `..<` は末尾を含まない: 'a' は 1〜2 回、'b' は 0〜1 回
+@Grammar
+object RepeatsUntil {
+    @Start
+    fun start(): Rule = lit('a') * (1..<3) + lit('b') * (0..<2)
+}
+
 // 本体が空にマッチする繰り返し。何も消費しなかったら打ち切る分岐を通る（checker が止めるのは many / some だけ）
 @Grammar
 object NullableBody {
@@ -58,6 +65,7 @@ fun box(): String = allOk(
     differential("Literals", "abcx", 5, Literals::matches, { Literals.start().matches(it) }),
     differential("Ranges", "abdex", 4, Ranges::matches, { Ranges.start().matches(it) }),
     differential("Repeats", "abcx", 7, Repeats::matches, { Repeats.start().matches(it) }),
+    differential("RepeatsUntil", "abx", 5, RepeatsUntil::matches, { RepeatsUntil.start().matches(it) }),
     differential("NullableBody", "abcx", 6, NullableBody::matches, { NullableBody.start().matches(it) }),
     differential("Greedy", "abx", 6, Greedy::matches, { Greedy.start().matches(it) }),
     differential("Ordered", "abcx", 5, Ordered::matches, { Ordered.start().matches(it) }),

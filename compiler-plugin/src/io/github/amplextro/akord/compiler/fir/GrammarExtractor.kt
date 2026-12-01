@@ -234,16 +234,19 @@ internal class GrammarExtractor(private val session: FirSession, private val own
         }
     }
 
-    /** `3` か `2..4` を読む。リテラルでない、または回数として意味をなさないなら null。 */
+    /** `3`、`2..4`、`2..<5` を読む。リテラルでない、または回数として意味をなさないなら null。 */
     private fun readRepeatCount(expr: FirExpression): IntRange? {
         readIntLiteral(expr)?.let { count ->
             return if (count >= 1) count..count else null
         }
         val call = expr as? FirFunctionCall ?: return null
-        if (call.calleeReference.toResolvedNamedFunctionSymbol()?.callableId != INT_RANGE_TO) return null
-        val min = readIntLiteral(call.dispatchReceiver ?: call.explicitReceiver) ?: return null
-        val max = readIntLiteral(call.arguments.singleOrNull()?.unwrapArgument()) ?: return null
-        return if (min >= 0 && max >= min && max >= 1) min..max else null
+        val callableId = call.calleeReference.toResolvedNamedFunctionSymbol()?.callableId
+        if (callableId != INT_RANGE_TO && callableId != INT_RANGE_UNTIL) return null
+        val first = readIntLiteral(call.dispatchReceiver ?: call.explicitReceiver) ?: return null
+        val end = readIntLiteral(call.arguments.singleOrNull()?.unwrapArgument()) ?: return null
+        // `..<` は runtime と同じく IntRange として扱う（`2..<5` は `2..4`）。`until` は端の値のあふれも扱ってくれる
+        val range = if (callableId == INT_RANGE_TO) first..end else first until end
+        return if (range.first >= 0 && !range.isEmpty() && range.last >= 1) range else null
     }
 
     private fun readRuleInfo(symbol: FirNamedFunctionSymbol, source: KtSourceElement?): LibraryRuleBody? {
@@ -267,6 +270,7 @@ internal class GrammarExtractor(private val session: FirSession, private val own
 
     private companion object {
         val INT_RANGE_TO = CallableId(StandardClassIds.Int, Name.identifier("rangeTo"))
+        val INT_RANGE_UNTIL = CallableId(StandardClassIds.Int, Name.identifier("rangeUntil"))
         val CHAR_RANGE_TO = CallableId(StandardClassIds.Char, Name.identifier("rangeTo"))
     }
 }

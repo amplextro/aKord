@@ -137,7 +137,7 @@ lookahead is the original format itself.
 | `a + b` | `a` followed by `b` |
 | `a or b` | Ordered choice: `b` is tried only if `a` fails |
 | `many(a)` / `some(a)` / `opt(a)` | Zero or more / one or more / zero or one |
-| `a * 3` / `a * (2..4)` | Exactly 3 times / 2 to 4 times |
+| `a * 3` / `a * (2..4)` | Exactly 3 times / 2 to 4 times. `a * (2..<5)` is the same as `a * (2..4)` |
 | `ahead(a)` / `notAhead(a)` | Positive / negative lookahead (consumes nothing) |
 
 Matching follows PEG semantics: a choice takes the first alternative that succeeds, and repetition is
