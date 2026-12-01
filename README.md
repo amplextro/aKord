@@ -258,12 +258,29 @@ nested in captures.
 | `RULE_FROM_LIBRARY` | A rule comes from a library that was not compiled with aKord |
 | `NESTED_CAPTURE_FROM_LIBRARY` | A nested `Match` comes from a library compiled with an older aKord that does not record captures |
 
+## Troubleshooting
+
+### Generated functions are unresolved in IntelliJ IDEA
+
+In K2 mode, IntelliJ IDEA loads only the compiler plugins bundled with it, so `matches` and `matchEntire` are shown
+as `Unresolved reference` and aKord's diagnostics do not appear in the editor, even though Gradle builds succeed.
+To load aKord:
+
+1. Open the registry (Search Everywhere for `Registry...`).
+2. Turn off `kotlin.k2.only.bundled.compiler.plugins.enabled`.
+3. Restart the IDE and reload the Gradle project.
+
+### `@Start` rules are reported as unused
+
+A `@Start` rule is called only by the generated `matches` and `matchEntire`, which the IDE's unused-declaration
+inspection cannot see. Press Alt+Enter (Option+Enter on macOS) on the warning and choose to suppress it for functions annotated with
+`io.github.amplextro.akord.Start`. This adds the annotation to the inspection's entry points.
+
 ## Status
 
 aKord is not released yet. Things that are known to be missing:
 
 - Publishing to Maven Central and the Gradle Plugin Portal, and trying the Gradle plugin on real projects
-- Checking the behavior in the IDE
 - JS and Native targets (JVM only for now)
 
 ## Contributing

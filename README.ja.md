@@ -248,12 +248,28 @@ object Doc { ... }
 | `RULE_FROM_LIBRARY` | aKord でコンパイルされていないライブラリの規則を使っている |
 | `NESTED_CAPTURE_FROM_LIBRARY` | 入れ子の `Match` が、キャプチャを記録しない古い aKord でコンパイルされたライブラリのもの |
 
+## トラブルシューティング
+
+### IntelliJ IDEA で生成された関数が解決されない
+
+K2 モードの IntelliJ IDEA は、IDE に同梱されたコンパイラプラグインしか読み込まない。そのため Gradle のビルドは通っても、
+エディタでは `matches` と `matchEntire` が `Unresolved reference` になり、aKord の診断も表示されない。aKord を読み込むには:
+
+1. Registry を開く（Search Everywhere で `Registry...`）
+2. `kotlin.k2.only.bundled.compiler.plugins.enabled` をオフにする
+3. IDE を再起動し、Gradle のプロジェクトを読み込み直す
+
+### `@Start` の規則が「使われていない」と警告される
+
+`@Start` の規則を呼ぶのは生成された `matches` と `matchEntire` だけで、IDE の「使われない宣言」の検査からは見えない。
+警告の上で Alt+Enter（macOS では Option+Enter）を押し、`io.github.amplextro.akord.Start` が付いた関数では警告しない設定を選ぶ。
+このアノテーションが検査のエントリポイントに追加される。
+
 ## 現状
 
 aKord はまだリリースしていない。足りないと分かっているもの:
 
 - Maven Central と Gradle Plugin Portal への公開、実プロジェクトでの Gradle プラグインの確認
-- IDE 上での動作確認
 - JS / Native ターゲット（いまは JVM のみ）
 
 ## コントリビュート
