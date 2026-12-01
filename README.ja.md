@@ -265,9 +265,9 @@ aKord はまだリリースしていない。足りないと分かっている�
 - [コンパイラ API のメモ](docs/compiler-notes.md): aKord を作る中で踏んだ、Kotlin 2.4.20 のコンパイラプラグイン API の注意点
 
 ```sh
-./gradlew build                  # 全部ビルドして、全部のテストを回す
-./gradlew :compiler-plugin:test  # プラグインのテスト（診断、box、差分）
-./gradlew :runtime:jvmTest       # runtime のテスト
+./gradlew build                        # 全部ビルドして、全部のテストを回す
+./gradlew :akord-compiler-plugin:test  # プラグインのテスト（診断、box、差分）
+./gradlew :akord-runtime:jvmTest       # runtime のテスト
 ```
 
 ## ライセンス

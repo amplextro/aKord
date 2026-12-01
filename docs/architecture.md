@@ -138,11 +138,11 @@ IR で足したアノテーションは、`IrPluginContext.metadataDeclarationRe
 ## テスト
 
 ```sh
-./gradlew build                                    # 全部ビルドしてテスト
-./gradlew :compiler-plugin:test                    # プラグインのテスト（診断、box、差分）
-./gradlew :compiler-plugin:test --tests "*JvmDiagnosticTestGenerated.testLeftRecursion"
-./gradlew :runtime:jvmTest                         # runtime のテスト
-./gradlew :compiler-plugin:test -PupdateTestData   # 期待値を実際の出力で上書き
+./gradlew build                                         # 全部ビルドしてテスト
+./gradlew :akord-compiler-plugin:test                   # プラグインのテスト（診断、box、差分）
+./gradlew :akord-compiler-plugin:test --tests "*JvmDiagnosticTestGenerated.testLeftRecursion"
+./gradlew :akord-runtime:jvmTest                        # runtime のテスト
+./gradlew :akord-compiler-plugin:test -PupdateTestData  # 期待値を実際の出力で上書き
 ```
 
 プラグインのテストは Kotlin のコンパイラのテスト基盤を使っている。テストクラスは `testData/` を走査して自動生成される

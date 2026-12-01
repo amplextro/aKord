@@ -44,7 +44,7 @@ dependencies {
     testFixturesApi(libs.kotlin.compiler)
     testFixturesRuntimeOnly(libs.junit)
 
-    annotationsRuntimeClasspath(project(":runtime"))
+    annotationsRuntimeClasspath(project(":akord-runtime"))
 
     // Kotlin のコンパイラのテスト基盤を動かすのに必要な依存
     testArtifacts(libs.kotlin.stdlib)
@@ -81,7 +81,7 @@ tasks.test {
     setLibraryProperty("org.jetbrains.kotlin.test.kotlin-script-runtime", "kotlin-script-runtime")
     setLibraryProperty("org.jetbrains.kotlin.test.kotlin-annotations-jvm", "kotlin-annotations-jvm")
 
-    // ./gradlew :compiler-plugin:test -PupdateTestData で期待値（<!DIAGNOSTIC!> マーカーや .diag.txt）を実際の出力で上書きする
+    // ./gradlew :akord-compiler-plugin:test -PupdateTestData で期待値（<!DIAGNOSTIC!> マーカーや .diag.txt）を実際の出力で上書きする
     if (providers.gradleProperty("updateTestData").isPresent) {
         systemProperty("kotlin.test.update.test.data", "true")
     }

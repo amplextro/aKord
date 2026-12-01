@@ -275,9 +275,9 @@ How it works and why it is designed this way is described in [`docs/`](docs/) (i
 - [Compiler API notes](docs/compiler-notes.md): pitfalls of the Kotlin 2.4.20 compiler plugin API found while building aKord
 
 ```sh
-./gradlew build                  # build everything and run all tests
-./gradlew :compiler-plugin:test  # plugin tests (diagnostics, box, differential)
-./gradlew :runtime:jvmTest       # runtime tests
+./gradlew build                        # build everything and run all tests
+./gradlew :akord-compiler-plugin:test  # plugin tests (diagnostics, box, differential)
+./gradlew :akord-runtime:jvmTest       # runtime tests
 ```
 
 ## License

@@ -26,14 +26,14 @@ Kotlin コンパイラプラグイン（K2 / FIR と IR）。対象は **Kotlin 
 ## コマンド
 
 ```sh
-./gradlew build                                    # 全部ビルドしてテスト
-./gradlew :compiler-plugin:test                    # プラグインのテスト（診断、box、差分）
-./gradlew :compiler-plugin:test --tests "*JvmDiagnosticTestGenerated.testLeftRecursion"
-./gradlew :compiler-plugin:test --tests "*JvmBoxTestGenerated.testArithmetic"
-./gradlew :compiler-plugin:test --tests "*JvmDifferentialTestGenerated*"
-./gradlew :runtime:jvmTest                         # runtime のテスト
-./gradlew :compiler-plugin:test -PupdateTestData   # 期待値を実際の出力で上書き
-./gradlew :compiler-plugin:test -PtestTimeout=10s  # 時間制限（既定 2 分）を上書き
+./gradlew build                                          # 全部ビルドしてテスト
+./gradlew :akord-compiler-plugin:test                    # プラグインのテスト（診断、box、差分）
+./gradlew :akord-compiler-plugin:test --tests "*JvmDiagnosticTestGenerated.testLeftRecursion"
+./gradlew :akord-compiler-plugin:test --tests "*JvmBoxTestGenerated.testArithmetic"
+./gradlew :akord-compiler-plugin:test --tests "*JvmDifferentialTestGenerated*"
+./gradlew :akord-runtime:jvmTest                         # runtime のテスト
+./gradlew :akord-compiler-plugin:test -PupdateTestData   # 期待値を実際の出力で上書き
+./gradlew :akord-compiler-plugin:test -PtestTimeout=10s  # 時間制限（既定 2 分）を上書き
 ```
 
 - `-PupdateTestData` は、期待値を書き換えた回は失敗として報告される。もう一度普通に実行して通ることを確認する
