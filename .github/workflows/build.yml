@@ -4,6 +4,11 @@ on:
     branches:
       - master
 
+# action-junit-report がテストの結果を check として作るのに checks: write が要る。ほかは読むだけ
+permissions:
+  contents: read
+  checks: write
+
 env:
   GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -Dorg.gradle.daemon=false -Dkotlin.incremental=false"
 
@@ -13,16 +18,17 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: 'zulu'
           java-version: 21
 
-      - uses: gradle/actions/setup-gradle@v4
+      # v6 からキャッシュの部品がオープンソースでなくなり、別の利用規約に同意することになるので v5 にとどめる
+      - uses: gradle/actions/setup-gradle@v5
       - run: ./gradlew build --continue
 
-      - uses: mikepenz/action-junit-report@v5
+      - uses: mikepenz/action-junit-report@v6
         if: success() || failure()
         with:
           report_paths: '**/build/test-results/**/TEST-*.xml'
