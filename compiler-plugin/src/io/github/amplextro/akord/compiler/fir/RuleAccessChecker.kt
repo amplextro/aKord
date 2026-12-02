@@ -12,8 +12,9 @@ import org.jetbrains.kotlin.fir.declarations.hasAnnotation
 import org.jetbrains.kotlin.fir.expressions.FirCallableReferenceAccess
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.references.toResolvedNamedFunctionSymbol
-import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
+import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 
 /**
  * Reports an error when a non-`@Start` rule of a `@Grammar` is called from outside that grammar.
@@ -45,11 +46,12 @@ private fun checkRuleAccess(symbol: FirNamedFunctionSymbol, source: KtSourceElem
     val ownerTag = symbol.containingClassLookupTag() ?: return
     if (!symbol.returnsRule() || symbol.hasAnnotation(AkordNames.START, session)) return
 
-    val owner = ownerTag.toRegularClassSymbol(session) ?: return
+    // Not `toRegularClassSymbol`: in Kotlin 2.3.0 and 2.3.10 a context-parameter overload makes the call ambiguous
+    val owner = session.symbolProvider.getClassLikeSymbolByClassId(ownerTag.classId) as? FirRegularClassSymbol ?: return
     if (!owner.hasAnnotation(AkordNames.GRAMMAR, session)) return
     // Inside the grammar, calls are allowed even from nested or anonymous objects.
     // Check all enclosing declarations, not just the nearest class
-    if (context.containingDeclarations.any { it == owner }) return
+    if (context.isInside(owner)) return
 
     reporter.reportOn(source, AkordErrors.INACCESSIBLE_RULE, symbol.name.asString(), owner.name.asString())
 }

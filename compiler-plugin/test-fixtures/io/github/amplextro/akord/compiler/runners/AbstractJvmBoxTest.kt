@@ -1,16 +1,15 @@
 package io.github.amplextro.akord.compiler.runners
 
 import io.github.amplextro.akord.compiler.services.configurePlugin
-import org.jetbrains.kotlin.test.FirParser
+import io.github.amplextro.akord.compiler.services.isPrimaryKotlin
 import org.jetbrains.kotlin.test.builders.TestConfigurationBuilder
 import org.jetbrains.kotlin.test.directives.CodegenTestDirectives
 import org.jetbrains.kotlin.test.directives.FirDiagnosticsDirectives
 import org.jetbrains.kotlin.test.directives.JvmEnvironmentConfigurationDirectives
-import org.jetbrains.kotlin.test.runners.codegen.AbstractJvmBlackBoxCodegenTestBase
 import org.jetbrains.kotlin.test.services.EnvironmentBasedStandardLibrariesPathProvider
 import org.jetbrains.kotlin.test.services.KotlinStandardLibrariesPathProvider
 
-open class AbstractJvmBoxTest : AbstractJvmBlackBoxCodegenTestBase(FirParser.LightTree) {
+open class AbstractJvmBoxTest : BlackBoxTestBase() {
     override fun createKotlinStandardLibrariesPathProvider(): KotlinStandardLibrariesPathProvider {
         return EnvironmentBasedStandardLibrariesPathProvider
     }
@@ -21,8 +20,10 @@ open class AbstractJvmBoxTest : AbstractJvmBlackBoxCodegenTestBase(FirParser.Lig
         // (ModuleStructureDirectives, LanguageSettingsDirectives, DiagnosticsDirectives, FirDiagnosticsDirectives,
         // CodegenTestDirectives, JvmEnvironmentConfigurationDirectives, and so on)
         defaultDirectives {
-            +CodegenTestDirectives.DUMP_IR
-            +FirDiagnosticsDirectives.FIR_DUMP
+            if (isPrimaryKotlin) {
+                +CodegenTestDirectives.DUMP_IR
+                +FirDiagnosticsDirectives.FIR_DUMP
+            }
             +JvmEnvironmentConfigurationDirectives.FULL_JDK
 
             +CodegenTestDirectives.IGNORE_DEXING // Do not load R8 from the classpath

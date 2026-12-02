@@ -5,3 +5,11 @@
 .kotlin/
 build/
 out/
+
+# sample/ is run from the root (./gradlew -p sample), and is built with several Kotlin versions, so its yarn.lock files are not kept.
+# An IDE that opens it on its own may add a wrapper and .idea
+/sample/kotlin-js-store/
+/sample/.idea/
+/sample/gradle/
+/sample/gradlew
+/sample/gradlew.bat

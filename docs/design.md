@@ -21,12 +21,26 @@ The decisions behind the spec, and the alternatives that were rejected. For usag
 - **Annotations use BINARY retention.** The plugin only reads metadata, and there is no reason to expose them to reflection.
   Widening BINARY to RUNTIME later breaks nothing; narrowing does
 - **The Gradle plugin has no configuration block (`akord { }`).** There is nothing to configure yet. Adding one later breaks nothing
-- **Each aKord release supports exactly one Kotlin version.** The compiler plugin API changes between Kotlin versions, and it is not
-  yet known what breaks where, so supporting several versions at once (per-version compiler plugin artifacts with a compatibility
-  layer, or a branch per Kotlin version) would be premature. Users on an older Kotlin use an older aKord. The Gradle plugin stops the
-  build when the project's Kotlin version does not match, instead of letting the compiler plugin break in unpredictable ways. That check
-  is also where the Gradle plugin would pick a per-version artifact if several versions are supported later.
-  `akord.kotlinVersionCheck=false` turns the error into a warning, so users can try a patch release before aKord supports it
+- **Each aKord release supports every Kotlin release from 2.2.0 on (`akord.kotlinVersions` in `gradle.properties`), with a compiler
+  plugin built for each.** The compiler plugin API changes between Kotlin releases, including between x.y.0 and x.y.20, so one jar
+  cannot serve them all. Each Kotlin version gets its own compiler plugin artifact, `akord-compiler-plugin:<Kotlin version>-<aKord
+  version>`, and the Gradle plugin picks the one matching the project. An exact match per version: so far the API changed only in
+  x.y.0 and x.y.20 releases, but nothing promises that, so every release is built and tested on its own. The differences live in `compiler-plugin/compat/<first version>/`, one directory per API
+  generation. Rejected: one Kotlin version per aKord release (projects and libraries on an older Kotlin could not use the current
+  aKord); one jar that picks an implementation at runtime by the compiler version (works too, but a mistake in the version dispatch
+  breaks silently, and every variant ships in every jar)
+- **Unsupported Kotlin versions stop the build.** A compiler plugin built for another version breaks in unpredictable ways, so the
+  Gradle plugin reports the supported versions instead. `akord.kotlinVersionCheck=false` turns the error into a warning and uses the
+  compiler plugin of the nearest older supported version, so users can try a new patch release before aKord supports it
+- **The runtime is built with the oldest supported Kotlin.** A compiler reads metadata and klibs at most one version newer than itself,
+  and the runtime's stdlib dependency becomes the project's stdlib version. A runtime built with newer Kotlin (even with a lower
+  `languageVersion`) breaks projects on older Kotlin, and for klib targets there is no option to build for an older compiler. So the
+  runtime is a separate Gradle build (`runtime/`) whose Kotlin is the first of `akord.kotlinVersions`
+- **The Gradle plugin is built once, with the newest Kotlin but the API and stdlib of the oldest supported version.** It does not
+  depend on the compiler API. It cannot be built with the oldest Kotlin itself (recent Gradle bundles a newer Kotlin standard library),
+  and it runs next to the Kotlin Gradle plugin of whatever version the project uses
+- **Dumps are pinned for the primary Kotlin version only.** The format of FIR / IR dumps and of the full diagnostic text changes between
+  Kotlin versions. The other versions run the same tests for behavior (box and differential tests) and the diagnostic markers
 - **One branch (`master`), released by tags.** A maintenance branch for an older release is created only when one needs a fix
 - **The lazy reference `ruleRef` is an internal API.** Generated code calls it, so it is public, but `@AkordInternalApi` (opt-in required)
   keeps users from writing it. Recursion is written by just calling functions, and that should stay so

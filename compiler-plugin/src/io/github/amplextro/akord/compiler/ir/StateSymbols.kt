@@ -53,7 +53,7 @@ internal class StateSymbols(val stateClass: IrClassSymbol) {
 
     companion object {
         fun find(context: IrPluginContext): StateSymbols? =
-            context.finderForBuiltins().findClass(AkordNames.MATCH_STATE)?.let(::StateSymbols)
+            SymbolFinder(context).findClass(AkordNames.MATCH_STATE)?.let(::StateSymbols)
     }
 }
 

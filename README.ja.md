@@ -3,7 +3,7 @@
 Write grammars. Kotlin keeps them in aKord.
 
 [![Build](https://github.com/amplextro/aKord/actions/workflows/build.yml/badge.svg)](https://github.com/amplextro/aKord/actions/workflows/build.yml)
-[![Kotlin](https://img.shields.io/badge/kotlin-2.4.21-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
+[![Kotlin](https://img.shields.io/badge/kotlin-2.2.0%2B-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
 ![badge-jvm](https://img.shields.io/badge/platform-jvm-DB413D.svg?style=flat)
 ![badge-js](https://img.shields.io/badge/platform-js-F8DB5D.svg?style=flat)
 ![badge-wasm](https://img.shields.io/badge/platform-wasm-624FE8.svg?style=flat)
@@ -70,9 +70,10 @@ interface Match {
 > [!NOTE]
 > aKord はまだ公開していない。下の Gradle プラグインは、公開したときの使い方。
 
-対象の Kotlin は **2.4.21** だけ。コンパイラプラグインの API は安定していないので、プロジェクトの Kotlin が他のバージョンなら、
-Gradle プラグインがエラーでビルドを止める。自分の責任で他のバージョン（パッチリリースなど）を試すときは、
-`gradle.properties` に `akord.kotlinVersionCheck=false` を書く。
+対象の Kotlin は **2.2.0 以降**（aKord 0.9.0 では 2.4.21 までの全リリース）。コンパイラプラグインの API は安定していないので、
+コンパイラプラグインを Kotlin のバージョンごとにビルドしてあり、Gradle プラグインがプロジェクトに合うものを選ぶ。
+aKord がまだ対応していないバージョンなら、Gradle プラグインがエラーでビルドを止める。自分の責任で試すとき（新しいパッチリリースなど）は、
+`gradle.properties` に `akord.kotlinVersionCheck=false` を書く。いちばん近い古いバージョン向けのコンパイラプラグインを使う。
 
 Kotlin/JVM と Kotlin Multiplatform で使える。runtime は JVM、JS、Wasm（`wasmJs`、`wasmWasi`）、
 Native（`linuxX64`、`linuxArm64`、`mingwX64`、`macosArm64`、`iosArm64`、`iosSimulatorArm64`）向けに公開する。
@@ -280,7 +281,7 @@ K2 モードの IntelliJ IDEA は、IDE に同梱されたコンパイラプラ�
 aKord はまだリリースしていない。足りないと分かっているもの:
 
 - Maven Central と Gradle Plugin Portal への公開
-- コンパイラプラグイン自体のテストは JVM だけで動かしている。ほかのターゲットは、サンプルのプロジェクトのビルドとテストで確かめた
+- コンパイラプラグイン自体のテストは JVM だけで動かしている。ほかのターゲットは、Gradle プラグイン経由で aKord を使う `sample/` のビルドとテストで確かめている
 
 ## コントリビュート
 

@@ -3,7 +3,7 @@
 Write grammars. Kotlin keeps them in aKord.
 
 [![Build](https://github.com/amplextro/aKord/actions/workflows/build.yml/badge.svg)](https://github.com/amplextro/aKord/actions/workflows/build.yml)
-[![Kotlin](https://img.shields.io/badge/kotlin-2.4.21-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
+[![Kotlin](https://img.shields.io/badge/kotlin-2.2.0%2B-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
 ![badge-jvm](https://img.shields.io/badge/platform-jvm-DB413D.svg?style=flat)
 ![badge-js](https://img.shields.io/badge/platform-js-F8DB5D.svg?style=flat)
 ![badge-wasm](https://img.shields.io/badge/platform-wasm-624FE8.svg?style=flat)
@@ -73,9 +73,10 @@ interface Match {
 > [!NOTE]
 > aKord is not published yet. The Gradle plugin below is what it will look like once it is.
 
-aKord targets **Kotlin 2.4.21** exactly. Compiler plugin APIs are not stable, so the Gradle plugin stops the build
-with an error if the project uses another Kotlin version. To try another version (such as a patch release) at your own risk,
-set `akord.kotlinVersionCheck=false` in `gradle.properties`.
+aKord supports **Kotlin 2.2.0 and later** (every release up to 2.4.21 for aKord 0.9.0). Compiler plugin APIs are not stable, so a
+compiler plugin is built for each Kotlin version, and the Gradle plugin picks the one for your project. With a Kotlin version aKord
+does not support yet, the Gradle plugin stops the build with an error. To try it anyway (such as a new patch release) at your own
+risk, set `akord.kotlinVersionCheck=false` in `gradle.properties`; the compiler plugin for the nearest older version is used.
 
 It works with Kotlin/JVM and Kotlin Multiplatform. The runtime is published for JVM, JS, Wasm (`wasmJs`, `wasmWasi`),
 and Native (`linuxX64`, `linuxArm64`, `mingwX64`, `macosArm64`, `iosArm64`, `iosSimulatorArm64`).
@@ -290,7 +291,8 @@ inspection cannot see. Press Alt+Enter (Option+Enter on macOS) on the warning an
 aKord is not released yet. Things that are known to be missing:
 
 - Publishing to Maven Central and the Gradle Plugin Portal
-- The compiler plugin's own tests run on JVM only. Other targets have been checked by building and testing a sample project
+- The compiler plugin's own tests run on JVM only. Other targets are checked by building and testing `sample/`, a project that uses
+  aKord through the Gradle plugin
 
 ## Contributing
 

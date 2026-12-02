@@ -1,13 +1,16 @@
 # Compiler API notes
 
-The confusing parts of the Kotlin compiler plugin API used in aKord, and the pitfalls hit so far. Target: **Kotlin 2.4.21**.
+The confusing parts of the Kotlin compiler plugin API used in aKord, and the pitfalls hit so far. Written against the primary version,
+**Kotlin 2.4.21**. aKord also supports every release from 2.2.0 on; what differs is in
+[Differences between Kotlin versions](#differences-between-kotlin-versions).
 
 ## Check the API against the real thing
 
 The compiler plugin API is not stable and changes shape between versions. Do not write it from memory or from examples for other
 versions; check the real thing before using it.
 
-- Signatures: `javap -cp ~/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-compiler/2.4.21/*/kotlin-compiler-2.4.21.jar <class name>`
+- Signatures: `javap -cp ~/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-compiler/2.4.21/*/kotlin-compiler-2.4.21.jar <class name>`.
+  Check the same class in the oldest supported version too (`-Pakord.kotlinVersion=2.2.0` downloads it)
 - Examples: the `v2.4.21` tag of the JetBrains/kotlin repository. `plugins/plugin-sandbox/` has examples of checkers and declaration
   generation, and `docs/fir/fir-plugins.md` describes the constraints of each extension point
 
@@ -101,3 +104,56 @@ versions; check the real thing before using it.
 - To add common sources to tests, register an `AdditionalSourceProvider` with `useAdditionalSourceProviders`
 - A default JUnit timeout can be set through Gradle's `systemProperty`. CPU loops do not respond to interrupts, so
   `junit.jupiter.execution.timeout.thread.mode.default=SEPARATE_THREAD` is needed
+
+## Differences between Kotlin versions
+
+The compiler plugin is compiled once per supported Kotlin version (`-Pakord.kotlinVersion`), with this build's own Kotlin but against
+the target version's compiler. The code that differs lives in `compiler-plugin/compat/<first version>/` (and
+`compat-test-fixtures/` for the tests); `compiler-plugin/build.gradle.kts` picks the directory with the greatest version not above the
+target. Common code calls the `Compat…` declarations and never the API that differs.
+
+- The API changes in x.y.0 and x.y.20 releases, not in bugfix releases (x.y.10, x.y.21). Even so, every supported version is built and
+  tested: do not assume a release keeps the API of the one before
+- To find what changed, compile against each version and compare signatures with `javap` (see the top of this file)
+
+What differs, by the version where it changed:
+
+| Since | Change |
+|---|---|
+| 2.2.20 | `KtDiagnosticsContainer` and `registerDiagnosticContainers` (before: renderers registered with `RootDiagnosticRendererFactory.registerFactory`) |
+| 2.2.20 | `CheckerContext.containingDeclarations` holds symbols (before: declarations). Comparing a declaration with a symbol still compiles and is always false, so this broke silently |
+| 2.3.0 | `CompilerPluginRegistrar.pluginId` is abstract (before: absent) |
+| 2.3.0 | `toRegularClassSymbol` gained a context-parameter overload, and a call from a checker becomes ambiguous in 2.3.0 and 2.3.10. aKord looks classes up with `symbolProvider.getClassLikeSymbolByClassId` instead |
+| 2.3.20 | `FirNamedFunction` (before: `FirSimpleFunction`), `IrPluginContext.finderForBuiltins()` (before: `referenceClass` / `referenceFunctions`), `irAnnotation` and `IrAnnotation` (before: annotations are `IrConstructorCall`s from `irCallConstructor`) |
+| 2.3.20 | `DiagnosticReporter.hasErrors` is abstract. The `KtDiagnosticFactoryToRendererMap` constructor is internal; use the `KtDiagnosticFactoryToRendererMap(name) { }` function (from 2.2.20) |
+| 2.4.0 | `getBooleanArgument(name, session)` is gone (use `getBooleanArgument(name)`). `DiagnosticReporter.hasWarningsForWError` is abstract |
+| 2.4.20 | Function checkers are `namedFunctionCheckers` (before: `simpleFunctionCheckers`) |
+
+`ExtensionRegistrarContext` (the receiver of `FirExtensionRegistrar.configurePlugin`) is protected, so version-specific registration
+lives in a base class (`CompatFirExtensionRegistrar`) rather than in an extension function.
+
+Test infrastructure:
+
+| Since | Change |
+|---|---|
+| 2.2.20 | `FirDiagnosticsDirectives.DISABLE_GENERATED_FIR_TAGS` (before: no generated FIR tags) |
+| 2.3.0 | The test generator DSL moved to `org.jetbrains.kotlin.generators.dsl` (before: `org.jetbrains.kotlin.generators`) |
+| 2.4.20 | `AbstractJvmBlackBoxCodegenTestBase(FirParser)` without a type parameter (before: use `AbstractFirBlackBoxCodegenTestBase`) |
+| 2.4.20 | Expected files are `*.diag.txt` / `*.ir.txt` with `line:column` positions (before: `*.fir.diag.txt` / `*.fir.ir.txt` with offsets), and the IR and FIR dumps render some annotation arguments differently |
+| 2.4.20 | Diagnostic tests with only warnings may stop at `FRONTEND` (before: the infrastructure asks to raise `RUN_PIPELINE_TILL` to `BACKEND`; `TestPhaseDirectives.DISABLE_NEXT_PHASE_SUGGESTION` turns that off) |
+
+Because of the last two, expected dumps and `*.diag.txt` are compared on the primary version only, and the other versions run on a copy
+of `testData/` without them. A copy, because the test infrastructure deletes expected files it was not asked to compare (for example
+a `*.fir.txt` when `FIR_DUMP` is off).
+
+The runtime and the test classpath:
+
+- A compiler reads metadata (and klibs) at most one version newer than itself. The runtime is built with the oldest supported Kotlin
+  for this reason, and the plugin tests put the target version's stdlib on the classpath of the compiler under test (with a newer
+  stdlib, even `listOf` fails with `INCOMPATIBLE_CLASS`)
+- `coreLibrariesVersion` cannot lower the stdlib for JS / Wasm targets: the compiler rejects a stdlib klib whose ABI version differs from
+  its own
+- The Kotlin Gradle plugin of 2.2.0 names the ABI check `checkLegacyAbi` and does not add it to `check`
+- Gradle seems to place a build included from a directory inside another build under that build (`project ':akord:akord-runtime'`),
+  and the Kotlin/JS setup of the including build then looks for npm tasks in the outer build's root project. That is why `sample/`
+  uses published artifacts from `build/test-repo` instead of `includeBuild("..")`

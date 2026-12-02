@@ -21,7 +21,7 @@ class AkordIrGenerationExtension : IrGenerationExtension {
     override fun generate(moduleFragment: IrModuleFragment, pluginContext: IrPluginContext) {
         // Functions from runtime. They are declarations of a library the plugin needs in order to work,
         // so look them up on the "builtins" side
-        val finder = pluginContext.finderForBuiltins()
+        val finder = SymbolFinder(pluginContext)
         // If runtime is too old and they are not found, do nothing (if FIR saw rules in use, runtime is always there)
         val ruleRef = finder.findFunctions(AkordNames.RULE_REF).singleOrNull() ?: return
 

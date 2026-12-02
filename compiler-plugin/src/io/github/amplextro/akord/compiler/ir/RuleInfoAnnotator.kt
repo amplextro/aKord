@@ -17,7 +17,6 @@ import io.github.amplextro.akord.compiler.grammar.SingleChar
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
 import org.jetbrains.kotlin.ir.builders.irBoolean
-import org.jetbrains.kotlin.ir.builders.irAnnotation
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.expressions.IrCall
@@ -53,7 +52,7 @@ internal class RuleInfoAnnotator(private val context: IrPluginContext, private v
         for (rule in rules) {
             val call = RuleRef(rule.ruleId(), null)
             val builder = DeclarationIrBuilder(context, rule.symbol)
-            val annotation = builder.irAnnotation(ruleInfo.owner.constructors.single().symbol).apply {
+            val annotation = builder.compatAnnotation(ruleInfo.owner.constructors.single().symbol).apply {
                 arguments[0] = builder.irBoolean(analysis.isNullable(call))
                 arguments[1] = builder.irBoolean(analysis.alwaysSucceeds(call))
             }

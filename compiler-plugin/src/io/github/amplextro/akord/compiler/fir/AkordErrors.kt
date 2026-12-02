@@ -2,7 +2,6 @@ package io.github.amplextro.akord.compiler.fir
 
 import org.jetbrains.kotlin.diagnostics.KtDiagnosticFactoryToRendererMap
 import org.jetbrains.kotlin.diagnostics.KtDiagnosticRenderers.TO_STRING
-import org.jetbrains.kotlin.diagnostics.KtDiagnosticsContainer
 import org.jetbrains.kotlin.diagnostics.SourceElementPositioningStrategies
 import org.jetbrains.kotlin.diagnostics.error0
 import org.jetbrains.kotlin.diagnostics.error1
@@ -13,7 +12,7 @@ import org.jetbrains.kotlin.diagnostics.warning0
 import org.jetbrains.kotlin.diagnostics.warning3
 import org.jetbrains.kotlin.psi.KtElement
 
-internal object AkordErrors : KtDiagnosticsContainer() {
+internal object AkordErrors : CompatDiagnosticsContainer() {
     // Definition of the object
     val NOT_AN_OBJECT by error0<KtElement>(SourceElementPositioningStrategies.DECLARATION_NAME)
     val GRAMMAR_AND_RULESET by error0<KtElement>(SourceElementPositioningStrategies.DECLARATION_NAME)
@@ -55,90 +54,92 @@ internal object AkordErrors : KtDiagnosticsContainer() {
 
     // Messages with arguments go through MessageFormat, so a single quote is written as ''
     object Renderers : BaseDiagnosticRendererFactory() {
-        override val MAP: KtDiagnosticFactoryToRendererMap by KtDiagnosticFactoryToRendererMap("Akord") {
-            it.put(NOT_AN_OBJECT, "@Grammar and @Ruleset can only be applied to objects.")
-            it.put(GRAMMAR_AND_RULESET, "An object cannot be both a @Grammar and a @Ruleset.")
-            it.put(MISSING_START_RULE, "A grammar needs exactly one rule marked with @Start.")
-            it.put(MULTIPLE_START_RULES, "A grammar needs exactly one rule marked with @Start, but several were found.")
-            it.put(START_IN_RULESET, "A ruleset has no entry point, so @Start is not allowed here.")
-            it.put(
+        override val MAP: KtDiagnosticFactoryToRendererMap by akordRendererMap { it.putAll() }
+
+        private fun KtDiagnosticFactoryToRendererMap.putAll() {
+            put(NOT_AN_OBJECT, "@Grammar and @Ruleset can only be applied to objects.")
+            put(GRAMMAR_AND_RULESET, "An object cannot be both a @Grammar and a @Ruleset.")
+            put(MISSING_START_RULE, "A grammar needs exactly one rule marked with @Start.")
+            put(MULTIPLE_START_RULES, "A grammar needs exactly one rule marked with @Start, but several were found.")
+            put(START_IN_RULESET, "A ruleset has no entry point, so @Start is not allowed here.")
+            put(
                 MATCHES_IS_GENERATED,
                 "'matches' is reserved in a grammar: aKord generates 'matches(input: CharSequence)' from the @Start rule.",
             )
-            it.put(
+            put(
                 MATCH_ENTIRE_IS_GENERATED,
                 "'matchEntire' is reserved in a grammar: aKord generates 'matchEntire(input: CharSequence)' when the grammar declares 'interface Match'.",
             )
-            it.put(INVALID_MATCH_DECLARATION, "Invalid Match declaration: {0}.", TO_STRING)
-            it.put(
+            put(INVALID_MATCH_DECLARATION, "Invalid Match declaration: {0}.", TO_STRING)
+            put(
                 UNKNOWN_CAPTURE,
                 "''{0}'' is not a rule of this grammar. A property of Match must have the name of a rule declared in the same grammar.",
                 TO_STRING,
             )
-            it.put(
+            put(
                 INVALID_CAPTURE_TYPE,
                 "A property of Match must be String, String? or List<String>, or the same with the Match of another grammar instead of String.",
             )
-            it.put(
+            put(
                 INVALID_NESTED_CAPTURE,
                 "To capture ''{0}'' as the Match of ''{1}'', the body of rule ''{0}'' must be just a call to the @Start rule of ''{1}''.",
                 TO_STRING,
                 TO_STRING,
             )
-            it.put(
+            put(
                 CAPTURE_TYPE_TOO_NARROW,
                 "Rule ''{0}'' matches {1}, so declare it as {2}.",
                 TO_STRING,
                 TO_STRING,
                 TO_STRING,
             )
-            it.put(
+            put(
                 CAPTURE_TYPE_TOO_WIDE,
                 "Rule ''{0}'' matches {1}, so it can be declared as {2}.",
                 TO_STRING,
                 TO_STRING,
                 TO_STRING,
             )
-            it.put(
+            put(
                 NESTED_CAPTURE_FROM_LIBRARY,
                 "Cannot capture the Match of ''{0}'': the library was compiled with an older version of aKord that does not record its captures.",
                 TO_STRING,
             )
-            it.put(INVALID_RULE_DECLARATION, "Invalid rule declaration: {0}.", TO_STRING)
-            it.put(
+            put(INVALID_RULE_DECLARATION, "Invalid rule declaration: {0}.", TO_STRING)
+            put(
                 UNSUPPORTED_GRAMMAR_EXPRESSION,
                 "Only grammar DSL calls and calls to rules are allowed in a rule body.",
             )
-            it.put(
+            put(
                 NON_LITERAL_ARGUMENT,
                 "Arguments of 'lit' and 'charIn' must be literals, like lit('a'), lit(\"ab\") or charIn('0'..'9').",
             )
-            it.put(
+            put(
                 INVALID_REPEAT_COUNT,
                 "A repeat count must be a positive integer literal or a range of non-negative integer literals like 2..4.",
             )
-            it.put(
+            put(
                 EMPTY_CHAR_RANGE,
                 "This range is empty, so it never matches anything. Did you mean ''{0}''..''{1}''?",
                 TO_STRING,
                 TO_STRING,
             )
-            it.put(
+            put(
                 INACCESSIBLE_RULE,
                 "Rule ''{0}'' is internal to grammar ''{1}''. Only the @Start rule of a grammar can be used from outside.",
                 TO_STRING,
                 TO_STRING,
             )
-            it.put(RULE_FROM_LIBRARY, "Rules from compiled libraries are not supported yet.")
-            it.put(LEFT_RECURSION, "Left recursion: {0}. This call is reached without consuming any input.", TO_STRING)
-            it.put(
+            put(RULE_FROM_LIBRARY, "Rules from compiled libraries are not supported yet.")
+            put(LEFT_RECURSION, "Left recursion: {0}. This call is reached without consuming any input.", TO_STRING)
+            put(
                 NULLABLE_REPETITION,
                 "This expression can match the empty string, so repeating it would never terminate.",
             )
-            it.put(UNREACHABLE_RULE, "This rule is never used: it cannot be reached from the @Start rule.")
-            it.put(MEMOIZE_ON_NON_RULE, "@Memoize can only be applied to a rule: a function returning Rule in a @Grammar or @Ruleset object.")
-            it.put(REDUNDANT_MEMOIZE, "This rule is already memoized: the enclosing object is declared with memoize = true.")
-            it.put(
+            put(UNREACHABLE_RULE, "This rule is never used: it cannot be reached from the @Start rule.")
+            put(MEMOIZE_ON_NON_RULE, "@Memoize can only be applied to a rule: a function returning Rule in a @Grammar or @Ruleset object.")
+            put(REDUNDANT_MEMOIZE, "This rule is already memoized: the enclosing object is declared with memoize = true.")
+            put(
                 UNREACHABLE_ALTERNATIVE,
                 "This alternative is never chosen: an earlier alternative always succeeds wherever this one would, " +
                     "and a choice takes the first alternative that succeeds.",

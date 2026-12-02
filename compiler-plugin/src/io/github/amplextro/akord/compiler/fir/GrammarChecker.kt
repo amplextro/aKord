@@ -8,7 +8,6 @@ import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirRegularClassChecker
 import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
-import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
 import org.jetbrains.kotlin.fir.declarations.hasAnnotation
 import org.jetbrains.kotlin.name.CallableId
@@ -85,7 +84,7 @@ internal object GrammarChecker : FirRegularClassChecker(MppCheckerKind.Common) {
     @OptIn(DirectDeclarationsAccess::class)
     context(context: CheckerContext, reporter: DiagnosticReporter)
     private fun checkGeneratedNamesNotDeclared(declaration: FirRegularClass) {
-        for (function in declaration.declarations.filterIsInstance<FirNamedFunction>()) {
+        for (function in declaration.declarations.filterIsInstance<CompatNamedFunction>()) {
             when (function.name) {
                 MatchesGenerator.MATCHES_NAME -> reporter.reportOn(function.source, AkordErrors.MATCHES_IS_GENERATED)
                 MatchesGenerator.MATCH_ENTIRE_NAME -> reporter.reportOn(function.source, AkordErrors.MATCH_ENTIRE_IS_GENERATED)

@@ -5,7 +5,8 @@ updates:
     schedule:
       interval: weekly
     groups:
-      # A new Kotlin version usually needs changes to the compiler plugin, so it gets its own pull request.
+      # A new Kotlin version usually needs changes to the compiler plugin, so it gets its own pull request. Its build fails until the
+      # version is also added to akord.kotlinVersions in gradle.properties (see docs/architecture.md, "Kotlin versions").
       # Groups are matched in order, so this has to come before the catch-all group below
       kotlin:
         patterns:

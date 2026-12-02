@@ -1,20 +1,64 @@
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.buildconfig)
     alias(libs.plugins.gradle.java.test.fixtures)
     alias(libs.plugins.gradle.idea)
+    `maven-publish`
 }
 
 val testDataDir = layout.projectDirectory.dir("testData")
 val testGenDirectory = layout.buildDirectory.dir("test-gen")
 
+// The compiler plugin is built and tested once per supported Kotlin version (akord.kotlinVersions in gradle.properties).
+// -Pakord.kotlinVersion=2.2.0 selects the version; the default is the primary version (the Kotlin this build uses).
+// This build's own Kotlin compiles every variant: the plugin jar is loaded by the target compiler, which does not read its metadata
+val primaryKotlin: String = libs.versions.kotlin.get()
+val supportedKotlin: List<String> = providers.gradleProperty("akord.kotlinVersions").get().split(",").map { it.trim() }
+val targetKotlin: String = providers.gradleProperty("akord.kotlinVersion").getOrElse(primaryKotlin)
+check(targetKotlin in supportedKotlin) { "Kotlin $targetKotlin is not in akord.kotlinVersions: $supportedKotlin" }
+check(supportedKotlin.last() == primaryKotlin) { "The last of akord.kotlinVersions must be the primary version $primaryKotlin" }
+
+// The compiler API changes between Kotlin releases (in x.y.0 and x.y.20, not in bugfix releases). compat/k2_3_20 holds the code
+// for 2.3.20 up to (not including) the next directory's version, and so on. compat-test-fixtures/ does the same for the tests
+fun versionParts(version: String): List<Int> = version.split(".").map { it.toInt() }
+val versionOrder = compareBy<List<Int>>({ it[0] }, { it[1] }, { it[2] })
+// Other code relies on the order too (the oldest version is the first; the Gradle plugin falls back to the nearest older one)
+check(supportedKotlin.zipWithNext().all { (a, b) -> versionOrder.compare(versionParts(a), versionParts(b)) < 0 }) {
+    "akord.kotlinVersions must be in ascending order: $supportedKotlin"
+}
+val compatVersions: Map<String, List<Int>> = file("compat").listFiles()!!
+    .filter { it.isDirectory && it.name.matches(Regex("""k\d+_\d+_\d+""")) }
+    .associate { it.name to versionParts(it.name.removePrefix("k").replace('_', '.')) }
+val compat: String = compatVersions.filterValues { versionOrder.compare(it, versionParts(targetKotlin)) <= 0 }
+    .entries.maxWithOrNull(compareBy(versionOrder) { it.value })?.key
+    ?: error("No compat directory for Kotlin $targetKotlin in compiler-plugin/compat")
+
+// Expected FIR / IR dumps and the full diagnostic text (*.diag.txt) are pinned for the primary version only: their format changes
+// between Kotlin versions. Other versions run on a copy of testData without those files, so they check behavior (box and
+// differential tests) and the diagnostic markers. A copy, because the test infrastructure deletes expected files it was not
+// asked to compare
+val isPrimaryKotlin = targetKotlin == primaryKotlin
+val testDataCopy = tasks.register<Sync>("copyTestDataWithoutDumps") {
+    from(testDataDir) {
+        exclude("**/*.fir.txt", "**/*.ir.txt", "**/*.diag.txt")
+    }
+    into(layout.buildDirectory.dir("testData-$targetKotlin"))
+}
+val testDataForRun: Provider<Directory> =
+    if (isPrimaryKotlin) provider { testDataDir } else testDataCopy.flatMap { layout.buildDirectory.dir("testData-$targetKotlin") }
+
+// The published artifact of each variant is <Kotlin version>-<aKord version>, and the Gradle plugin picks the one matching the project
+version = "$targetKotlin-$version"
+
 sourceSets {
     main {
-        java.setSrcDirs(listOf("src"))
+        java.setSrcDirs(listOf("src", "compat/$compat"))
         resources.setSrcDirs(listOf("resources"))
     }
     testFixtures {
-        java.setSrcDirs(listOf("test-fixtures"))
+        java.setSrcDirs(listOf("test-fixtures", "compat-test-fixtures/$compat"))
     }
     test {
         java.setSrcDirs(listOf("test", testGenDirectory))
@@ -37,22 +81,20 @@ val annotationsJvmRuntimeClasspath = configurations.resolvable("annotationsJvmRu
 }
 
 dependencies {
-    compileOnly(libs.kotlin.compiler)
+    compileOnly("org.jetbrains.kotlin:kotlin-compiler:$targetKotlin")
 
-    testFixturesApi(libs.kotlin.test.junit5)
-    testFixturesApi(libs.kotlin.test.framework)
-    testFixturesApi(libs.kotlin.compiler)
+    testFixturesApi("org.jetbrains.kotlin:kotlin-test-junit5:$targetKotlin")
+    testFixturesApi("org.jetbrains.kotlin:kotlin-compiler-internal-test-framework:$targetKotlin")
+    testFixturesApi("org.jetbrains.kotlin:kotlin-compiler:$targetKotlin")
     testFixturesRuntimeOnly(libs.junit)
 
-    annotationsRuntimeClasspath(project(":akord-runtime"))
+    annotationsRuntimeClasspath("${rootProject.group}:akord-runtime:${rootProject.version}")
 
     // Dependencies needed to run the Kotlin compiler's test infrastructure
-    testArtifacts(libs.kotlin.stdlib)
-    testArtifacts(libs.kotlin.stdlib.jdk8)
-    testArtifacts(libs.kotlin.reflect)
-    testArtifacts(libs.kotlin.test)
-    testArtifacts(libs.kotlin.script.runtime)
-    testArtifacts(libs.kotlin.annotations.jvm)
+    // The compiler under test reads these, so they match its version (a compiler reads metadata at most one version newer than itself)
+    for (name in listOf("kotlin-stdlib", "kotlin-stdlib-jdk8", "kotlin-reflect", "kotlin-test", "kotlin-script-runtime", "kotlin-annotations-jvm")) {
+        testArtifacts("org.jetbrains.kotlin:$name:$targetKotlin")
+    }
 }
 
 buildConfig {
@@ -87,6 +129,9 @@ tasks.test {
         systemProperty("kotlin.test.update.test.data", "true")
     }
 
+    // See testDataForRun
+    systemProperty("akord.test.primary", isPrimaryKotlin)
+
     systemProperty("idea.ignore.disabled.plugins", "true")
     systemProperty("idea.home.path", rootDir)
 
@@ -98,14 +143,18 @@ tasks.test {
 }
 
 kotlin {
+    // The plugin runs inside the target compiler, with that compiler's stdlib
+    coreLibrariesVersion = targetKotlin
     compilerOptions {
+        apiVersion.set(KotlinVersion.fromVersion(targetKotlin.substringBeforeLast('.')))
         optIn.add("org.jetbrains.kotlin.compiler.plugin.ExperimentalCompilerApi")
         optIn.add("org.jetbrains.kotlin.ir.symbols.UnsafeDuringIrConstructionAPI")
     }
 }
 
 val generateTests = tasks.register<JavaExec>("generateTests") {
-    inputs.dir(testDataDir)
+    if (!isPrimaryKotlin) dependsOn(testDataCopy)
+    inputs.dir(testDataForRun)
         .withPropertyName("testData")
         .withPathSensitivity(PathSensitivity.RELATIVE)
     outputs.dir(testGenDirectory)
@@ -117,7 +166,7 @@ val generateTests = tasks.register<JavaExec>("generateTests") {
     args(
         listOf(
             testGenDirectory.get().asFile.absolutePath,
-            testDataDir.asFile.absolutePath,
+            testDataForRun.get().asFile.absolutePath,
         )
     )
 }
@@ -132,4 +181,24 @@ fun Test.setLibraryProperty(propName: String, jarName: String) {
         ?.absolutePath
         ?: return
     systemProperty(propName, path)
+}
+
+publishing {
+    publications {
+        create<MavenPublication>("maven") {
+            from(components["java"])
+        }
+    }
+    repositories {
+        // A local repository for sample/, which uses the published artifacts the way users do
+        maven(rootProject.layout.buildDirectory.dir("test-repo")) {
+            name = "test"
+        }
+    }
+}
+
+// The test fixtures are not part of the published plugin
+(components["java"] as AdhocComponentWithVariants).apply {
+    withVariantsFromConfiguration(configurations["testFixturesApiElements"]) { skip() }
+    withVariantsFromConfiguration(configurations["testFixturesRuntimeElements"]) { skip() }
 }

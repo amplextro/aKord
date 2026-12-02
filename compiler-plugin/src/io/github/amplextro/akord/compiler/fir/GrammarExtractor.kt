@@ -22,10 +22,8 @@ import org.jetbrains.kotlin.fir.moduleData
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.containingClassLookupTag
 import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
-import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
 import org.jetbrains.kotlin.fir.declarations.getAnnotationByClassId
-import org.jetbrains.kotlin.fir.declarations.getBooleanArgument
 import org.jetbrains.kotlin.fir.declarations.hasAnnotation
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
@@ -73,8 +71,8 @@ internal class GrammarExtractor(private val session: FirSession, private val own
     // We want to read bodies (expressions), so walk the FIR declarations directly instead of going through symbols.
     // TODO: In the IDE there is apparently no guarantee that other functions' bodies are resolved. Check later (KT-75498)
     @OptIn(DirectDeclarationsAccess::class)
-    val ruleFunctions: List<FirNamedFunction> = ownClass.declarations
-        .filterIsInstance<FirNamedFunction>()
+    val ruleFunctions: List<CompatNamedFunction> = ownClass.declarations
+        .filterIsInstance<CompatNamedFunction>()
         .filter { it.symbol.returnsRule() || it.hasAnnotation(AkordNames.START, session) }
 
     /** Rules of other objects found during conversion. Their bodies are read later. */
@@ -110,7 +108,7 @@ internal class GrammarExtractor(private val session: FirSession, private val own
     }
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
-    private fun extractRule(function: FirNamedFunction, isOwn: Boolean): RuleDef? {
+    private fun extractRule(function: CompatNamedFunction, isOwn: Boolean): RuleDef? {
         if (!function.symbol.returnsRule()) {
             // Annotated with @Start but does not return Rule
             reporter.reportOn(function.source, AkordErrors.INVALID_RULE_DECLARATION, "a rule must return Rule")
@@ -259,8 +257,8 @@ internal class GrammarExtractor(private val session: FirSession, private val own
 
     private fun readRuleInfo(symbol: FirNamedFunctionSymbol, source: KtSourceElement?): LibraryRuleBody? {
         val annotation = symbol.getAnnotationByClassId(AkordNames.RULE_INFO, session) ?: return null
-        val nullable = annotation.getBooleanArgument(Name.identifier("nullable")) ?: return null
-        val alwaysSucceeds = annotation.getBooleanArgument(Name.identifier("alwaysSucceeds")) ?: return null
+        val nullable = annotation.booleanArgument(Name.identifier("nullable"), session) ?: return null
+        val alwaysSucceeds = annotation.booleanArgument(Name.identifier("alwaysSucceeds"), session) ?: return null
         return LibraryRuleBody(nullable, alwaysSucceeds, source)
     }
 
@@ -291,12 +289,9 @@ internal val FirSession.compilesSharedSourceSet: Boolean
     get() = moduleData.platform.isMultiPlatform()
 
 /** A reporter that discards diagnostics and only remembers whether anything was reported. */
-private class SilentReporter : DiagnosticReporter() {
+private class SilentReporter : CompatDiagnosticReporter() {
     var reported = false
         private set
-
-    override val hasErrors: Boolean get() = false
-    override val hasWarningsForWError: Boolean get() = false
 
     override fun report(diagnostic: KtDiagnostic?, context: DiagnosticContext) {
         reported = true

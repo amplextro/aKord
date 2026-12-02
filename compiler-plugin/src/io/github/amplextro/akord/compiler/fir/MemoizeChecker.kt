@@ -5,9 +5,7 @@ import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirDeclarationChecker
-import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.declarations.getAnnotationByClassId
-import org.jetbrains.kotlin.fir.declarations.getBooleanArgument
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.name.Name
 
@@ -17,9 +15,9 @@ import org.jetbrains.kotlin.name.Name
  * - Error on a function that is not a rule (outside `@Grammar` / `@Ruleset`, or not returning `Rule`). There is nothing to memoize
  * - Warning on a rule inside a `memoize = true` grammar. It is already memoized, so it has no effect
  */
-internal object MemoizeChecker : FirDeclarationChecker<FirNamedFunction>(MppCheckerKind.Common) {
+internal object MemoizeChecker : FirDeclarationChecker<CompatNamedFunction>(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
-    override fun check(declaration: FirNamedFunction) {
+    override fun check(declaration: CompatNamedFunction) {
         val session = context.session
         val memoize = declaration.getAnnotationByClassId(AkordNames.MEMOIZE, session) ?: return
         val container = declaration.symbol.ruleContainer(session)
@@ -37,6 +35,6 @@ internal object MemoizeChecker : FirDeclarationChecker<FirNamedFunction>(MppChec
             ?: getAnnotationByClassId(AkordNames.RULESET, context.session)
             ?: return false
         // false when omitted (default values do not appear in the argument mapping)
-        return annotation.getBooleanArgument(Name.identifier("memoize")) == true
+        return annotation.booleanArgument(Name.identifier("memoize"), context.session) == true
     }
 }

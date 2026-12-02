@@ -12,9 +12,11 @@ permissions:
   contents: read
 
 env:
-  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -Dorg.gradle.daemon=false -Dkotlin.incremental=false"
+  # -Dorg.gradle.jvmargs overrides gradle.properties (also sample/gradle.properties), so it includes the Metaspace the sample needs
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs='-Xmx4g -XX:MaxMetaspaceSize=1g' -Dorg.gradle.daemon=false -Dkotlin.incremental=false"
 
 jobs:
+  # Everything on the primary Kotlin version
   build:
     # runtime has only common code, so Linux is enough (Apple targets are only compiled; their tests do not run)
     runs-on: ubuntu-latest
@@ -33,6 +35,73 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: success() || failure()
         with:
-          name: test-results
+          name: test-results-primary
           path: '**/build/test-results/**/TEST-*.xml'
+          retention-days: 1
+
+  # The other supported Kotlin versions, from akord.kotlinVersions in gradle.properties (the last one is the primary version)
+  kotlin-versions:
+    runs-on: ubuntu-latest
+    outputs:
+      versions: ${{ steps.versions.outputs.versions }}
+      sample: ${{ steps.versions.outputs.sample }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: versions
+        run: |
+          all=$(sed -n 's/^akord.kotlinVersions=//p' gradle.properties | jq -Rc 'split(",")')
+          echo "versions=$(echo "$all" | jq -c '.[:-1]')" >> "$GITHUB_OUTPUT"
+          echo "sample=$(echo "$all" | jq -c '[first, last]')" >> "$GITHUB_OUTPUT"
+
+  compiler-plugin:
+    name: compiler-plugin (Kotlin ${{ matrix.kotlin }})
+    needs: kotlin-versions
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        kotlin: ${{ fromJSON(needs.kotlin-versions.outputs.versions) }}
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: 'zulu'
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+      - run: ./gradlew :akord-compiler-plugin:test -Pakord.kotlinVersion=${{ matrix.kotlin }}
+
+      - uses: actions/upload-artifact@v7
+        if: success() || failure()
+        with:
+          name: test-results-kotlin-${{ matrix.kotlin }}
+          path: '**/build/test-results/**/TEST-*.xml'
+          retention-days: 1
+
+  # sample/ uses the published artifacts the way users do (through the Gradle plugin, with a library module), on the oldest and the
+  # primary version. This catches problems the plugin tests cannot see, such as the runtime raising the project's stdlib version
+  sample:
+    name: sample (Kotlin ${{ matrix.kotlin }})
+    needs: kotlin-versions
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        kotlin: ${{ fromJSON(needs.kotlin-versions.outputs.sample) }}
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: 'zulu'
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+      - run: ./gradlew publishToTestRepo -Pakord.kotlinVersion=${{ matrix.kotlin }}
+      - run: ./gradlew -p sample build --continue -Pakord.kotlinVersion=${{ matrix.kotlin }}
+
+      - uses: actions/upload-artifact@v7
+        if: success() || failure()
+        with:
+          name: test-results-sample-${{ matrix.kotlin }}
+          path: 'sample/**/build/test-results/**/TEST-*.xml'
           retention-days: 1

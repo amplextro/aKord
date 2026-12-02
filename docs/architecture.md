@@ -7,9 +7,10 @@ How aKord works inside. For usage, see the [README](../README.md); for the reaso
 
 | Module | Contents |
 |---|---|
-| `runtime` | Annotations (`@Grammar` `@Ruleset` `@Start` `@Memoize`), the DSL (`Rule` and functions such as `lit`), the interpreter for `Rule` values, and the API used only by generated code |
-| `compiler-plugin` | The compiler plugin itself (K2 / FIR and IR) |
-| `gradle-plugin` | Applies the plugin from Gradle and adds the runtime as a dependency |
+| `runtime` | Annotations (`@Grammar` `@Ruleset` `@Start` `@Memoize`), the DSL (`Rule` and functions such as `lit`), the interpreter for `Rule` values, and the API used only by generated code. A separate Gradle build, built with the oldest supported Kotlin |
+| `compiler-plugin` | The compiler plugin itself (K2 / FIR and IR). Built once per supported Kotlin version |
+| `gradle-plugin` | Applies the plugin from Gradle: picks the compiler plugin for the project's Kotlin version and adds the runtime as a dependency |
+| `sample` | A project that uses the published artifacts the way users do (a library module and an app module). Integration test |
 
 ### Files
 
@@ -44,9 +45,12 @@ compiler-plugin/
       MatchEntireGenerator.kt    Body of matchEntire and Match$Impl (an implementation class that exists only in IR). It also creates
                                  other grammars' Match$Impl, so it prepares all classes first and then fills in the getters (2 passes)
       LazyRuleCallTransformer.kt Rule calls inside rule bodies → ruleRef { ... }
+  compat/<first version>/      Code for the compiler API that differs between Kotlin versions (see "Kotlin versions" below)
   testData/                    Test data (see below)
   test-fixtures/               Test infrastructure
+  compat-test-fixtures/<first version>/  The same for the test infrastructure
 gradle-plugin/                 The plugin applied from Gradle
+sample/                        Integration test: grammars (a library) and app, built from build/test-repo
 ```
 
 ### Source layout
@@ -54,7 +58,9 @@ gradle-plugin/                 The plugin applied from Gradle
 Some parts differ from a usual Gradle layout.
 
 - `runtime` is Kotlin Multiplatform (JVM, JS, Wasm, Native). All code lives in `runtime/src/commonMain/kotlin/`.
-  `explicitApi()` is enabled, so public declarations need an explicit `public`
+  `explicitApi()` is enabled, so public declarations need an explicit `public`.
+  It is a separate build (`runtime/settings.gradle.kts`) included by the root build, because it uses another Kotlin version: the first
+  of `akord.kotlinVersions` in `gradle.properties`. Its tasks are still `:akord-runtime:…`
 - `compiler-plugin` uses `src/` (main), `test-fixtures/`, and `testData/` (test resources) directly as source directories.
   There is no `src/main/kotlin`
 - Test classes are generated into `build/test-gen` before `compileTestKotlin` by the `generateTests` task (`GenerateTests.kt` scans
@@ -140,15 +146,38 @@ otherwise the "has annotations" flag in Kotlin metadata is not set and the consu
 When a `$match` is not found (compiled with another version of aKord), only that rule falls back to the interpreter with
 `Lib.rule().matchAt(input, pos)`.
 
+## Kotlin versions
+
+`akord.kotlinVersions` in `gradle.properties` lists the supported Kotlin versions; the last is the primary version, the Kotlin the root
+build itself uses (`gradle/libs.versions.toml`).
+
+- **compiler-plugin** is built for one version at a time: `-Pakord.kotlinVersion=2.2.0` (the default is the primary version). That
+  switches the `kotlin-compiler` it compiles against, the test infrastructure and the stdlib given to the compiler under test, and the
+  `compat/` directory. The published version is `<Kotlin version>-<aKord version>`
+- **compat directories** are named after the first Kotlin version they apply to (`k2_3_20` = 2.3.20 up to the next directory).
+  `build.gradle.kts` picks the one with the greatest version not above the target. Common code calls `Compat…` declarations
+  (`CompatNamedFunction`, `SymbolFinder`, `compatAnnotation`, `CompatFirExtensionRegistrar`, …). What differs is listed in
+  [compiler-notes.md](compiler-notes.md#differences-between-kotlin-versions)
+- **gradle-plugin** reads the project's Kotlin version from the Kotlin Gradle plugin and asks for the compiler plugin artifact of that
+  version. The list of versions is compiled into it (`BuildConfig.KOTLIN_VERSIONS`)
+- **runtime** is built with the oldest version, so that every supported compiler can read it and it never raises a project's stdlib
+
+To support a new Kotlin version: add it to `akord.kotlinVersions` (and bump `kotlin` in `gradle/libs.versions.toml` if it becomes the
+primary version), run the plugin tests with `-Pakord.kotlinVersion=<version>`, and add a `compat/` directory if the API changed.
+When the primary version changes, regenerate the dumps and `.diag.txt` with `-PupdateTestData` (they are pinned to the primary
+version) and check the diff by eye.
+
 ## Tests
 
 ```sh
 ./gradlew build                                         # build everything and run the tests
-./gradlew :akord-compiler-plugin:test                   # plugin tests (diagnostic, box, differential)
+./gradlew :akord-compiler-plugin:test                   # plugin tests (diagnostic, box, differential) on the primary Kotlin version
+./gradlew :akord-compiler-plugin:test -Pakord.kotlinVersion=2.2.0  # the same on another supported Kotlin version
 ./gradlew :akord-compiler-plugin:test --tests "*JvmDiagnosticTestGenerated.testLeftRecursion"
 ./gradlew :akord-runtime:jvmTest                        # runtime tests (JVM)
 ./gradlew :akord-runtime:allTests                       # runtime tests (every target this host can run)
-./gradlew :akord-runtime:updateKotlinAbi                # update the runtime's public API dump (runtime/api/)
+./gradlew :akord-runtime:updateLegacyAbi                # update the runtime's public API dump (runtime/api/)
+./gradlew publishToTestRepo && ./gradlew -p sample build  # integration test (add -Pakord.kotlinVersion=… to both for another version)
 ./gradlew :akord-compiler-plugin:test -PupdateTestData  # overwrite expected output with the actual output
 ```
 
@@ -175,12 +204,22 @@ Writing test data:
 - `// MODULE: lib` / `// MODULE: main(lib)` writes multi-module tests. The dependency is treated as already compiled with the plugin
 - The README examples are pinned by `testData/box/readme.kt` and `testData/diagnostics/readme.kt`. Update them when the README changes
 - Always check by eye that expected output rewritten by `-PupdateTestData` (markers, `.diag.txt`, dumps) is what you intended.
-  A run that rewrites expected output is reported as failed, so also check that a normal run passes afterwards
+  A run that rewrites expected output is reported as failed, so also check that a normal run passes afterwards.
+  Rewrite expected output on the primary version only
+- Dumps (`.fir.txt`, `.ir.txt`) and `.diag.txt` are compared on the primary Kotlin version only; their format changes between versions.
+  With `-Pakord.kotlinVersion`, the tests run on a copy of `testData/` without them (`build/testData-<version>/`), and check behavior
+  and the diagnostic markers
 - Plugin tests have a time limit (2 minutes by default, override with `-PtestTimeout=10s`). The JUnit settings run them on a separate
   thread, so that a generated-code bug that never terminates still comes back as a failure
-- KMP shared source sets (`compileCommonMainKotlinMetadata`) cannot be reproduced in the plugin's test infrastructure. Check changes
-  that affect them by building a KMP project
+- KMP shared source sets (`compileCommonMainKotlinMetadata`) cannot be reproduced in the plugin's test infrastructure. `sample/`
+  builds them (its modules are KMP)
 
-CI (`.github/workflows/build.yml`) runs `./gradlew build --continue` on Linux (ubuntu-latest) with JDK 21.
+CI (`.github/workflows/build.yml`) runs on Linux (ubuntu-latest) with JDK 21:
+
+- `build`: `./gradlew build --continue` on the primary Kotlin version (the plugin tests, the runtime tests, the ABI check)
+- `compiler-plugin (Kotlin …)`: the plugin tests on each of the other supported versions
+- `sample (Kotlin …)`: `publishToTestRepo` and the sample build, on the oldest and the primary version
+
 Runtime tests run on the targets that run on Linux (jvm, js, wasmJs, wasmWasi, linuxX64). mingwX64 and the Apple targets are only
 compiled. The runtime has only common code, so there is no macOS job for testing the Apple targets.
+`test-report.yml` turns the test results of all jobs into one check.

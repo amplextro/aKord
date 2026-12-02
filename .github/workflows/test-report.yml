@@ -19,11 +19,12 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # The artifact is missing when the build failed before any test ran
+      # One artifact per job (the primary build and each Kotlin version). An artifact is missing when its job failed before
+      # any test ran
       - uses: actions/download-artifact@v8
         continue-on-error: true
         with:
-          name: test-results
+          pattern: test-results-*
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ github.token }}
 

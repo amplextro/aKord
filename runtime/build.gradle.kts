@@ -1,18 +1,26 @@
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 
 plugins {
-    alias(libs.plugins.kotlin.multiplatform)
+    kotlin("multiplatform")
+    `maven-publish`
 }
+
+// The same group and version as the root build (version: akord.version in ../gradle.properties)
+group = "io.github.amplextro.akord"
+version = Properties().apply { file("../gradle.properties").inputStream().use(::load) }.getProperty("akord.version")
 
 kotlin {
     explicitApi()
 
     // Catch public API changes in CI. `@AkordInternalApi` declarations are included too, because generated code already compiled into
     // other libraries calls them.
-    // When changing them on purpose, update the dump in runtime/api/ with `./gradlew :akord-runtime:updateKotlinAbi`
+    // When changing them on purpose, update the dump in runtime/api/ with `./gradlew :akord-runtime:updateLegacyAbi`
     @OptIn(ExperimentalAbiValidation::class)
-    abiValidation()
+    abiValidation {
+        enabled.set(true)
+    }
 
     jvm()
     js {
@@ -36,7 +44,21 @@ kotlin {
 
     sourceSets {
         commonTest.dependencies {
-            implementation(libs.kotlin.test)
+            implementation(kotlin("test"))
+        }
+    }
+}
+
+// In the Kotlin Gradle plugin of the oldest supported version, the ABI check is named checkLegacyAbi and is not part of check
+tasks.named("check") {
+    dependsOn("checkLegacyAbi")
+}
+
+publishing {
+    repositories {
+        // A local repository (in the root build's build directory) for sample/, which uses the published artifacts the way users do
+        maven(file("../build/test-repo")) {
+            name = "test"
         }
     }
 }
