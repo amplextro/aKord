@@ -2,6 +2,8 @@ import java.util.Properties
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
+import org.jetbrains.kotlin.gradle.targets.js.yarn.YarnPlugin
+import org.jetbrains.kotlin.gradle.targets.js.yarn.YarnRootExtension
 
 plugins {
     kotlin("multiplatform")
@@ -67,4 +69,10 @@ publishing {
             name = "test"
         }
     }
+}
+
+// The JS tests run on mocha, whose version comes with the Kotlin Gradle plugin of the oldest supported Kotlin. Its dependency
+// serialize-javascript 6.x has known vulnerabilities (GHSA-5c6j-r48x-rmvq and others), so pin a fixed version
+plugins.withType<YarnPlugin> {
+    the<YarnRootExtension>().resolution("serialize-javascript", "^7.1.3")
 }
