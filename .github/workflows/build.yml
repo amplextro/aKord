@@ -1,13 +1,15 @@
+# The name is referenced by test-report.yml
+name: build
+
 on:
   pull_request: {}
   push:
     branches:
       - master
 
-# action-junit-report needs checks: write to create a check from the test results. Everything else is read-only
+# Read-only. Pull requests from forks get a read-only token anyway, so the test report is published by test-report.yml
 permissions:
   contents: read
-  checks: write
 
 env:
   GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -Dorg.gradle.daemon=false -Dkotlin.incremental=false"
@@ -28,7 +30,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
       - run: ./gradlew build --continue
 
-      - uses: mikepenz/action-junit-report@v6
+      - uses: actions/upload-artifact@v7
         if: success() || failure()
         with:
-          report_paths: '**/build/test-results/**/TEST-*.xml'
+          name: test-results
+          path: '**/build/test-results/**/TEST-*.xml'
+          retention-days: 1

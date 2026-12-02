@@ -1,0 +1,33 @@
+# Publishes the test results of the build workflow as a check.
+# Creating a check needs checks: write, which pull requests from forks never get in the build workflow itself.
+# workflow_run runs in this repository's context with the token below. It only reads the uploaded XML and never checks out
+# or runs code from the pull request
+name: test report
+
+on:
+  workflow_run:
+    workflows: [ build ]
+    types: [ completed ]
+
+permissions:
+  actions: read
+  checks: write
+
+jobs:
+  report:
+    if: github.event.workflow_run.conclusion != 'cancelled'
+    runs-on: ubuntu-latest
+
+    steps:
+      # The artifact is missing when the build failed before any test ran
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: test-results
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - uses: mikepenz/action-junit-report@v6
+        with:
+          commit: ${{ github.event.workflow_run.head_sha }}
+          report_paths: '**/TEST-*.xml'
