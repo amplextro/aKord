@@ -143,6 +143,7 @@ IR で足したアノテーションは、`IrPluginContext.metadataDeclarationRe
 ./gradlew :akord-compiler-plugin:test --tests "*JvmDiagnosticTestGenerated.testLeftRecursion"
 ./gradlew :akord-runtime:jvmTest                        # runtime のテスト（JVM）
 ./gradlew :akord-runtime:allTests                       # runtime のテスト（このマシンで動く全ターゲット）
+./gradlew :akord-runtime:updateKotlinAbi                # runtime の公開 API の記録（runtime/api/）を更新
 ./gradlew :akord-compiler-plugin:test -PupdateTestData  # 期待値を実際の出力で上書き
 ```
 

@@ -304,6 +304,7 @@ How it works and why it is designed this way is described in [`docs/`](docs/) (i
 ./gradlew :akord-compiler-plugin:test  # plugin tests (diagnostics, box, differential)
 ./gradlew :akord-runtime:jvmTest       # runtime tests (JVM)
 ./gradlew :akord-runtime:allTests      # runtime tests on every target this host can run
+./gradlew :akord-runtime:updateKotlinAbi # after an intended change to the runtime's public API
 ```
 
 ## License

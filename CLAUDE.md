@@ -33,6 +33,7 @@ Kotlin コンパイラプラグイン（K2 / FIR と IR）。対象は **Kotlin 
 ./gradlew :akord-compiler-plugin:test --tests "*JvmDifferentialTestGenerated*"
 ./gradlew :akord-runtime:jvmTest                         # runtime のテスト（JVM）
 ./gradlew :akord-runtime:allTests                        # runtime のテスト（このマシンで動く全ターゲット）
+./gradlew :akord-runtime:updateKotlinAbi                 # runtime の公開 API の記録（runtime/api/）を更新
 ./gradlew :akord-compiler-plugin:test -PupdateTestData   # 期待値を実際の出力で上書き
 ./gradlew :akord-compiler-plugin:test -PtestTimeout=10s  # 時間制限（既定 2 分）を上書き
 ```
@@ -48,6 +49,8 @@ Kotlin コンパイラプラグイン（K2 / FIR と IR）。対象は **Kotlin 
   新しく踏んだところは `docs/compiler-notes.md` に書き足す
 - **仕様や API に関わることは、実装する前にユーザーに確認する。** 決めたことは `docs/design.md` に書き足す
 - `grammar/` は FIR にも IR にも依存させない（FIR の checker と IR の両方から同じ解析を使っている）
+- runtime の公開 API（`@AkordInternalApi` も含む）が変わると `checkKotlinAbi`（`build` に含まれる）が落ちる。
+  意図した変更なら `updateKotlinAbi` で `runtime/api/` を更新し、差分を目で確かめる
 - 診断を足すとき: `AkordErrors.kt` に定義とメッセージ → `testData/diagnostics/` にケース → README（英語と日本語）の診断の表
 
 ## 規約

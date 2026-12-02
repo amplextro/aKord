@@ -20,8 +20,7 @@ public class MatchState(private val recording: Boolean) {
     private var ends = IntArray(16)
 
     /** 積んである記録の数。 */
-    public var size: Int = 0
-        private set
+    private var size = 0
 
     /** 巻き戻す位置。 */
     public fun mark(): Int = size

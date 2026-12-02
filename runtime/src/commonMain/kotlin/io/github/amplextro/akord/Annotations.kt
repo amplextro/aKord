@@ -12,6 +12,7 @@ package io.github.amplextro.akord
  * @param memoize 中の規則を全部 [Memoize] にする（packrat パーサーと同じ仕組み）
  */
 @Target(AnnotationTarget.CLASS)
+@Retention(AnnotationRetention.BINARY)
 public annotation class Grammar(val memoize: Boolean = false)
 
 /**
@@ -23,10 +24,12 @@ public annotation class Grammar(val memoize: Boolean = false)
  * @param memoize 中の規則を全部 [Memoize] にする
  */
 @Target(AnnotationTarget.CLASS)
+@Retention(AnnotationRetention.BINARY)
 public annotation class Ruleset(val memoize: Boolean = false)
 
 /** [Grammar] の開始規則。 */
 @Target(AnnotationTarget.FUNCTION)
+@Retention(AnnotationRetention.BINARY)
 public annotation class Start
 
 /**

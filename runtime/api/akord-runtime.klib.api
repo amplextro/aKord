@@ -1,0 +1,81 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, js, linuxArm64, linuxX64, macosArm64, mingwX64, wasmJs, wasmWasi]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.amplextro.akord:akord-runtime>
+open annotation class io.github.amplextro.akord/AkordInternalApi : kotlin/Annotation { // io.github.amplextro.akord/AkordInternalApi|null[0]
+    constructor <init>() // io.github.amplextro.akord/AkordInternalApi.<init>|<init>(){}[0]
+}
+
+open annotation class io.github.amplextro.akord/AkordRuleInfo : kotlin/Annotation { // io.github.amplextro.akord/AkordRuleInfo|null[0]
+    constructor <init>(kotlin/Boolean, kotlin/Boolean) // io.github.amplextro.akord/AkordRuleInfo.<init>|<init>(kotlin.Boolean;kotlin.Boolean){}[0]
+
+    final val alwaysSucceeds // io.github.amplextro.akord/AkordRuleInfo.alwaysSucceeds|{}alwaysSucceeds[0]
+        final fun <get-alwaysSucceeds>(): kotlin/Boolean // io.github.amplextro.akord/AkordRuleInfo.alwaysSucceeds.<get-alwaysSucceeds>|<get-alwaysSucceeds>(){}[0]
+    final val nullable // io.github.amplextro.akord/AkordRuleInfo.nullable|{}nullable[0]
+        final fun <get-nullable>(): kotlin/Boolean // io.github.amplextro.akord/AkordRuleInfo.nullable.<get-nullable>|<get-nullable>(){}[0]
+}
+
+open annotation class io.github.amplextro.akord/Grammar : kotlin/Annotation { // io.github.amplextro.akord/Grammar|null[0]
+    constructor <init>(kotlin/Boolean = ...) // io.github.amplextro.akord/Grammar.<init>|<init>(kotlin.Boolean){}[0]
+
+    final val memoize // io.github.amplextro.akord/Grammar.memoize|{}memoize[0]
+        final fun <get-memoize>(): kotlin/Boolean // io.github.amplextro.akord/Grammar.memoize.<get-memoize>|<get-memoize>(){}[0]
+}
+
+open annotation class io.github.amplextro.akord/Memoize : kotlin/Annotation { // io.github.amplextro.akord/Memoize|null[0]
+    constructor <init>() // io.github.amplextro.akord/Memoize.<init>|<init>(){}[0]
+}
+
+open annotation class io.github.amplextro.akord/Ruleset : kotlin/Annotation { // io.github.amplextro.akord/Ruleset|null[0]
+    constructor <init>(kotlin/Boolean = ...) // io.github.amplextro.akord/Ruleset.<init>|<init>(kotlin.Boolean){}[0]
+
+    final val memoize // io.github.amplextro.akord/Ruleset.memoize|{}memoize[0]
+        final fun <get-memoize>(): kotlin/Boolean // io.github.amplextro.akord/Ruleset.memoize.<get-memoize>|<get-memoize>(){}[0]
+}
+
+open annotation class io.github.amplextro.akord/Start : kotlin/Annotation { // io.github.amplextro.akord/Start|null[0]
+    constructor <init>() // io.github.amplextro.akord/Start.<init>|<init>(){}[0]
+}
+
+sealed interface io.github.amplextro.akord/Rule // io.github.amplextro.akord/Rule|null[0]
+
+final class io.github.amplextro.akord/MatchState { // io.github.amplextro.akord/MatchState|null[0]
+    constructor <init>(kotlin/Boolean) // io.github.amplextro.akord/MatchState.<init>|<init>(kotlin.Boolean){}[0]
+
+    final fun <#A1: kotlin/Any?> nestedAll(kotlin/String, kotlin/Int, kotlin/Int, kotlin/Function2<kotlin/Int, kotlin/Int, #A1>): kotlin.collections/List<#A1> // io.github.amplextro.akord/MatchState.nestedAll|nestedAll(kotlin.String;kotlin.Int;kotlin.Int;kotlin.Function2<kotlin.Int,kotlin.Int,0:0>){0§<kotlin.Any?>}[0]
+    final fun <#A1: kotlin/Any?> nestedOptional(kotlin/String, kotlin/Int, kotlin/Int, kotlin/Function2<kotlin/Int, kotlin/Int, #A1>): #A1? // io.github.amplextro.akord/MatchState.nestedOptional|nestedOptional(kotlin.String;kotlin.Int;kotlin.Int;kotlin.Function2<kotlin.Int,kotlin.Int,0:0>){0§<kotlin.Any?>}[0]
+    final fun <#A1: kotlin/Any?> nestedSingle(kotlin/String, kotlin/Int, kotlin/Int, kotlin/Function2<kotlin/Int, kotlin/Int, #A1>): #A1 // io.github.amplextro.akord/MatchState.nestedSingle|nestedSingle(kotlin.String;kotlin.Int;kotlin.Int;kotlin.Function2<kotlin.Int,kotlin.Int,0:0>){0§<kotlin.Any?>}[0]
+    final fun all(kotlin/String, kotlin/CharSequence, kotlin/Int, kotlin/Int): kotlin.collections/List<kotlin/String> // io.github.amplextro.akord/MatchState.all|all(kotlin.String;kotlin.CharSequence;kotlin.Int;kotlin.Int){}[0]
+    final fun mark(): kotlin/Int // io.github.amplextro.akord/MatchState.mark|mark(){}[0]
+    final fun memoize(kotlin/String, kotlin/Int, kotlin/Int, kotlin/Int) // io.github.amplextro.akord/MatchState.memoize|memoize(kotlin.String;kotlin.Int;kotlin.Int;kotlin.Int){}[0]
+    final fun optional(kotlin/String, kotlin/CharSequence, kotlin/Int, kotlin/Int): kotlin/String? // io.github.amplextro.akord/MatchState.optional|optional(kotlin.String;kotlin.CharSequence;kotlin.Int;kotlin.Int){}[0]
+    final fun recall(kotlin/String, kotlin/Int): kotlin/Int // io.github.amplextro.akord/MatchState.recall|recall(kotlin.String;kotlin.Int){}[0]
+    final fun record(kotlin/String, kotlin/Int, kotlin/Int) // io.github.amplextro.akord/MatchState.record|record(kotlin.String;kotlin.Int;kotlin.Int){}[0]
+    final fun reset(kotlin/Int) // io.github.amplextro.akord/MatchState.reset|reset(kotlin.Int){}[0]
+    final fun single(kotlin/String, kotlin/CharSequence, kotlin/Int, kotlin/Int): kotlin/String // io.github.amplextro.akord/MatchState.single|single(kotlin.String;kotlin.CharSequence;kotlin.Int;kotlin.Int){}[0]
+}
+
+final const val io.github.amplextro.akord/NOT_MEMOIZED // io.github.amplextro.akord/NOT_MEMOIZED|{}NOT_MEMOIZED[0]
+    final fun <get-NOT_MEMOIZED>(): kotlin/Int // io.github.amplextro.akord/NOT_MEMOIZED.<get-NOT_MEMOIZED>|<get-NOT_MEMOIZED>(){}[0]
+
+final fun (io.github.amplextro.akord/Rule).io.github.amplextro.akord/matchAt(kotlin/CharSequence, kotlin/Int): kotlin/Int // io.github.amplextro.akord/matchAt|matchAt@io.github.amplextro.akord.Rule(kotlin.CharSequence;kotlin.Int){}[0]
+final fun (io.github.amplextro.akord/Rule).io.github.amplextro.akord/matches(kotlin/CharSequence): kotlin/Boolean // io.github.amplextro.akord/matches|matches@io.github.amplextro.akord.Rule(kotlin.CharSequence){}[0]
+final fun (io.github.amplextro.akord/Rule).io.github.amplextro.akord/or(io.github.amplextro.akord/Rule): io.github.amplextro.akord/Rule // io.github.amplextro.akord/or|or@io.github.amplextro.akord.Rule(io.github.amplextro.akord.Rule){}[0]
+final fun (io.github.amplextro.akord/Rule).io.github.amplextro.akord/plus(io.github.amplextro.akord/Rule): io.github.amplextro.akord/Rule // io.github.amplextro.akord/plus|plus@io.github.amplextro.akord.Rule(io.github.amplextro.akord.Rule){}[0]
+final fun (io.github.amplextro.akord/Rule).io.github.amplextro.akord/times(kotlin.ranges/IntRange): io.github.amplextro.akord/Rule // io.github.amplextro.akord/times|times@io.github.amplextro.akord.Rule(kotlin.ranges.IntRange){}[0]
+final fun (io.github.amplextro.akord/Rule).io.github.amplextro.akord/times(kotlin/Int): io.github.amplextro.akord/Rule // io.github.amplextro.akord/times|times@io.github.amplextro.akord.Rule(kotlin.Int){}[0]
+final fun io.github.amplextro.akord/ahead(io.github.amplextro.akord/Rule): io.github.amplextro.akord/Rule // io.github.amplextro.akord/ahead|ahead(io.github.amplextro.akord.Rule){}[0]
+final fun io.github.amplextro.akord/anyChar(): io.github.amplextro.akord/Rule // io.github.amplextro.akord/anyChar|anyChar(){}[0]
+final fun io.github.amplextro.akord/charIn(kotlin.ranges/CharRange): io.github.amplextro.akord/Rule // io.github.amplextro.akord/charIn|charIn(kotlin.ranges.CharRange){}[0]
+final fun io.github.amplextro.akord/eof(): io.github.amplextro.akord/Rule // io.github.amplextro.akord/eof|eof(){}[0]
+final fun io.github.amplextro.akord/lit(kotlin/Char): io.github.amplextro.akord/Rule // io.github.amplextro.akord/lit|lit(kotlin.Char){}[0]
+final fun io.github.amplextro.akord/lit(kotlin/String): io.github.amplextro.akord/Rule // io.github.amplextro.akord/lit|lit(kotlin.String){}[0]
+final fun io.github.amplextro.akord/many(io.github.amplextro.akord/Rule): io.github.amplextro.akord/Rule // io.github.amplextro.akord/many|many(io.github.amplextro.akord.Rule){}[0]
+final fun io.github.amplextro.akord/notAhead(io.github.amplextro.akord/Rule): io.github.amplextro.akord/Rule // io.github.amplextro.akord/notAhead|notAhead(io.github.amplextro.akord.Rule){}[0]
+final fun io.github.amplextro.akord/opt(io.github.amplextro.akord/Rule): io.github.amplextro.akord/Rule // io.github.amplextro.akord/opt|opt(io.github.amplextro.akord.Rule){}[0]
+final fun io.github.amplextro.akord/ruleRef(kotlin/String, kotlin/Function0<io.github.amplextro.akord/Rule>): io.github.amplextro.akord/Rule // io.github.amplextro.akord/ruleRef|ruleRef(kotlin.String;kotlin.Function0<io.github.amplextro.akord.Rule>){}[0]
+final fun io.github.amplextro.akord/some(io.github.amplextro.akord/Rule): io.github.amplextro.akord/Rule // io.github.amplextro.akord/some|some(io.github.amplextro.akord.Rule){}[0]

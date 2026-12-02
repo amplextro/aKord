@@ -10,9 +10,8 @@ import org.jetbrains.kotlin.gradle.plugin.SubpluginOption
 
 @Suppress("unused") // Gradle がリフレクションで作る
 class AkordGradlePlugin : KotlinCompilerPluginSupportPlugin {
-    override fun apply(target: Project) {
-        target.extensions.create("akord", AkordGradleExtension::class.java)
-    }
+    // いまは利用者が設定できることがないので、設定のブロック（extension）は作らない。足すのは後からでも壊れない
+    override fun apply(target: Project) {}
 
     override fun isApplicable(kotlinCompilation: KotlinCompilation<*>): Boolean = true
 

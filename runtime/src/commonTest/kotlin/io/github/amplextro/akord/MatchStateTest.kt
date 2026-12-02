@@ -84,7 +84,7 @@ class MatchStateTest {
     fun notRecordingKeepsNothing() {
         val state = MatchState(recording = false)
         state.record("r1", 0, 1)
-        assertEquals(0, state.size)
+        assertEquals(0, state.mark())
     }
 
     // 覚えた結果を返すとき、そのとき積んだ記録も積み直す。巻き戻されたあとでも同じ記録になる

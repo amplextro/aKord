@@ -1,0 +1,70 @@
+public abstract interface annotation class io/github/amplextro/akord/AkordInternalApi : java/lang/annotation/Annotation {
+}
+
+public final class io/github/amplextro/akord/AkordInternalApiKt {
+	public static final fun ruleRef (Ljava/lang/String;Lkotlin/jvm/functions/Function0;)Lio/github/amplextro/akord/Rule;
+}
+
+public abstract interface annotation class io/github/amplextro/akord/AkordRuleInfo : java/lang/annotation/Annotation {
+	public abstract fun alwaysSucceeds ()Z
+	public abstract fun nullable ()Z
+}
+
+public abstract interface annotation class io/github/amplextro/akord/Grammar : java/lang/annotation/Annotation {
+	public abstract fun memoize ()Z
+}
+
+public final class io/github/amplextro/akord/MatchState {
+	public fun <init> (Z)V
+	public final fun all (Ljava/lang/String;Ljava/lang/CharSequence;II)Ljava/util/List;
+	public final fun mark ()I
+	public final fun memoize (Ljava/lang/String;III)V
+	public final fun nestedAll (Ljava/lang/String;IILkotlin/jvm/functions/Function2;)Ljava/util/List;
+	public final fun nestedOptional (Ljava/lang/String;IILkotlin/jvm/functions/Function2;)Ljava/lang/Object;
+	public final fun nestedSingle (Ljava/lang/String;IILkotlin/jvm/functions/Function2;)Ljava/lang/Object;
+	public final fun optional (Ljava/lang/String;Ljava/lang/CharSequence;II)Ljava/lang/String;
+	public final fun recall (Ljava/lang/String;I)I
+	public final fun record (Ljava/lang/String;II)V
+	public final fun reset (I)V
+	public final fun single (Ljava/lang/String;Ljava/lang/CharSequence;II)Ljava/lang/String;
+}
+
+public final class io/github/amplextro/akord/MatchStateKt {
+	public static final field NOT_MEMOIZED I
+}
+
+public final class io/github/amplextro/akord/MatchingKt {
+	public static final fun matchAt (Lio/github/amplextro/akord/Rule;Ljava/lang/CharSequence;I)I
+	public static final fun matches (Lio/github/amplextro/akord/Rule;Ljava/lang/CharSequence;)Z
+}
+
+public abstract interface annotation class io/github/amplextro/akord/Memoize : java/lang/annotation/Annotation {
+}
+
+public abstract interface class io/github/amplextro/akord/Rule {
+}
+
+public final class io/github/amplextro/akord/RuleKt {
+	public static final fun ahead (Lio/github/amplextro/akord/Rule;)Lio/github/amplextro/akord/Rule;
+	public static final fun anyChar ()Lio/github/amplextro/akord/Rule;
+	public static final fun charIn (Lkotlin/ranges/CharRange;)Lio/github/amplextro/akord/Rule;
+	public static final fun eof ()Lio/github/amplextro/akord/Rule;
+	public static final fun lit (C)Lio/github/amplextro/akord/Rule;
+	public static final fun lit (Ljava/lang/String;)Lio/github/amplextro/akord/Rule;
+	public static final fun many (Lio/github/amplextro/akord/Rule;)Lio/github/amplextro/akord/Rule;
+	public static final fun notAhead (Lio/github/amplextro/akord/Rule;)Lio/github/amplextro/akord/Rule;
+	public static final fun opt (Lio/github/amplextro/akord/Rule;)Lio/github/amplextro/akord/Rule;
+	public static final fun or (Lio/github/amplextro/akord/Rule;Lio/github/amplextro/akord/Rule;)Lio/github/amplextro/akord/Rule;
+	public static final fun plus (Lio/github/amplextro/akord/Rule;Lio/github/amplextro/akord/Rule;)Lio/github/amplextro/akord/Rule;
+	public static final fun some (Lio/github/amplextro/akord/Rule;)Lio/github/amplextro/akord/Rule;
+	public static final fun times (Lio/github/amplextro/akord/Rule;I)Lio/github/amplextro/akord/Rule;
+	public static final fun times (Lio/github/amplextro/akord/Rule;Lkotlin/ranges/IntRange;)Lio/github/amplextro/akord/Rule;
+}
+
+public abstract interface annotation class io/github/amplextro/akord/Ruleset : java/lang/annotation/Annotation {
+	public abstract fun memoize ()Z
+}
+
+public abstract interface annotation class io/github/amplextro/akord/Start : java/lang/annotation/Annotation {
+}
+

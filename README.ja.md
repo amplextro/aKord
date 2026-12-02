@@ -293,6 +293,7 @@ aKord はまだリリースしていない。足りないと分かっている�
 ./gradlew :akord-compiler-plugin:test  # プラグインのテスト（診断、box、差分）
 ./gradlew :akord-runtime:jvmTest       # runtime のテスト（JVM）
 ./gradlew :akord-runtime:allTests      # runtime のテスト（このマシンで動く全ターゲット）
+./gradlew :akord-runtime:updateKotlinAbi # runtime の公開 API を意図して変えたとき
 ```
 
 ## ライセンス
