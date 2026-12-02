@@ -73,8 +73,9 @@ interface Match {
 > [!NOTE]
 > aKord is not published yet. The Gradle plugin below is what it will look like once it is.
 
-aKord targets **Kotlin 2.4.20** exactly. Compiler plugin APIs are not stable, so other Kotlin versions
-are unlikely to work.
+aKord targets **Kotlin 2.4.20** exactly. Compiler plugin APIs are not stable, so the Gradle plugin stops the build
+with an error if the project uses another Kotlin version. To try another version (such as a patch release) at your own risk,
+set `akord.kotlinVersionCheck=false` in `gradle.properties`.
 
 It works with Kotlin/JVM and Kotlin Multiplatform. The runtime is published for JVM, JS, Wasm (`wasmJs`, `wasmWasi`),
 and Native (`linuxX64`, `linuxArm64`, `mingwX64`, `macosArm64`, `iosArm64`, `iosSimulatorArm64`).

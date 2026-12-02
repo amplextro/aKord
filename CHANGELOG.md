@@ -20,4 +20,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   matcher functions directly
 - Kotlin Multiplatform support: JVM, JS, Wasm (`wasmJs`, `wasmWasi`) and Native
   (`linuxX64`, `linuxArm64`, `mingwX64`, `macosArm64`, `iosArm64`, `iosSimulatorArm64`)
-- Gradle plugin `io.github.amplextro.akord`
+- Gradle plugin `io.github.amplextro.akord`. It stops the build if the project's Kotlin version is not the one aKord supports
+  (`akord.kotlinVersionCheck=false` turns this into a warning)

@@ -24,6 +24,8 @@ buildConfig {
     packageName("io.github.amplextro.akord.gradle")
 
     buildConfigField("String", "KOTLIN_PLUGIN_ID", "\"${rootProject.group}\"")
+    // The compiler plugin works only with the Kotlin version it was built against
+    buildConfigField("String", "KOTLIN_VERSION", "\"${libs.versions.kotlin.get()}\"")
 
     val pluginProject = project(":akord-compiler-plugin")
     buildConfigField("String", "KOTLIN_PLUGIN_GROUP", "\"${pluginProject.group}\"")

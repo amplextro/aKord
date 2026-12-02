@@ -70,7 +70,9 @@ interface Match {
 > [!NOTE]
 > aKord はまだ公開していない。下の Gradle プラグインは、公開したときの使い方。
 
-対象の Kotlin は **2.4.20** だけ。コンパイラプラグインの API は安定していないので、他のバージョンではおそらく動かない。
+対象の Kotlin は **2.4.20** だけ。コンパイラプラグインの API は安定していないので、プロジェクトの Kotlin が他のバージョンなら、
+Gradle プラグインがエラーでビルドを止める。自分の責任で他のバージョン（パッチリリースなど）を試すときは、
+`gradle.properties` に `akord.kotlinVersionCheck=false` を書く。
 
 Kotlin/JVM と Kotlin Multiplatform で使える。runtime は JVM、JS、Wasm（`wasmJs`、`wasmWasi`）、
 Native（`linuxX64`、`linuxArm64`、`mingwX64`、`macosArm64`、`iosArm64`、`iosSimulatorArm64`）向けに公開する。

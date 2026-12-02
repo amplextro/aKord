@@ -21,6 +21,13 @@ The decisions behind the spec, and the alternatives that were rejected. For usag
 - **Annotations use BINARY retention.** The plugin only reads metadata, and there is no reason to expose them to reflection.
   Widening BINARY to RUNTIME later breaks nothing; narrowing does
 - **The Gradle plugin has no configuration block (`akord { }`).** There is nothing to configure yet. Adding one later breaks nothing
+- **Each aKord release supports exactly one Kotlin version.** The compiler plugin API changes between Kotlin versions, and it is not
+  yet known what breaks where, so supporting several versions at once (per-version compiler plugin artifacts with a compatibility
+  layer, or a branch per Kotlin version) would be premature. Users on an older Kotlin use an older aKord. The Gradle plugin stops the
+  build when the project's Kotlin version does not match, instead of letting the compiler plugin break in unpredictable ways. That check
+  is also where the Gradle plugin would pick a per-version artifact if several versions are supported later.
+  `akord.kotlinVersionCheck=false` turns the error into a warning, so users can try a patch release before aKord supports it
+- **One branch (`master`), released by tags.** A maintenance branch for an older release is created only when one needs a fix
 - **The lazy reference `ruleRef` is an internal API.** Generated code calls it, so it is public, but `@AkordInternalApi` (opt-in required)
   keeps users from writing it. Recursion is written by just calling functions, and that should stay so
 
