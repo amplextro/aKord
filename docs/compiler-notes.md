@@ -83,6 +83,11 @@ aKord の実装で使っている Kotlin コンパイラプラグイン API の�
   載せた関数は、利用側では外部クラスのスタブ（`IR_EXTERNAL_DECLARATION_STUB`）のメンバーとして `functions` から引ける。
   `@Deprecated(HIDDEN)` を付けても IR からは引ける
 - ライブラリから読んだ型と組み込みの型は、同じインスタンスとは限らない。シグネチャを比べるときはクラス名と null 許容で比べる
+- KMP の共有ソースセット（`commonMain` など）のメタデータ用 klib は FIR だけで作られ、IR が動かない。IR で足したアノテーションも関数も載らない。
+  FIR の段階で載せる口も塞がっている: `FirAdditionalMetadataProvider` はメタデータ用 klib の書き出し（`MetadataKlibInMemorySerializerPhase`）で
+  `null` が渡される。`FirMetadataSerializerPlugin` で proto に独自の extension は書けるが、読む側（`ClassDeserialization`）は
+  kotlinx.serialization の extension しか読まず、`FirDeserializationExtension` にも proto を受け取るフックがない。
+  共有ソースセットかどうかは `session.moduleData.platform.isMultiPlatform()`（ターゲットが複数）で分かる
 
 ## テスト基盤
 

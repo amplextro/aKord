@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.KtDiagnostic
 import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.FirSession
+import org.jetbrains.kotlin.fir.moduleData
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.containingClassLookupTag
 import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
@@ -43,6 +44,7 @@ import org.jetbrains.kotlin.fir.types.classId
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
+import org.jetbrains.kotlin.platform.isMultiPlatform
 
 /** 戻り値の型が `Rule` か。型を省略して `fun digit() = charIn(...)` と書いてあっても推論結果で判定できる。 */
 internal fun FirNamedFunctionSymbol.returnsRule(): Boolean = resolvedReturnType.classId == AkordNames.RULE
@@ -163,9 +165,14 @@ internal class GrammarExtractor(private val session: FirSession, private val own
                 if (symbol.fir.body == null) {
                     // コンパイル済みライブラリの規則は本体が読めない。ライブラリのコンパイル時にプラグインが付けた性質を使う。
                     // 付いていなければ（プラグインを通さずにコンパイルされたなど）解析できない
-                    val info = readRuleInfo(symbol, source) ?: run {
-                        reporter.reportOn(source, AkordErrors.RULE_FROM_LIBRARY)
-                        return null
+                    val info = readRuleInfo(symbol, source) ?: when {
+                        // 共有ソースセットのメタデータ用 klib は IR を通らないので、ライブラリが aKord を通っていても性質が載らない。
+                        // 同じソースはターゲットごとのコンパイルで性質を読んで検査し直すので、ここでは誤検出しない側に倒して続ける
+                        session.compilesSharedSourceSet -> LibraryRuleBody(nullable = false, alwaysSucceeds = false, source)
+                        else -> {
+                            reporter.reportOn(source, AkordErrors.RULE_FROM_LIBRARY)
+                            return null
+                        }
                     }
                     libraryRules[symbol.callableId] = RuleDef(symbol.callableId, info, isOwn = false, source)
                     return RuleRef(symbol.callableId, source)
@@ -274,6 +281,13 @@ internal class GrammarExtractor(private val session: FirSession, private val own
         val CHAR_RANGE_TO = CallableId(StandardClassIds.Char, Name.identifier("rangeTo"))
     }
 }
+
+/**
+ * KMP の共有ソースセット（`commonMain` など）のコンパイルか。ターゲットが複数あるのはこのときだけ。
+ * ここでは FIR だけが動き、ライブラリの `@AkordRuleInfo` と判定関数（どちらも IR で足す）がメタデータに載らない。
+ */
+internal val FirSession.compilesSharedSourceSet: Boolean
+    get() = moduleData.platform.isMultiPlatform()
 
 /** 診断を捨てて「何か出たか」だけ覚えておく reporter。 */
 private class SilentReporter : DiagnosticReporter() {

@@ -96,9 +96,10 @@ internal object CaptureChecker {
             val source = capture.property.returnTypeRef.source
 
             val nested = capture.nestedGrammar
-            if (nested != null && isFromLibrary(nested) && !hasExposedStartMatcher(nested)) {
+            if (nested != null && isFromLibrary(nested) && !hasExposedStartMatcher(nested) && !context.session.compilesSharedSourceSet) {
                 // ライブラリの文法の Match の実装はこちらで作るが、中身の記録はライブラリの判定関数が取る。
-                // 判定関数が見えない（古い aKord でコンパイルされた）なら取れない。インタプリタは記録を取らないので代わりにならない
+                // 判定関数が見えない（古い aKord でコンパイルされた）なら取れない。インタプリタは記録を取らないので代わりにならない。
+                // 共有ソースセットでは判定関数がメタデータに載らないので、ターゲットごとのコンパイルに任せる
                 reporter.reportOn(source, AkordErrors.NESTED_CAPTURE_FROM_LIBRARY, nested.shortClassName.asString())
                 continue
             }
