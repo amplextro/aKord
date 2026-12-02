@@ -11,11 +11,11 @@ import org.jetbrains.kotlin.test.services.EnvironmentBasedStandardLibrariesPathP
 import org.jetbrains.kotlin.test.services.KotlinStandardLibrariesPathProvider
 
 /**
- * 差分テスト。生成コード（`@Grammar` の `matches`）とインタプリタ（`Rule.matches`）の結果が、
- * たくさんの入力で一致するかを見る。
+ * Differential test. Checks that generated code (`matches` of a `@Grammar`) and the interpreter (`Rule.matches`) give the same results
+ * on many inputs.
  *
- * box テストと同じく `box()` が "OK" を返せば成功。ただし見たいのは振る舞いだけなので、IR / FIR のダンプは取らない。
- * 入力を並べて比べる関数（`testData/helpers/differential.kt`）を、各テストに追加のソースとして差し込む。
+ * Like a box test, it passes if `box()` returns "OK". Only the behavior matters here, so no IR / FIR dumps are taken.
+ * The functions that compare over a list of inputs (`testData/helpers/differential.kt`) are added to each test as an extra source.
  */
 open class AbstractJvmDifferentialTest : AbstractJvmBlackBoxCodegenTestBase(FirParser.LightTree) {
     override fun createKotlinStandardLibrariesPathProvider(): KotlinStandardLibrariesPathProvider {
@@ -26,7 +26,7 @@ open class AbstractJvmDifferentialTest : AbstractJvmBlackBoxCodegenTestBase(FirP
         super.configure(this)
         defaultDirectives {
             +JvmEnvironmentConfigurationDirectives.FULL_JDK
-            +CodegenTestDirectives.IGNORE_DEXING // R8 をクラスパスから読み込まないようにする
+            +CodegenTestDirectives.IGNORE_DEXING // Do not load R8 from the classpath
         }
         useAdditionalSourceProviders(::DifferentialHelperProvider)
         configurePlugin()

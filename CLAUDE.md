@@ -4,62 +4,65 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 # aKord
 
-PEG 流の再帰する文法を Kotlin の関数で書き、文法の間違いをコンパイル時に検出して、判定コードを生成する
-Kotlin コンパイラプラグイン（K2 / FIR と IR）。対象は **Kotlin 2.4.20** だけ。
+A Kotlin compiler plugin (K2 / FIR and IR) that lets you write recursive PEG-style grammars as Kotlin functions, detects mistakes in
+them at compile time, and generates matching code. Targets **Kotlin 2.4.20** only.
 
-名前は `aKord`。表記は場所の慣習に合わせる: パッケージやプロジェクト名は `akord`（パッケージは `io.github.amplextro.akord`）、クラス名は `Akord〜`。
+The name is `aKord`. The spelling follows the convention of each place: `akord` for packages and project names (the package is
+`io.github.amplextro.akord`), `Akord…` for class names.
 
-## ドキュメントの地図
+## Map of the docs
 
-| ファイル | 中身 |
+| File | Contents |
 |---|---|
-| `README.md`（英語） | **仕様の正。** 使う人向け: DSL、`@Grammar` / `@Ruleset`、判定、キャプチャ、メモ化、別モジュール、診断の一覧 |
-| `README.ja.md` | README の日本語版 |
-| `docs/architecture.md` | 仕組み: モジュールとファイル、FIR と IR の流れ、生成するコード、ソースの置き場所、テストの種類と書き方 |
-| `docs/design.md` | 設計判断と、却下した案（下で読み込んでいる） |
-| `docs/compiler-notes.md` | Kotlin 2.4.20 のコンパイラプラグイン API の注意点と、これまでに踏んだところ |
+| `README.md` (English) | **The source of truth for the spec.** For users: the DSL, `@Grammar` / `@Ruleset`, matching, capture, memoization, other modules, the list of diagnostics |
+| `README.ja.md` | Japanese version of the README |
+| `docs/architecture.md` | How it works: modules and files, the FIR and IR flow, generated code, source layout, kinds of tests and how to write them |
+| `docs/design.md` | Design decisions and rejected alternatives (imported below) |
+| `docs/compiler-notes.md` | Notes on the Kotlin 2.4.20 compiler plugin API, and the pitfalls hit so far |
 
-- 仕様を変えたら `README.md` と `README.ja.md` の両方を必ず更新する。README は使う人向けにとどめ、仕組みは `docs/architecture.md` に書く
-- README の例は `testData/box/readme.kt` と `testData/diagnostics/readme.kt` で固定している。README の例を変えたら合わせる
-- docs はいまは日本語。あとでコードのコメントと一緒に英訳する予定
+- When the spec changes, always update both `README.md` and `README.ja.md`. Keep the README for users; write how things work in
+  `docs/architecture.md`
+- The README examples are pinned by `testData/box/readme.kt` and `testData/diagnostics/readme.kt`. Update them when the README examples change
 
-## コマンド
+## Commands
 
 ```sh
-./gradlew build                                          # 全部ビルドしてテスト
-./gradlew :akord-compiler-plugin:test                    # プラグインのテスト（診断、box、差分）
+./gradlew build                                          # build everything and run the tests
+./gradlew :akord-compiler-plugin:test                    # plugin tests (diagnostic, box, differential)
 ./gradlew :akord-compiler-plugin:test --tests "*JvmDiagnosticTestGenerated.testLeftRecursion"
 ./gradlew :akord-compiler-plugin:test --tests "*JvmBoxTestGenerated.testArithmetic"
 ./gradlew :akord-compiler-plugin:test --tests "*JvmDifferentialTestGenerated*"
-./gradlew :akord-runtime:jvmTest                         # runtime のテスト（JVM）
-./gradlew :akord-runtime:allTests                        # runtime のテスト（このマシンで動く全ターゲット）
-./gradlew :akord-runtime:updateKotlinAbi                 # runtime の公開 API の記録（runtime/api/）を更新
-./gradlew :akord-compiler-plugin:test -PupdateTestData   # 期待値を実際の出力で上書き
-./gradlew :akord-compiler-plugin:test -PtestTimeout=10s  # 時間制限（既定 2 分）を上書き
+./gradlew :akord-runtime:jvmTest                         # runtime tests (JVM)
+./gradlew :akord-runtime:allTests                        # runtime tests (every target this host can run)
+./gradlew :akord-runtime:updateKotlinAbi                 # update the runtime's public API dump (runtime/api/)
+./gradlew :akord-compiler-plugin:test -PupdateTestData   # overwrite expected output with the actual output
+./gradlew :akord-compiler-plugin:test -PtestTimeout=10s  # override the time limit (2 minutes by default)
 ```
 
-- `-PupdateTestData` は、期待値を書き換えた回は失敗として報告される。もう一度普通に実行して通ることを確認する
-- 書き換わった `<!...!>` マーカーと `.diag.txt`、box テストの `.fir.txt` / `.ir.txt` は必ず目で見て、意図どおりか確かめる
-- テストデータの書き方とテストの仕組みは `docs/architecture.md` の「テスト」
+- A `-PupdateTestData` run that rewrites expected output is reported as failed. Run again normally and check that it passes
+- Always check rewritten `<!...!>` markers and `.diag.txt`, and box tests' `.fir.txt` / `.ir.txt`, by eye to make sure they are intended
+- How to write test data and how the tests work: "Tests" in `docs/architecture.md`
 
-## 作業のルール
+## Working rules
 
-- **コンパイラの API は記憶で書かない。** API は非安定でバージョンごとに形が変わる。コンパイラの API を使うコードを書く前に
-  `docs/compiler-notes.md` を読み、使う API は `javap` などで実物を確かめる（やり方も同じファイルにある）。
-  新しく踏んだところは `docs/compiler-notes.md` に書き足す
-- **仕様や API に関わることは、実装する前にユーザーに確認する。** 決めたことは `docs/design.md` に書き足す
-- `grammar/` は FIR にも IR にも依存させない（FIR の checker と IR の両方から同じ解析を使っている）
-- runtime の公開 API（`@AkordInternalApi` も含む）が変わると `checkKotlinAbi`（`build` に含まれる）が落ちる。
-  意図した変更なら `updateKotlinAbi` で `runtime/api/` を更新し、差分を目で確かめる
-- 診断を足すとき: `AkordErrors.kt` に定義とメッセージ → `testData/diagnostics/` にケース → README（英語と日本語）の診断の表
+- **Do not write compiler API code from memory.** The API is unstable and changes shape between versions. Before writing code that
+  uses the compiler API, read `docs/compiler-notes.md`, and check the APIs you use against the real thing with `javap` or similar
+  (how to do it is in the same file). Add newly hit pitfalls to `docs/compiler-notes.md`
+- **Confirm anything that affects the spec or the API with the user before implementing it.** Add decisions to `docs/design.md`
+- Keep `grammar/` independent of both FIR and IR (the same analysis is used from the FIR checkers and from IR)
+- When the runtime's public API (including `@AkordInternalApi`) changes, `checkKotlinAbi` (part of `build`) fails.
+  If the change is intended, update `runtime/api/` with `updateKotlinAbi` and check the diff by eye
+- Adding a diagnostic: definition and message in `AkordErrors.kt` → cases in `testData/diagnostics/` → the diagnostics table in the
+  README (English and Japanese)
 
-## 規約
+## Conventions
 
-- コメント、docs、テストデータ内のコメントは日本語。識別子、診断メッセージ、README（既定）は英語
-- コメントには「なぜそうしているか」を書く。リポジトリを読む人への説明も兼ねている
+- Comments, docs, and comments in test data are in English, as are identifiers, diagnostic messages, and the README (default).
+  `README.ja.md` is the Japanese version of the README
+- Comments say *why* things are done. They also serve as explanations for people reading the repository
 
-## 決定済みの設計判断
+## Settled design decisions
 
-議論して決めたこと。理由があって却下した案なので、蒸し返さない。
+Decided after discussion. These alternatives were rejected for a reason; do not reopen them.
 
 @docs/design.md

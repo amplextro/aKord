@@ -1,9 +1,9 @@
 // RUN_PIPELINE_TILL: FRONTEND
 import io.github.amplextro.akord.*
 
-// 何もエラーが出ないこと
+// No errors are reported
 
-// 部品置き場: 入口はなく、どこからも使われていない規則があってもよい
+// Ruleset: there is no start rule, and rules not used from anywhere are fine
 @Ruleset
 object Chars {
     fun digit(): Rule = charIn('0'..'9')
@@ -21,7 +21,7 @@ object VersionCode {
     fun number(): Rule = lit('0') or charIn('1'..'9') + many(Chars.digit())
 }
 
-// 埋め込み: 他のフォーマットの @Start を部品として使う
+// Embedding: uses another format's @Start as a part
 @Grammar
 object SemVer {
     @Start
@@ -40,7 +40,7 @@ object Uri {
     fun scheme(): Rule = Chars.alpha() + many(Chars.alpha() or Chars.digit() or lit('+') or lit('-') or lit('.'))
 }
 
-// 絞り込み: 先読みで条件を足す。後半が Uri そのものなので、必ず Uri のサブセットになる
+// Narrowing: adds a condition with lookahead. The second half is Uri itself, so it is always a subset of Uri
 @Grammar
 object HttpsUrl {
     @Start

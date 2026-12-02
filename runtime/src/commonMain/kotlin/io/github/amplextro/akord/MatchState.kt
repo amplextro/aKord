@@ -1,17 +1,20 @@
 package io.github.amplextro.akord
 
 /**
- * 判定 1 回分の状態。生成された判定関数（`規則名$match`）が受け取って、呼ぶ規則にそのまま渡す。
+ * State for one matching run. Generated matcher functions (`ruleName$match`) receive it and pass it on to the rules they call.
  *
- * 持っているのは 2 つ。
+ * It holds two things.
  *
- * - キャプチャの記録: キャプチャする規則がマッチするたびに「どの規則が、どこからどこまで」を積む。
- *   選択の前の選択肢が失敗したときや、繰り返しの最後の 1 回が失敗したときは、その間に積んだ分を [reset] で巻き戻す。
- *   判定が全体で成功したあとに残っているものが、最終的に採用されたマッチ。`matches` は記録しない（[recording] が false）
- * - メモ: [Memoize] の規則の「この位置から試した結果」。同じ位置でもう一度試されたら、判定せずに結果を返す
+ * - Capture records: each time a capturing rule matches, pushes "which rule, from where to where".
+ *   When an earlier alternative of a choice fails, or the last iteration of a repetition fails, [reset] rolls back what was pushed in
+ *   between. What remains after the whole matching succeeds is the match that was finally taken. `matches` does not record
+ *   ([recording] is false)
+ * - Memo: for [Memoize] rules, "the result of trying from this position". When tried again at the same position, the result is
+ *   returned without matching
  *
- * キーはどちらも規則の完全修飾名（`lib.Uri.authority`）。クラスパスの中で一意なので、別モジュールの規則が混ざってもぶつからない。
- * 生成コードの文字列定数なので JVM で intern されていて、比較はほぼ参照の比較で済む。
+ * Both are keyed by the rule's fully qualified name (`lib.Uri.authority`). It is unique on the classpath, so rules from other modules
+ * do not collide.
+ * The keys are string constants in generated code, so they are interned on the JVM and comparison is mostly a reference comparison.
  */
 @AkordInternalApi
 public class MatchState(private val recording: Boolean) {
@@ -19,10 +22,10 @@ public class MatchState(private val recording: Boolean) {
     private var starts = IntArray(16)
     private var ends = IntArray(16)
 
-    /** 積んである記録の数。 */
+    /** Number of pushed records. */
     private var size = 0
 
-    /** 巻き戻す位置。 */
+    /** The position to roll back to. */
     public fun mark(): Int = size
 
     public fun reset(mark: Int) {
@@ -42,15 +45,16 @@ public class MatchState(private val recording: Boolean) {
         size++
     }
 
-    /** 規則 → 位置 → 結果。 */
+    /** Rule -> position -> result. */
     private val memo = HashMap<String, HashMap<Int, Memoized>>()
 
-    /** 終わりの位置と、そのとき積んだ記録。記録は位置が絶対値なので、そのまま積み直せる。 */
+    /** The end position and the records pushed at that time. Record positions are absolute, so they can be pushed again as is. */
     private class Memoized(val end: Int, val keys: Array<String?>, val starts: IntArray, val ends: IntArray)
 
     /**
-     * 規則 [key] を [pos] から試した結果を覚えていれば、終わりの位置（失敗なら -1）を返し、そのとき積んだ記録を積み直す。
-     * 覚えていなければ [NOT_MEMOIZED]。
+     * If the result of trying rule [key] from [pos] is memoized, returns the end position (-1 on failure) and pushes again the records
+     * pushed at that time.
+     * Otherwise returns [NOT_MEMOIZED].
      */
     public fun recall(key: String, pos: Int): Int {
         val memoized = memo[key]?.get(pos) ?: return NOT_MEMOIZED
@@ -58,7 +62,7 @@ public class MatchState(private val recording: Boolean) {
         return memoized.end
     }
 
-    /** 規則 [key] を [pos] から試した結果 [end] と、[mark] 以降に積んだ記録を覚える。 */
+    /** Memoizes the result [end] of trying rule [key] from [pos], together with the records pushed since [mark]. */
     public fun memoize(key: String, pos: Int, end: Int, mark: Int) {
         val count = size - mark
         val memoized = Memoized(
@@ -70,23 +74,26 @@ public class MatchState(private val recording: Boolean) {
         memo.getOrPut(key) { HashMap() }[pos] = memoized
     }
 
-    // 読み出しはどれも [from]〜[to] の範囲の中の記録だけを見る。
-    // `matchEntire` の結果は入力全体を、入れ子の `Match`（`val uri: Uri.Match`）はその規則がマッチした範囲を見る。
-    // 記録は 1 本にまとまっているので、範囲で絞れば「その呼び出しの中で起きたマッチ」になる。
+    // Every read looks only at the records within [from] to [to].
+    // The result of `matchEntire` looks at the whole input, and a nested `Match` (`val uri: Uri.Match`) at the range that its rule matched.
+    // The records are kept in a single list, so narrowing by range gives "the matches that happened inside that call".
 
-    /** 規則 [key] がマッチした部分を、入力の中の位置の順に。同じ位置から始まるなら長いほう（外側）が先。 */
+    /**
+     * The parts that rule [key] matched, in order of position in the input. Of those starting at the same position, the longer (outer)
+     * one comes first.
+     */
     public fun all(key: String, input: CharSequence, from: Int, to: Int): List<String> =
         spans(key, from, to).map { input.substring(starts[it], ends[it]) }
 
-    /** 0 回か 1 回。回数はコンパイル時に検査済み。 */
+    /** Zero or one. The count has been checked at compile time. */
     public fun optional(key: String, input: CharSequence, from: Int, to: Int): String? =
         atMostOne(key, all(key, input, from, to))
 
-    /** ちょうど 1 回。回数はコンパイル時に検査済み。 */
+    /** Exactly one. The count has been checked at compile time. */
     public fun single(key: String, input: CharSequence, from: Int, to: Int): String =
         optional(key, input, from, to) ?: error("aKord: capture $key did not match")
 
-    /** 入れ子の `Match`。規則 [key] がマッチした範囲ごとに [create] で作る。 */
+    /** Nested `Match`es. Creates one with [create] for each range that rule [key] matched. */
     public fun <T> nestedAll(key: String, from: Int, to: Int, create: (Int, Int) -> T): List<T> =
         spans(key, from, to).map { create(starts[it], ends[it]) }
 
@@ -106,6 +113,6 @@ public class MatchState(private val recording: Boolean) {
     }
 }
 
-/** [MatchState.recall] が「覚えていない」を表す値。成功（0 以上）とも失敗（-1）とも重ならない。 */
+/** The value [MatchState.recall] returns for "not memoized". It overlaps neither success (0 or more) nor failure (-1). */
 @AkordInternalApi
 public const val NOT_MEMOIZED: Int = -2

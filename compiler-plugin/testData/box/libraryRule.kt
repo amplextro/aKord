@@ -1,4 +1,4 @@
-// 別モジュール（コンパイル済みライブラリ）の規則を使う。その部分だけインタプリタで判定される
+// Uses rules from another module (a compiled library). The generated code calls the library's matcher functions directly
 // MODULE: lib
 // FILE: lib.kt
 package lib
@@ -23,7 +23,7 @@ import io.github.amplextro.akord.*
 import lib.Chars
 import lib.Number
 
-// ライブラリの @Ruleset の規則と、ライブラリの @Grammar の @Start を使う。キャプチャは自分の規則で取れる
+// Uses a library @Ruleset rule and a library @Grammar's @Start. Captures are taken with this grammar's own rules
 @Grammar
 object Version {
     @Start

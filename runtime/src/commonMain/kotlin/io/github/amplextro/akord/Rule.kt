@@ -1,10 +1,10 @@
 package io.github.amplextro.akord
 
 /**
- * 解析表現（Parsing Expression）。
+ * A parsing expression.
  *
- * DSL の関数はこの木を組み立てるだけで、判定は [matches] がこの木を解釈して行う。
- * コンパイラプラグインの FIR checker は、規則の本体をこの DSL の呼び出し木として読む。
+ * The DSL functions only build this tree. [matches] does the matching by interpreting it.
+ * The compiler plugin's FIR checker reads a rule's body as a call tree of this DSL.
  */
 public sealed interface Rule
 
@@ -18,69 +18,69 @@ internal data class Repeat(val body: Rule, val min: Int, val max: Int?) : Rule
 internal data class Lookahead(val body: Rule, val negated: Boolean) : Rule
 
 /**
- * 規則の呼び出しを、判定で必要になるまで遅らせたもの。
+ * A rule call deferred until matching needs it.
  *
- * 規則の関数は呼ぶとすぐに木を組み立てるので、規則同士が再帰していると
- * そのまま呼んだだけで無限に組み立て続けてしまう。コンパイラプラグインが規則の本体の中の
- * 規則呼び出しを [ruleRef] に書き換えて、展開を判定の途中まで遅らせる。
+ * Calling a rule function builds its tree right away, so when rules recurse into each other,
+ * just calling one would keep building forever. The compiler plugin rewrites the rule calls
+ * in a rule's body into [ruleRef], deferring the expansion until matching reaches it.
  *
- * data class にしないのは、[body] の比較や文字列化で規則を展開してしまわないため。
+ * Not a data class, so that comparing or printing it does not expand the rule through [body].
  */
 internal class RuleRef(val name: String, body: () -> Rule) : Rule {
-    // 一度展開したらこの参照の中では使い回す。many の中から何度も呼ばれる規則を毎回組み立て直さない
+    // Once expanded, reuse it within this reference, so a rule called many times from inside `many` is not rebuilt every time
     val resolved: Rule by lazy(body)
 
     override fun toString(): String = "RuleRef($name)"
 }
 
-// ---- 1文字・文字列 ----
+// ---- Characters and strings ----
 
-/** 文字 [c] そのもの。 */
+/** Matches the character [c]. */
 public fun lit(c: Char): Rule = Literal(c.toString())
 
-/** 文字列 [s] そのもの。 */
+/** Matches the string [s]. */
 public fun lit(s: String): Rule = Literal(s)
 
-/** [range] に含まれる1文字。 */
+/** Matches one character in [range]. */
 public fun charIn(range: CharRange): Rule {
-    // 逆向きの範囲はどの文字にもマッチしない。プラグインの EMPTY_CHAR_RANGE と同じ
+    // A reversed range matches no character. Same as the plugin's EMPTY_CHAR_RANGE
     require(!range.isEmpty()) { "The range $range is empty, so it never matches anything." }
     return CharIn(range)
 }
 
-/** 任意の1文字。 */
+/** Matches any one character. */
 public fun anyChar(): Rule = AnyChar
 
-/** 入力の終わり。何も消費しない。 */
+/** Matches the end of the input. Consumes nothing. */
 public fun eof(): Rule = EndOfInput
 
-// ---- 組み合わせ ----
+// ---- Combinators ----
 
-/** 連接: `a + b` */
+/** Sequence: `a + b` */
 public operator fun Rule.plus(other: Rule): Rule = Sequence(this, other)
 
-/** 順序付き選択: `a or b`（a を先に試して、成功したら b は試さない） */
+/** Ordered choice: `a or b` (tries `a` first; if it succeeds, `b` is not tried) */
 public infix fun Rule.or(other: Rule): Rule = Choice(this, other)
 
-/** 0回以上の繰り返し */
+/** Zero or more repetitions */
 public fun many(body: Rule): Rule = Repeat(body, min = 0, max = null)
 
-/** 1回以上の繰り返し */
+/** One or more repetitions */
 public fun some(body: Rule): Rule = Repeat(body, min = 1, max = null)
 
-/** 省略可能 */
+/** Optional */
 public fun opt(body: Rule): Rule = Repeat(body, min = 0, max = 1)
 
-// 回数と範囲の検査は、コンパイラプラグインの checker（リテラルのとき）と同じ基準。
-// プラグインを通さずに組み立てたときや、計算した値を渡したときのために、ここでも確かめる
+// The checks on counts and ranges use the same criteria as the compiler plugin's checker (for literals).
+// They are checked here too, for trees built without the plugin and for computed values
 
-/** ちょうど [count] 回の繰り返し: `digit() * 4` */
+/** Exactly [count] repetitions: `digit() * 4` */
 public operator fun Rule.times(count: Int): Rule {
     require(count >= 1) { "A repeat count must be positive, but was $count." }
     return Repeat(this, min = count, max = count)
 }
 
-/** [count] の範囲の回数の繰り返し: `digit() * (2..4)` */
+/** Repeats a number of times within [count]: `digit() * (2..4)` */
 public operator fun Rule.times(count: IntRange): Rule {
     require(count.first >= 0 && count.last >= count.first && count.last >= 1) {
         "A repeat range must be non-negative, non-empty and allow at least one repetition, but was $count."
@@ -88,15 +88,15 @@ public operator fun Rule.times(count: IntRange): Rule {
     return Repeat(this, min = count.first, max = count.last)
 }
 
-// ---- 先読み（入力を消費しない） ----
+// ---- Lookahead (consumes no input) ----
 
 /**
- * 肯定先読み。ここから先が [body] にマッチすることだけを確かめる。
+ * Positive lookahead. Only checks that the input from here matches [body].
  *
- * `ahead(lit("https://")) + Uri.uri()` のように書くと「Uri のうち https:// で始まるもの」になる。
- * 後半が元のフォーマットそのものなので、必ず元のフォーマットのサブセットになる。
+ * `ahead(lit("https://")) + Uri.uri()` means "the `Uri`s that start with `https://`".
+ * The second half is the original format itself, so the result is always a subset of the original format.
  */
 public fun ahead(body: Rule): Rule = Lookahead(body, negated = false)
 
-/** 否定先読み。ここから先が [body] にマッチ「しない」ことだけを確かめる。 */
+/** Negative lookahead. Only checks that the input from here does *not* match [body]. */
 public fun notAhead(body: Rule): Rule = Lookahead(body, negated = true)

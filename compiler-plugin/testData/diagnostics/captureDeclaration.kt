@@ -12,7 +12,7 @@ object Names {
     fun number(): Rule = some(Chars.digit())
 
     interface Match {
-        // 他の object の規則や、存在しない規則の名前は使えない
+        // Names of rules in other objects, or of rules that do not exist, cannot be used
         val <!UNKNOWN_CAPTURE!>digit<!>: List<String>
         val <!UNKNOWN_CAPTURE!>missing<!>: String
 
@@ -50,7 +50,7 @@ object Extends {
     <!INVALID_MATCH_DECLARATION!>interface Match<!> : Base
 }
 
-// matchEntire は生成するので書けない
+// matchEntire is generated, so it cannot be written by hand
 @Grammar
 object Reserved {
     @Start
@@ -63,5 +63,5 @@ object Reserved {
     }
 }
 
-// matchEntire が生えて、Match? を返す
+// matchEntire is generated and returns Match?
 fun use(): String? = Names.matchEntire("1")?.let { null }

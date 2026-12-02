@@ -1,44 +1,45 @@
 package io.github.amplextro.akord
 
 /**
- * 1つのフォーマットを定義する object につける。
+ * Marks an object that defines one format.
  *
- * この object の中で [Rule] を返す関数は、すべて規則（非終端記号）として扱われる。
+ * Every function in this object that returns [Rule] is treated as a rule (a nonterminal).
  *
- * - [Start] のついた規則をちょうど1つ持つ
- * - [Start] 以外の規則は、この文法の中からしか呼べない
- * - 他の文法からは [Start] の規則だけを参照できる（フォーマットの埋め込み）
+ * - It has exactly one rule marked with [Start]
+ * - Rules other than the [Start] rule can be called only from inside this grammar
+ * - Other grammars can refer only to the [Start] rule (embedding the format)
  *
- * @param memoize 中の規則を全部 [Memoize] にする（packrat パーサーと同じ仕組み）
+ * @param memoize makes every rule in it [Memoize] (the same mechanism as a packrat parser)
  */
 @Target(AnnotationTarget.CLASS)
 @Retention(AnnotationRetention.BINARY)
 public annotation class Grammar(val memoize: Boolean = false)
 
 /**
- * 複数のフォーマットで共有する規則の置き場になる object につける。
+ * Marks an object that holds rules shared by several formats.
  *
- * この object の中で [Rule] を返す関数は、すべて規則として扱われる。
- * [Grammar] と違って入口（[Start]）を持たず、規則は Kotlin の可視性のとおりに外から呼べる。
+ * Every function in this object that returns [Rule] is treated as a rule.
+ * Unlike [Grammar], it has no start rule ([Start]), and its rules can be called from outside as Kotlin visibility allows.
  *
- * @param memoize 中の規則を全部 [Memoize] にする
+ * @param memoize makes every rule in it [Memoize]
  */
 @Target(AnnotationTarget.CLASS)
 @Retention(AnnotationRetention.BINARY)
 public annotation class Ruleset(val memoize: Boolean = false)
 
-/** [Grammar] の開始規則。 */
+/** The start rule of a [Grammar]. */
 @Target(AnnotationTarget.FUNCTION)
 @Retention(AnnotationRetention.BINARY)
 public annotation class Start
 
 /**
- * この規則の判定結果を覚えておく。
+ * Memoizes the matching results of this rule.
  *
- * 1 回の判定の中で、同じ位置でこの規則が何度試されても、実際に判定するのは 1 回だけになる。
- * 選択の前の選択肢が途中まで同じ規則を使ってから失敗する文法では、覚えておかないと入力長に対して指数時間になりうる。
- * 覚えておくぶん、メモリと表を引く手間がかかるので、そういう規則にだけ付ける。
- * 別のモジュールからこの規則を使っても覚える（ライブラリの規則を覚えるかどうかは、ライブラリの作者が決める）。
+ * Within one matching run, however many times this rule is tried at the same position, it is actually matched only once.
+ * In a grammar where an earlier alternative of a choice uses the same rule partway and then fails, matching can take exponential time
+ * in the input length without memoization.
+ * Memoization costs memory and table lookups, so put this only on such rules.
+ * The rule is memoized even when used from another module (the library author decides whether a library rule is memoized).
  */
 @Target(AnnotationTarget.FUNCTION)
 @Retention(AnnotationRetention.BINARY)

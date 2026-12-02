@@ -1,4 +1,4 @@
-// キャプチャを記録する経路（matchEntire）でも、受理するかどうかはインタプリタと一致する
+// On the path that records captures (matchEntire) too, acceptance agrees with the interpreter
 import io.github.amplextro.akord.*
 
 @Grammar

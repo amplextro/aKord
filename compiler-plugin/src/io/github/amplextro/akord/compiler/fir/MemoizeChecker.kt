@@ -12,10 +12,10 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.name.Name
 
 /**
- * `@Memoize` の付け方を検査する。
+ * Checks how `@Memoize` is used.
  *
- * - 規則でない関数（`@Grammar` / `@Ruleset` の外、`Rule` を返さない）に付けたらエラー。覚えるものがない
- * - `memoize = true` の文法の中の規則に重ねて付けたら警告。もう覚えるので意味がない
+ * - Error on a function that is not a rule (outside `@Grammar` / `@Ruleset`, or not returning `Rule`). There is nothing to memoize
+ * - Warning on a rule inside a `memoize = true` grammar. It is already memoized, so it has no effect
  */
 internal object MemoizeChecker : FirDeclarationChecker<FirNamedFunction>(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
@@ -36,7 +36,7 @@ internal object MemoizeChecker : FirDeclarationChecker<FirNamedFunction>(MppChec
         val annotation = getAnnotationByClassId(AkordNames.GRAMMAR, context.session)
             ?: getAnnotationByClassId(AkordNames.RULESET, context.session)
             ?: return false
-        // 省略したら false（デフォルト値は引数の表に載らない）
+        // false when omitted (default values do not appear in the argument mapping)
         return annotation.getBooleanArgument(Name.identifier("memoize")) == true
     }
 }

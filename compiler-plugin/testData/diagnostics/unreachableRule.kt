@@ -8,7 +8,7 @@ object Unreachable {
 
     fun used(): Rule = lit('u')
 
-    // お互いを呼び合っていても、入口から届かなければ使われていない
+    // Even if they call each other, they are unused if not reachable from the start rule
     fun <!UNREACHABLE_RULE!>unused<!>(): Rule = lit('x') + alsoUnused()
 
     fun <!UNREACHABLE_RULE!>alsoUnused<!>(): Rule = lit('y') + opt(unused())

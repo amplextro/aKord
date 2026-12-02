@@ -1,7 +1,7 @@
 // RUN_PIPELINE_TILL: FRONTEND
 import io.github.amplextro.akord.*
 
-// 型が回数にぴったり合っていれば何も出ない
+// Nothing is reported when the type exactly fits the count
 @Grammar
 object VersionCode {
     @Start
@@ -22,7 +22,7 @@ object VersionCode {
     }
 }
 
-// 狭すぎる型はエラー、広すぎる型は警告
+// A type that is too narrow is an error, one that is too wide is a warning
 @Grammar
 object Mismatch {
     @Start
@@ -42,7 +42,7 @@ object Mismatch {
     }
 }
 
-// 再帰すると何回でも。atom は選択の片方にしかないが、item -> list と再帰するので "[x,x]" で 2 回マッチする
+// Recursion allows any count. atom is in only one alternative of a choice, but item -> list recurses, so it matches twice in "[x,x]"
 @Grammar
 object Counting {
     @Start
@@ -57,7 +57,7 @@ object Counting {
     }
 }
 
-// 先読みの中のマッチは数えない
+// Matches inside a lookahead are not counted
 @Grammar
 object Lookahead {
     @Start

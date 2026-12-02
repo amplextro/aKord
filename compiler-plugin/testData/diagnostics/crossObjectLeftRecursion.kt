@@ -1,7 +1,7 @@
 // RUN_PIPELINE_TILL: FRONTEND
 import io.github.amplextro.akord.*
 
-// object をまたいだ左再帰。それぞれ自分の側の呼び出しに印がつく
+// Left recursion across objects. Each object gets the mark on its own calls
 @Grammar
 object Ping {
     @Start
@@ -21,7 +21,7 @@ object Loop {
     fun b(): Rule = <!LEFT_RECURSION!>a()<!> + lit('b')
 }
 
-// 閉路は Loop の中で閉じているので、こっちには何も出ない（Loop 側で報告される）
+// The cycle closes inside Loop, so nothing is reported here (it is reported in Loop)
 @Grammar
 object UsesLoop {
     @Start

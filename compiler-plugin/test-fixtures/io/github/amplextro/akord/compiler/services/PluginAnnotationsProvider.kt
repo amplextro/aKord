@@ -11,7 +11,7 @@ import org.jetbrains.kotlin.test.services.TestServices
 import org.jetbrains.kotlin.test.services.targetPlatform
 import java.io.File
 
-/** テスト対象のコードから runtime（アノテーションと DSL）が見えるようにする。 */
+/** Makes runtime (annotations and DSL) visible to the code under test. */
 fun TestConfigurationBuilder.configureAnnotations() {
     useConfigurators(::PluginAnnotationsProvider)
     useCustomRuntimeClasspathProviders(::PluginAnnotationsClasspathProvider)

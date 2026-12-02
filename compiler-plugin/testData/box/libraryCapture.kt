@@ -1,4 +1,4 @@
-// コンパイル済みライブラリの文法の Match を入れ子にする。入れ子の入れ子もライブラリの中にある
+// Nests the Match of a grammar from a compiled library. The nested Match inside it is also in the library
 // MODULE: lib
 // FILE: lib.kt
 package lib
@@ -44,7 +44,7 @@ import lib.Chars
 import lib.Param
 import lib.Query
 
-// main にも key という規則がある。記録のキーは完全修飾名なので、lib.Param.key とはぶつからない
+// main also has a rule named key. Record keys are fully qualified names, so it does not collide with lib.Param.key
 @Grammar
 object Request {
     @Start
@@ -73,7 +73,7 @@ fun box(): String {
         expect("values", items.map { it.value }, listOf("1", "", "v2")),
         expect("fragment", request.key?.let { it.key to it.value }, "k" to "9"),
         expect("no query", Request.matchEntire("/a")?.query, null),
-        // ライブラリの文法そのものの matchEntire も今までどおり使える
+        // matchEntire of the library grammar itself still works as before
         expect("library", Query.matchEntire("a=1")?.item?.single()?.key, "a"),
     )
     return problems.joinToString("\n").ifEmpty { "OK" }

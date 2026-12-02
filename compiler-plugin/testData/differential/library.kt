@@ -1,4 +1,4 @@
-// ライブラリの規則の部分はインタプリタ、それ以外は生成コード。混ざっても結果はインタプリタだけのときと一致する
+// Generated code that calls a library's matcher functions agrees with the interpreter
 // MODULE: lib
 // FILE: lib.kt
 package lib
@@ -7,7 +7,7 @@ import io.github.amplextro.akord.*
 
 @Ruleset
 object Parts {
-    // 覚えるかどうかはライブラリ側が決める。利用側の生成コードから呼ばれても覚える
+    // The library side decides whether to memoize. It memoizes even when called from the consumer's generated code
     @Memoize
     fun digit(): Rule = charIn('0'..'9')
     fun sign(): Rule = opt(lit('-') or lit('+'))

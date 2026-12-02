@@ -1,32 +1,34 @@
 package io.github.amplextro.akord
 
 /**
- * [input] の全体がこの式にマッチするか。
+ * Returns whether the whole of [input] matches this expression.
  *
- * `Regex.matches` と同じく、前方一致ではなく全体一致で判定する。
+ * Like `Regex.matches`, it matches the entire input, not just a prefix.
  */
 public fun Rule.matches(input: CharSequence): Boolean = Interpreter(input).match(this, 0) == input.length
 
 /**
- * [input] の [pos] からこの式を試して、成功したら消費し終えた位置、失敗したら -1。
+ * Tries this expression on [input] from [pos]. Returns the position where it stopped consuming on success, or -1 on failure.
  *
- * 生成した判定関数が、別モジュール（コンパイル済みライブラリ）の規則を判定するのに使う。
- * ふだんはライブラリの判定関数を直接呼ぶが、見つからない・シグネチャが違う（aKord の古い版でコンパイルされた）ときは、
- * その規則だけインタプリタで判定する。
+ * Generated matcher functions use this to match rules from another module (a compiled library).
+ * They normally call the library's matcher function directly, but when it is missing or has a different signature (compiled with an
+ * older aKord),
+ * only that rule is matched by the interpreter.
  */
 @AkordInternalApi
 public fun Rule.matchAt(input: CharSequence, pos: Int): Int = Interpreter(input).match(this, pos)
 
 /**
- * [Rule] の木をそのまま解釈する、素朴な再帰下降の判定器。
+ * A naive recursive-descent matcher that interprets the [Rule] tree as is.
  *
- * PEG の意味論どおり、選択は前から試して最初に成功したものを採用し、繰り返しは貪欲で戻らない。
- * なのでどの式も「どこまで消費したか」を1つ返せば足りて、バックトラックは選択と先読みの中だけで済む。
- * 結果をメモ化しない（packrat ではない）ので、選択の失敗が重なる文法では入力長に対して指数時間になりうる。
+ * Following PEG semantics, a choice tries alternatives in order and takes the first that succeeds, and repetition is greedy and never
+ * gives back.
+ * So every expression only needs to return a single "how far it consumed", and backtracking happens only inside choices and lookaheads.
+ * Results are not memoized (this is not packrat), so a grammar where failing choices pile up can take exponential time in the input length.
  */
 private class Interpreter(private val input: CharSequence) {
 
-    /** [pos] から [rule] を試して、成功したら消費し終えた位置を、失敗したら [FAIL] を返す。 */
+    /** Tries [rule] from [pos]. Returns the position where it stopped consuming on success, or [FAIL] on failure. */
     fun match(rule: Rule, pos: Int): Int = when (rule) {
         is Literal -> if (input.startsWith(rule.text, pos)) pos + rule.text.length else FAIL
         is CharIn -> if (pos < input.length && input[pos] in rule.range) pos + 1 else FAIL
@@ -49,8 +51,8 @@ private class Interpreter(private val input: CharSequence) {
             val next = match(rule.body, pos)
             if (next == FAIL) break
             count++
-            // 空文字列にマッチする式の繰り返しは checker が NULLABLE_REPETITION で弾くが、
-            // プラグインを通さずに組み立てた木でも無限ループにはしない
+            // The checker rejects repeating an expression that matches the empty string (NULLABLE_REPETITION),
+            // but a tree built without the plugin must not loop forever either
             if (next == pos) {
                 count = maxOf(count, rule.min)
                 break

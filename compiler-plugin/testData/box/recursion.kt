@@ -1,4 +1,4 @@
-// 自分自身を呼ぶ規則、別の object とまたいで再帰する規則
+// Rules that call themselves, and rules that recurse across objects
 import io.github.amplextro.akord.*
 
 @Grammar
@@ -12,7 +12,7 @@ object Parens {
 
 @Grammar
 object Nested {
-    // 自分自身を直接呼ぶ。@Grammar の @Start を別の文法から埋め込むときも遅延される
+    // Calls itself directly. Also deferred when another grammar embeds a @Grammar's @Start
     @Start
     fun list(): Rule = lit('[') + opt(item() + many(lit(',') + item())) + lit(']')
 
@@ -22,7 +22,7 @@ object Nested {
 fun box(): String {
     val cases = listOf(
         Triple("Parens", Parens::matches, listOf("", "()", "(())()", "(()(()))") to listOf("(", ")(", "(()")),
-        // item は空にもマッチするので "[,]" も受理される
+        // item can match empty, so "[,]" is accepted too
         Triple("Nested", Nested::matches, listOf("[]", "[()]", "[[]]", "[,]", "[(),[[()]]]") to listOf("[", "[[]", "[)]", "[]]")),
     )
     for ((name, matches, inputs) in cases) {

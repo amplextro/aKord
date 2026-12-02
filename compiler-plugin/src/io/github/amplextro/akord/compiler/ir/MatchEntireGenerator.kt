@@ -59,7 +59,8 @@ import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.SpecialNames
 
 /**
- * [MatchesGenerator] が生やした `matchEntire(input)` に本体を入れ、`Match` の実装クラス `Match$Impl` を足す。
+ * Fills in the body of the `matchEntire(input)` that [MatchesGenerator] declared, and adds `Match$Impl`,
+ * the implementation class of `Match`.
  *
  * ```
  * val state = MatchState(recording = true)
@@ -67,12 +68,13 @@ import org.jetbrains.kotlin.name.SpecialNames
  * return Match$Impl(input, state, 0, input.length)
  * ```
  *
- * `Match$Impl` は記録のうち `from`〜`to` の範囲を見るビュー。各プロパティの getter は、getter が呼ばれたときに
- * 自分の規則の分を読む（使わないキャプチャの文字列は作らない）。入れ子（`val uri: Uri.Match`）の getter は、
- * 規則 `uri` がマッチした範囲ごとに `Uri.Match$Impl` を作る。
+ * `Match$Impl` is a view over the `from`..`to` range of the records. Each property getter reads its own rule's part when
+ * the getter is called (capture strings that are never used are not built). The getter of a nested one (`val uri: Uri.Match`)
+ * builds a `Uri.Match$Impl` for each range the rule `uri` matched.
  *
- * 別の文法の `Match$Impl` も作るので、先に全部のクラスとコンストラクタを用意してから getter を入れる（2 パス）。
- * 同じ理由でクラスは public にしている。IR にしかないクラスなので、Kotlin のコードからは `Match` としてしか見えない。
+ * It also builds the `Match$Impl` of other grammars, so all classes and constructors are prepared first, and the getters
+ * are filled in after (2 passes). For the same reason the classes are public. They exist only in IR, so Kotlin code sees them
+ * only as `Match`.
  */
 internal class MatchEntireGenerator(
     private val context: IrPluginContext,
@@ -86,14 +88,15 @@ internal class MatchEntireGenerator(
     private val charSequenceType = irBuiltIns.charSequenceClass.owner.defaultType
     private val stateType = symbols.stateType
 
-    /** 文法 → その `Match$Impl`。 */
+    /** Grammar -> its `Match$Impl`. */
     private val implementations = LinkedHashMap<IrClass, Implementation>()
 
     /**
-     * `Match` を持つ全部の文法に `Match$Impl` を足す。`matchEntire` の本体はこのあと [visitSimpleFunction] で入れる。
+     * Adds a `Match$Impl` to every grammar that has a `Match`. The body of `matchEntire` is filled in later, in [visitSimpleFunction].
      *
-     * 入れ子にしたライブラリの文法の `Match` も、ここで実装を作る（ライブラリの実装クラスは IR にしかなく、こちらから見えない）。
-     * ライブラリのクラスには足せないので、こちらの最初に見つけた文法の中に置く。
+     * Implementations for nested `Match`es of library grammars are built here too (the library's implementation class
+     * exists only in IR, so it is not visible here). They cannot be added to library classes, so they go into the first grammar
+     * found on this side.
      */
     fun generateImplementations(module: IrModuleFragment) {
         val home = captures.grammars.firstOrNull { it.isInModule(module) }
@@ -114,7 +117,7 @@ internal class MatchEntireGenerator(
             return super.visitSimpleFunction(declaration) as IrSimpleFunction
         }
         val grammar = declaration.parentAsClass
-        // @Start がない、Match がおかしいなどのときは checker がエラーにしていて、ここまで来ない
+        // When @Start is missing, the Match is malformed, and so on, the checker has already reported an error, so we never get here
         val start = grammar.functions.singleOrNull { it.hasAnnotation(AkordNames.START) } ?: return declaration
         val matcher = matchers.matcherOf(start) ?: return declaration
         val implementation = implementations[grammar] ?: return declaration
@@ -123,7 +126,7 @@ internal class MatchEntireGenerator(
 
         declaration.body = DeclarationIrBuilder(context, declaration.symbol).irBlockBody {
             val state = irTemporary(irCallConstructor(symbols.constructor.symbol, emptyList()).apply {
-                arguments[0] = irBoolean(true) // キャプチャを記録する
+                arguments[0] = irBoolean(true) // Record captures
             }, "state")
             val length = irTemporary(charSequence.length(this, irGet(input)), "length")
             val end = irCall(matcher.symbol).apply {
@@ -138,7 +141,7 @@ internal class MatchEntireGenerator(
         return declaration
     }
 
-    /** `class Match$Impl(input: CharSequence, state: MatchState, from: Int, to: Int) : Match`。プロパティはまだ空。 */
+    /** `class Match$Impl(input: CharSequence, state: MatchState, from: Int, to: Int) : Match`. No properties yet. */
     private fun declareImplementation(holder: IrClass, match: IrClass, implName: Name): Implementation {
         val impl = context.irFactory.buildClass {
             name = implName
@@ -170,8 +173,9 @@ internal class MatchEntireGenerator(
     }
 
     /**
-     * `override val major: String get() = state.single(key, input, from, to)`。
-     * 入れ子なら `override val uri: Uri.Match get() = state.nestedSingle(id, from, to) { s, e -> Uri.Match$Impl(input, state, s, e) }`。
+     * `override val major: String get() = state.single(key, input, from, to)`.
+     * For a nested one,
+     * `override val uri: Uri.Match get() = state.nestedSingle(id, from, to) { s, e -> Uri.Match$Impl(input, state, s, e) }`.
      */
     private fun addCaptureProperty(implementation: Implementation, entry: CaptureEntry) {
         val impl = implementation.cls
@@ -192,7 +196,7 @@ internal class MatchEntireGenerator(
 
         getter.body = DeclarationIrBuilder(context, getter.symbol).irBlockBody {
             fun field(field: IrField) = irGetField(irGet(self), field)
-            // 入れ子の読み出しはジェネリック（`nestedSingle<T>`）なので、呼び出し式の型も具体的な型にしておく
+            // Reading a nested one is generic (`nestedSingle<T>`), so give the call expression the concrete type too
             val read = irCall(symbols.readerFor(entry), overridden.returnType).apply {
                 arguments[0] = field(state)
                 arguments[1] = irString(entry.key)
@@ -212,7 +216,10 @@ internal class MatchEntireGenerator(
         }
     }
 
-    /** `{ s: Int, e: Int -> Uri.Match$Impl(this.input, this.state, s, e) }`。2.4.20 にはラムダを作るヘルパーがないので手で組む。 */
+    /**
+     * `{ s: Int, e: Int -> Uri.Match$Impl(this.input, this.state, s, e) }`.
+     * 2.4.20 has no helper for building lambdas, so it is built by hand.
+     */
     private fun IrBuilderWithScope.createLambda(
         parent: IrSimpleFunction,
         target: Implementation,
@@ -239,7 +246,10 @@ internal class MatchEntireGenerator(
         return IrFunctionExpressionImpl(startOffset, endOffset, type, lambda, IrStatementOrigin.LAMBDA)
     }
 
-    /** 自分の文法の中なら `Match$Impl`、ライブラリの文法のものなら `lib_Uri$Match$Impl` のように元の文法の名前を入れる。 */
+    /**
+     * `Match$Impl` when placed in its own grammar. When another grammar's implementation (a library grammar's) is placed here,
+     * the original grammar's name is included, like `lib_Uri$Match$Impl`.
+     */
     private fun implementationName(grammar: IrClass, holder: IrClass): Name =
         if (grammar == holder) Name.identifier("Match\$Impl")
         else Name.identifier(grammar.kotlinFqName.asString().replace('.', '_') + "\$Match\$Impl")

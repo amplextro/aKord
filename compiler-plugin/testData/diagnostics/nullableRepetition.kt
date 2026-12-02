@@ -8,6 +8,6 @@ object Loops {
 
     fun spaces(): Rule = many(lit(' '))
 
-    // こっちは必ず1文字以上消費するので OK
+    // This one always consumes at least one character, so it is OK
     fun fine(): Rule = many(lit('a') + spaces())
 }

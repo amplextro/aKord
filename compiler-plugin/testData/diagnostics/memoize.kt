@@ -6,7 +6,7 @@ object Parts {
     @Memoize
     fun word(): Rule = some(charIn('a'..'z'))
 
-    // 規則でない関数には付けられない
+    // Cannot be put on a function that is not a rule
     <!MEMOIZE_ON_NON_RULE!>@Memoize<!>
     fun helper(): Int = 1
 }
@@ -16,7 +16,7 @@ object All {
     @Start
     fun start(): Rule = item()
 
-    // memoize = true の中では付けても意味がない
+    // Inside memoize = true, adding it has no effect
     <!REDUNDANT_MEMOIZE!>@Memoize<!>
     fun item(): Rule = Parts.word()
 }

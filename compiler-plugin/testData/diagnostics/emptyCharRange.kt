@@ -3,9 +3,9 @@ import io.github.amplextro.akord.*
 
 @Ruleset
 object Ranges {
-    // 向きを間違えた範囲はどの文字にもマッチしない
+    // A range written in the wrong direction matches no character
     fun reversed(): Rule = charIn(<!EMPTY_CHAR_RANGE!>'9'..'0'<!>)
 
-    // 1 文字だけの範囲は空ではない
+    // A range of a single character is not empty
     fun single(): Rule = charIn('a'..'a')
 }

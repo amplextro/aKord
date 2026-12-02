@@ -29,7 +29,7 @@ object Sentence {
     fun rest(): Rule = Word.word()
     fun tail(): Rule = Word.word()
 
-    // 本体が @Start の呼び出しそのものでないと、入れ子にできない
+    // Cannot be nested unless the body is exactly a call to a @Start rule
     fun punctuated(): Rule = Word.word() + lit('!')
 
     interface Match {
@@ -40,7 +40,7 @@ object Sentence {
     }
 }
 
-// @Ruleset には入口がないので、Match を書いても入れ子にはできない
+// @Ruleset has no start rule, so it cannot be nested even if Match is written
 @Grammar
 object FromRuleset {
     @Start
@@ -50,7 +50,7 @@ object FromRuleset {
 
     interface Match {
         val letter: <!INVALID_CAPTURE_TYPE!>Chars.Match<!>
-        // 本体が Word の @Start の呼び出しではない
+        // The body is not a call to Word's @Start
         val start: <!INVALID_NESTED_CAPTURE!>List<Word.Match><!>
     }
 }

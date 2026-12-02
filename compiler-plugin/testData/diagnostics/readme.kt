@@ -1,5 +1,5 @@
 // RUN_PIPELINE_TILL: FRONTEND
-// README の「コンパイラが報告する間違い」の例。README を直したらこちらも合わせる
+// The README's example of mistakes reported by the compiler. Keep this in sync when changing the README
 import io.github.amplextro.akord.*
 
 @Ruleset

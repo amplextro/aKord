@@ -46,13 +46,13 @@ import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.platform.isMultiPlatform
 
-/** 戻り値の型が `Rule` か。型を省略して `fun digit() = charIn(...)` と書いてあっても推論結果で判定できる。 */
+/** Whether the return type is `Rule`. Even when the type is omitted, as in `fun digit() = charIn(...)`, the inferred type decides. */
 internal fun FirNamedFunctionSymbol.returnsRule(): Boolean = resolvedReturnType.classId == AkordNames.RULE
 
 /**
- * この関数が @Grammar / @Ruleset のついたクラスのメンバーなら、そのクラス。
+ * If this function is a member of a class annotated with @Grammar / @Ruleset, that class.
  *
- * その中で `Rule` を返す関数はすべて規則として扱う（規則ごとのアノテーションは要らない）。
+ * Every function in it that returns `Rule` is treated as a rule (no per-rule annotation is needed).
  */
 internal fun FirNamedFunctionSymbol.ruleContainer(session: FirSession): FirRegularClassSymbol? =
     containingClassLookupTag()?.toRegularClassSymbol(session)?.takeIf {
@@ -60,30 +60,30 @@ internal fun FirNamedFunctionSymbol.ruleContainer(session: FirSession): FirRegul
     }
 
 /**
- * `@Grammar` / `@Ruleset` のついた object の FIR から [GrammarModel] を組み立てる。
+ * Builds a [GrammarModel] from the FIR of an object annotated with `@Grammar` / `@Ruleset`.
  *
- * KSP と違って FIR では関数本体の式が（解決済みで）見えるので、
- * `term() + many(...)` のような呼び出し木をそのままたどって [RuleExpr] に変換できる。
+ * Unlike KSP, FIR shows the (resolved) expressions in function bodies,
+ * so a call tree like `term() + many(...)` can be walked as is and converted into [RuleExpr].
  *
- * 規則が他の object の規則を呼んでいたら、そっちの本体も読み込んで同じモデルに入れる。
- * 左再帰は object をまたいで起きうるので、つながっている規則は全部まとめて解析したい。
+ * If a rule calls a rule of another object, that body is also read and put into the same model.
+ * Left recursion can cross objects, so all connected rules should be analyzed together.
  */
 internal class GrammarExtractor(private val session: FirSession, private val ownClass: FirRegularClass) {
 
-    // 本体（式）を読みたいのでシンボル経由ではなく FIR の宣言を直接たどる。
-    // TODO: IDE では「他の関数の本体が解決済み」という保証がないらしいので、あとで要確認（KT-75498）
+    // We want to read bodies (expressions), so walk the FIR declarations directly instead of going through symbols.
+    // TODO: In the IDE there is apparently no guarantee that other functions' bodies are resolved. Check later (KT-75498)
     @OptIn(DirectDeclarationsAccess::class)
     val ruleFunctions: List<FirNamedFunction> = ownClass.declarations
         .filterIsInstance<FirNamedFunction>()
         .filter { it.symbol.returnsRule() || it.hasAnnotation(AkordNames.START, session) }
 
-    /** 変換中に見つけた、他の object の規則。あとで本体を読みにいく。 */
+    /** Rules of other objects found during conversion. Their bodies are read later. */
     private val foreignRules = LinkedHashMap<CallableId, FirNamedFunctionSymbol>()
 
-    /** 変換中に見つけた、別モジュールの規則。本体は読めないので、`@AkordRuleInfo` の性質だけを持つ。 */
+    /** Rules from another module found during conversion. Their bodies cannot be read, so only the `@AkordRuleInfo` properties are kept. */
     private val libraryRules = LinkedHashMap<CallableId, RuleDef>()
 
-    /** DSL として読めないものがあったら、その場で診断を出して null を返す。 */
+    /** If something cannot be read as the DSL, reports a diagnostic on the spot and returns null. */
     context(context: CheckerContext, reporter: DiagnosticReporter)
     fun extractModel(): GrammarModel? {
         val rules = LinkedHashMap<CallableId, RuleDef>()
@@ -92,8 +92,8 @@ internal class GrammarExtractor(private val session: FirSession, private val own
         if (ownRules.any { it == null }) return null
         ownRules.filterNotNull().associateByTo(rules) { it.id }
 
-        // 他の object の規則を、新しく見つからなくなるまで読み込む。
-        // そっちの間違いはその object の検査で報告されるので、ここでは診断を捨てる。
+        // Load rules of other objects until no new ones are found.
+        // Mistakes there are reported by the check of that object, so diagnostics are discarded here.
         val silent = SilentReporter()
         val loaded = mutableSetOf<CallableId>()
         while (true) {
@@ -112,7 +112,7 @@ internal class GrammarExtractor(private val session: FirSession, private val own
     context(context: CheckerContext, reporter: DiagnosticReporter)
     private fun extractRule(function: FirNamedFunction, isOwn: Boolean): RuleDef? {
         if (!function.symbol.returnsRule()) {
-            // @Start をつけたのに Rule を返していない
+            // Annotated with @Start but does not return Rule
             reporter.reportOn(function.source, AkordErrors.INVALID_RULE_DECLARATION, "a rule must return Rule")
             return null
         }
@@ -125,7 +125,7 @@ internal class GrammarExtractor(private val session: FirSession, private val own
             return null
         }
 
-        // `fun expr() = e` も `fun expr() { return e }` も、FIR では「return e だけのブロック」になる
+        // Both `fun expr() = e` and `fun expr() { return e }` become "a block with only return e" in FIR
         val returned = (function.body?.statements?.singleOrNull() as? FirReturnExpression)?.result
         if (returned == null) {
             reporter.reportOn(
@@ -150,24 +150,25 @@ internal class GrammarExtractor(private val session: FirSession, private val own
         val call = expr as? FirFunctionCall ?: return unsupported()
         val callee = call.calleeReference
         if (callee !is FirResolvedNamedReference || callee is FirResolvedErrorReference) {
-            // 未解決の参照など。コンパイラ本体がすでにエラーを出しているので黙っておく
+            // Unresolved references and the like. The compiler itself has already reported an error, so stay silent
             return null
         }
         val symbol = callee.toResolvedNamedFunctionSymbol() ?: return unsupported()
         val source = call.source
 
-        // lit() などの DSL 関数も Rule を返すが、トップレベル関数なので container が null になって下に流れる
+        // DSL functions such as lit() also return Rule, but they are top-level functions, so container is null and they fall through below
         val container = symbol.ruleContainer(session)
         if (container != null && symbol.returnsRule()) {
             if (container != ownClass.symbol) {
-                // 「この規則を外から呼んでいいか」は RuleAccessChecker が見るので、ここでは気にしない
+                // RuleAccessChecker decides whether this rule may be called from outside, so it is not a concern here
                 @OptIn(SymbolInternals::class)
                 if (symbol.fir.body == null) {
-                    // コンパイル済みライブラリの規則は本体が読めない。ライブラリのコンパイル時にプラグインが付けた性質を使う。
-                    // 付いていなければ（プラグインを通さずにコンパイルされたなど）解析できない
+                    // The body of a rule from a compiled library cannot be read. Use the properties the plugin attached
+                    // when the library was compiled. If they are missing (e.g. compiled without the plugin), it cannot be analyzed
                     val info = readRuleInfo(symbol, source) ?: when {
-                        // 共有ソースセットのメタデータ用 klib は IR を通らないので、ライブラリが aKord を通っていても性質が載らない。
-                        // 同じソースはターゲットごとのコンパイルで性質を読んで検査し直すので、ここでは誤検出しない側に倒して続ける
+                        // The metadata klib of a shared source set does not go through IR, so the properties are missing
+                        // even if the library went through aKord. The same source is checked again with the properties
+                        // in the per-target compilation, so here we continue with values that avoid false positives
                         session.compilesSharedSourceSet -> LibraryRuleBody(nullable = false, alwaysSucceeds = false, source)
                         else -> {
                             reporter.reportOn(source, AkordErrors.RULE_FROM_LIBRARY)
@@ -198,7 +199,7 @@ internal class GrammarExtractor(private val session: FirSession, private val own
                 }
             }
             AkordNames.CHAR_IN -> {
-                // 範囲はリテラルに限る。使い回したい範囲は規則にすればいいし、IR で定数の比較として生成できる
+                // The range must be a literal. A range to reuse can be made a rule, and IR can generate it as constant comparisons
                 val argument = arguments.single()
                 val range = readCharRange(argument)
                 when {
@@ -207,7 +208,7 @@ internal class GrammarExtractor(private val session: FirSession, private val own
                         null
                     }
                     range.isEmpty() -> {
-                        // 向きを間違えた範囲はどの文字にもマッチしない。直し方をメッセージで示す
+                        // A range written in the wrong direction matches no character. The message shows how to fix it
                         reporter.reportOn(argument.source, AkordErrors.EMPTY_CHAR_RANGE, range.last, range.first)
                         null
                     }
@@ -217,7 +218,7 @@ internal class GrammarExtractor(private val session: FirSession, private val own
             AkordNames.ANY_CHAR -> SingleChar(range = null, source)
             AkordNames.EOF -> EndOfInput(source)
             AkordNames.PLUS, AkordNames.OR -> {
-                // 片方がダメでも、もう片方の診断は出したいので両方変換してから判定する
+                // Even if one side is invalid, we still want diagnostics for the other, so convert both before deciding
                 val first = receiver?.let { convert(it) }
                 val second = convert(arguments.single())
                 when {
@@ -241,7 +242,7 @@ internal class GrammarExtractor(private val session: FirSession, private val own
         }
     }
 
-    /** `3`、`2..4`、`2..<5` を読む。リテラルでない、または回数として意味をなさないなら null。 */
+    /** Reads `3`, `2..4`, `2..<5`. null if it is not a literal or does not make sense as a count. */
     private fun readRepeatCount(expr: FirExpression): IntRange? {
         readIntLiteral(expr)?.let { count ->
             return if (count >= 1) count..count else null
@@ -251,7 +252,7 @@ internal class GrammarExtractor(private val session: FirSession, private val own
         if (callableId != INT_RANGE_TO && callableId != INT_RANGE_UNTIL) return null
         val first = readIntLiteral(call.dispatchReceiver ?: call.explicitReceiver) ?: return null
         val end = readIntLiteral(call.arguments.singleOrNull()?.unwrapArgument()) ?: return null
-        // `..<` は runtime と同じく IntRange として扱う（`2..<5` は `2..4`）。`until` は端の値のあふれも扱ってくれる
+        // `..<` is treated as an IntRange, as in the runtime (`2..<5` is `2..4`). `until` also handles overflow at the end value
         val range = if (callableId == INT_RANGE_TO) first..end else first until end
         return if (range.first >= 0 && !range.isEmpty() && range.last >= 1) range else null
     }
@@ -263,7 +264,7 @@ internal class GrammarExtractor(private val session: FirSession, private val own
         return LibraryRuleBody(nullable, alwaysSucceeds, source)
     }
 
-    /** `'0'..'9'` を読む。両端が文字リテラルでなければ null。 */
+    /** Reads `'0'..'9'`. null unless both ends are char literals. */
     private fun readCharRange(expr: FirExpression): CharRange? {
         val call = expr as? FirFunctionCall ?: return null
         if (call.calleeReference.toResolvedNamedFunctionSymbol()?.callableId != CHAR_RANGE_TO) return null
@@ -283,13 +284,13 @@ internal class GrammarExtractor(private val session: FirSession, private val own
 }
 
 /**
- * KMP の共有ソースセット（`commonMain` など）のコンパイルか。ターゲットが複数あるのはこのときだけ。
- * ここでは FIR だけが動き、ライブラリの `@AkordRuleInfo` と判定関数（どちらも IR で足す）がメタデータに載らない。
+ * Whether this compiles a KMP shared source set (`commonMain` etc.). Only then are there multiple targets.
+ * Only FIR runs here, and a library's `@AkordRuleInfo` and matcher functions (both added in IR) are not in the metadata.
  */
 internal val FirSession.compilesSharedSourceSet: Boolean
     get() = moduleData.platform.isMultiPlatform()
 
-/** 診断を捨てて「何か出たか」だけ覚えておく reporter。 */
+/** A reporter that discards diagnostics and only remembers whether anything was reported. */
 private class SilentReporter : DiagnosticReporter() {
     var reported = false
         private set

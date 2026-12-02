@@ -1,7 +1,7 @@
 // RUN_PIPELINE_TILL: FRONTEND
 import io.github.amplextro.akord.*
 
-// 生成されるものと同じシグネチャ。生やさずに、専用のエラーを出す（JVM の衝突エラーにはならない）
+// Same signature as the generated one. It is not generated; a dedicated error is reported instead (not a JVM clash error)
 @Grammar
 object Same {
     @Start
@@ -10,7 +10,7 @@ object Same {
     fun <!MATCHES_IS_GENERATED!>matches<!>(input: CharSequence): Boolean = true
 }
 
-// オーバーロードもエラー。生成側は名前だけ見て譲るので、許すと生成版が黙って消える
+// Overloads are errors too. The generator steps aside by name alone, so allowing them would silently drop the generated version
 @Grammar
 object Overload {
     @Start
@@ -19,7 +19,7 @@ object Overload {
     fun <!MATCHES_IS_GENERATED!>matches<!>(input: String): Boolean = true
 }
 
-// 関数でなければぶつからないので許す
+// Not a function, so there is no clash; allowed
 @Grammar
 object Property {
     @Start
@@ -30,7 +30,7 @@ object Property {
     fun use(): Boolean = matches("a")
 }
 
-// @Ruleset には生やさないので、何を書いてもいい
+// Nothing is generated for @Ruleset, so anything can be written
 @Ruleset
 object Parts {
     fun digit(): Rule = charIn('0'..'9')

@@ -293,7 +293,7 @@ aKord is not released yet. Things that are known to be missing:
 
 ## Contributing
 
-How it works and why it is designed this way is described in [`docs/`](docs/) (in Japanese for now):
+How it works and why it is designed this way is described in [`docs/`](docs/):
 
 - [Architecture](docs/architecture.md): modules, what the FIR and IR parts do, the generated code, and tests
 - [Design decisions](docs/design.md): the decisions behind the spec, and the alternatives that were rejected

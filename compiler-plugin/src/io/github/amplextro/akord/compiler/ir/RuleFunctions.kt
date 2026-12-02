@@ -12,24 +12,25 @@ import org.jetbrains.kotlin.ir.types.classFqName
 import org.jetbrains.kotlin.ir.util.hasAnnotation
 import org.jetbrains.kotlin.ir.util.parentClassOrNull
 
-/** @Grammar / @Ruleset のついたクラスか。 */
+/** Whether this is a class with @Grammar / @Ruleset. */
 internal fun IrClass.isRuleContainer(): Boolean =
     hasAnnotation(AkordNames.GRAMMAR) || hasAnnotation(AkordNames.RULESET)
 
 /**
- * 規則の関数か。FIR 側の判定（[io.github.amplextro.akord.compiler.fir.returnsRule] と `ruleContainer`）と同じ条件で、
- * @Grammar / @Ruleset のクラスのメンバーで `Rule` を返すもの。
+ * Whether this is a rule function. Same condition as on the FIR side
+ * ([io.github.amplextro.akord.compiler.fir.returnsRule] and `ruleContainer`): a member of an @Grammar / @Ruleset class
+ * that returns `Rule`.
  */
 internal fun IrSimpleFunction.isRule(): Boolean =
     parentClassOrNull?.isRuleContainer() == true && returnType.classFqName == AkordNames.RULE.asSingleFqName()
 
-/** モジュールの中のすべてのクラス。ネストしたクラス（object の中の object など）も含む。 */
+/** All classes in the module, including nested classes (an object inside an object, and so on). */
 internal fun IrModuleFragment.allClasses(): List<IrClass> {
     fun IrClass.withNested(): List<IrClass> = listOf(this) + declarations.filterIsInstance<IrClass>().flatMap { it.withNested() }
     return files.flatMap { file -> file.declarations.filterIsInstance<IrClass>() }.flatMap { it.withNested() }
 }
 
-/** 規則の本体の式。`fun f() = e` も `fun f(): Rule { return e }` も IR では「`return e` だけのブロック」になる。 */
+/** The expression of a rule body. In IR, both `fun f() = e` and `fun f(): Rule { return e }` become "a block with only `return e`". */
 internal fun IrSimpleFunction.ruleExpressionOrNull(): IrExpression? = when (val body = body) {
     is IrBlockBody -> (body.statements.singleOrNull() as? IrReturn)?.value
     is IrExpressionBody -> body.expression

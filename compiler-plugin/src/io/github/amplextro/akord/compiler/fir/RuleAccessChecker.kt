@@ -16,10 +16,10 @@ import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 
 /**
- * `@Grammar` の中の `@Start` 以外の規則を、その文法の外から呼んでいたらエラーにする。
+ * Reports an error when a non-`@Start` rule of a `@Grammar` is called from outside that grammar.
  *
- * Kotlin 的には public な関数だけど、文法の外に見せるのは `@Start` だけ、という決まりをここで守らせる。
- * （`@Ruleset` の規則は Kotlin の可視性にそのまま従うので、ここでは何もしない）
+ * To Kotlin these are public functions, but this enforces the rule that only `@Start` is visible outside the grammar.
+ * (`@Ruleset` rules follow Kotlin visibility as is, so nothing is done for them here.)
  */
 internal object RuleAccessChecker : FirFunctionCallChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
@@ -29,7 +29,7 @@ internal object RuleAccessChecker : FirFunctionCallChecker(MppCheckerKind.Common
     }
 }
 
-/** 関数参照（`Inner::part`）も同じ。参照を経由して呼べば、呼び出しの検査をすり抜けられてしまうので。 */
+/** Same for function references (`Inner::part`). Calling through a reference would otherwise slip past the call check. */
 internal object RuleReferenceAccessChecker : FirExpressionChecker<FirCallableReferenceAccess>(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(expression: FirCallableReferenceAccess) {
@@ -41,13 +41,14 @@ internal object RuleReferenceAccessChecker : FirExpressionChecker<FirCallableRef
 context(context: CheckerContext, reporter: DiagnosticReporter)
 private fun checkRuleAccess(symbol: FirNamedFunctionSymbol, source: KtSourceElement?) {
     val session = context.session
-    // モジュール内のすべての関数呼び出しで走るので、まず安い条件で大半を落とす
+    // This runs on every function call in the module, so cheap conditions filter out most calls first
     val ownerTag = symbol.containingClassLookupTag() ?: return
     if (!symbol.returnsRule() || symbol.hasAnnotation(AkordNames.START, session)) return
 
     val owner = ownerTag.toRegularClassSymbol(session) ?: return
     if (!owner.hasAnnotation(AkordNames.GRAMMAR, session)) return
-    // 文法の中なら、入れ子の object や無名 object の中からでも呼べる。いちばん近いクラスだけでなく、囲んでいる宣言を全部見る
+    // Inside the grammar, calls are allowed even from nested or anonymous objects.
+    // Check all enclosing declarations, not just the nearest class
     if (context.containingDeclarations.any { it == owner }) return
 
     reporter.reportOn(source, AkordErrors.INACCESSIBLE_RULE, symbol.name.asString(), owner.name.asString())

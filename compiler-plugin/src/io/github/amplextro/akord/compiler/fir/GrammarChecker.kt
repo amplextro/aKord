@@ -14,7 +14,7 @@ import org.jetbrains.kotlin.fir.declarations.hasAnnotation
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
 
-/** `@Grammar` / `@Ruleset` のついたクラスを見つけて、文法として正しいかを検査する。 */
+/** Finds classes annotated with `@Grammar` / `@Ruleset` and checks that they are valid grammars. */
 internal object GrammarChecker : FirRegularClassChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirRegularClass) {
@@ -41,7 +41,7 @@ internal object GrammarChecker : FirRegularClassChecker(MppCheckerKind.Common) {
             emptyList()
         }
 
-        // 入口の数: @Grammar はちょうど1つ、@Ruleset は0
+        // Number of start rules: exactly one for @Grammar, zero for @Ruleset
         val startRules = extractor.ruleFunctions.filter { it.hasAnnotation(AkordNames.START, session) }
         when {
             isRuleset -> startRules.forEach { reporter.reportOn(it.source, AkordErrors.START_IN_RULESET) }
@@ -78,8 +78,9 @@ internal object GrammarChecker : FirRegularClassChecker(MppCheckerKind.Common) {
     }
 
     /**
-     * `matches` と `matchEntire` は [MatchesGenerator] が生やすので、ユーザーは書けない。
-     * 生成側は名前だけ見て譲るので、オーバーロード（`matches(String)` など）もここで止めないと、生成版が黙って消える。
+     * [MatchesGenerator] generates `matches` and `matchEntire`, so the user cannot declare them.
+     * The generator steps aside by name alone, so overloads (`matches(String)` etc.) must also be stopped here,
+     * or the generated version silently disappears.
      */
     @OptIn(DirectDeclarationsAccess::class)
     context(context: CheckerContext, reporter: DiagnosticReporter)
@@ -92,7 +93,7 @@ internal object GrammarChecker : FirRegularClassChecker(MppCheckerKind.Common) {
         }
     }
 
-    /** 自分の規則は `expr`、他の object の規則は `Lit.digit` のように表示する。 */
+    /** Renders own rules as `expr` and rules of other objects as `Lit.digit`. */
     private fun CallableId.render(ownClassId: ClassId): String =
         if (classId == ownClassId) callableName.asString() else "${classId?.shortClassName}.$callableName"
 }

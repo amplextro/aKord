@@ -1,4 +1,4 @@
-// DSL の構文ごとに、生成コードとインタプリタの結果を比べる
+// For each DSL construct, compares the results of generated code and the interpreter
 import io.github.amplextro.akord.*
 
 @Grammar
@@ -7,7 +7,7 @@ object Literals {
     fun start(): Rule = lit("ab") or lit('a') + lit("cb")
 }
 
-// 範囲の両端とその外側
+// Both ends of a range and just outside them
 @Grammar
 object Ranges {
     @Start
@@ -20,28 +20,28 @@ object Repeats {
     fun start(): Rule = lit('a') * 2 + lit('b') * (1..3) + many(lit('c')) + opt(lit('a'))
 }
 
-// `..<` は末尾を含まない: 'a' は 1〜2 回、'b' は 0〜1 回
+// `..<` excludes the end: 'a' 1 to 2 times, 'b' 0 to 1 times
 @Grammar
 object RepeatsUntil {
     @Start
     fun start(): Rule = lit('a') * (1..<3) + lit('b') * (0..<2)
 }
 
-// 本体が空にマッチする繰り返し。何も消費しなかったら打ち切る分岐を通る（checker が止めるのは many / some だけ）
+// A repetition whose body matches empty. Goes through the branch that stops when nothing was consumed (the checker only rejects many / some)
 @Grammar
 object NullableBody {
     @Start
     fun start(): Rule = opt(lit('a')) * (2..3) + opt(opt(lit('b'))) + lit('c') * (0..2)
 }
 
-// 繰り返しは貪欲で戻らない: 左側はどの入力にもマッチしない
+// Repetition is greedy and does not give back: the left side matches no input
 @Grammar
 object Greedy {
     @Start
     fun start(): Rule = many(lit('a')) + lit('a') or some(lit('a')) + lit('b')
 }
 
-// 選択は前から: "abc" は lit('a') が先に成功して lit('b') で止まるので、マッチしない
+// Choice tries in order: for "abc", lit('a') succeeds first and matching stops at lit('b'), so it does not match
 @Grammar
 object Ordered {
     @Start
@@ -54,7 +54,7 @@ object Lookaheads {
     fun start(): Rule = ahead(lit("ab")) + anyChar() + anyChar() + many(notAhead(lit('a')) + anyChar()) + opt(lit('a') + eof())
 }
 
-// eof は全体一致の手前でも使える: 末尾以外で "a" を受け取ったら続きを要求する
+// eof can also be used before the end of the whole match: after an "a" that is not at the end, more input is required
 @Grammar
 object EndOfInput {
     @Start

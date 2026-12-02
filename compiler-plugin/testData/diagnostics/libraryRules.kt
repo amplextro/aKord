@@ -5,7 +5,7 @@ package lib
 
 import io.github.amplextro.akord.*
 
-// コンパイル済みライブラリになる。規則の本体は利用側から読めず、プラグインが付けた @AkordRuleInfo の性質だけが渡る
+// This becomes a compiled library. The consumer cannot read rule bodies; only the properties in the @AkordRuleInfo added by the plugin are passed on
 @Ruleset
 object Lib {
     fun digit(): Rule = charIn('0'..'9')
@@ -31,15 +31,15 @@ import lib.Word
 
 @Ruleset
 object Uses {
-    // ライブラリの規則が空にマッチしうることが分かるので、その後ろの呼び出しも左再帰になる
+    // The consumer knows the library rule can match empty, so the call after it is also left recursion
     fun expr(): Rule = Lib.maybe() + <!LEFT_RECURSION!>expr()<!> + lit('x') or lit('y')
 
     fun repeated(): Rule = many(<!NULLABLE_REPETITION!>Lib.maybe()<!>)
 
-    // ライブラリの規則が失敗しないことも分かる
+    // It also knows the library rule never fails
     fun dead(): Rule = Lib.anything() or <!UNREACHABLE_ALTERNATIVE!>lit('x')<!>
 
-    // 中身の文字までは渡らないので、範囲の包含は判定できない（同じモジュールなら警告が出る形）
+    // The characters inside are not passed on, so range containment cannot be checked (within the same module this form would warn)
     fun opaque(): Rule = Lib.digit() or lit('5')
 }
 
@@ -51,10 +51,10 @@ object Sentence {
     fun word(): Rule = Word.word()
 
     interface Match {
-        // ライブラリの文法の Match も入れ子にできる。実装はこちらで作り、中身はライブラリの判定関数が記録する
+        // A library grammar's Match can be nested too. The implementation is created on this side, and the library's matcher function records the contents
         val word: Word.Match
     }
 }
 
-// ライブラリの判定関数はメタデータに載っているが、@Deprecated(HIDDEN) で利用者からは見えない
+// The library's matcher function is in the metadata, but @Deprecated(HIDDEN) hides it from users
 fun direct(): Int = Lib.<!UNRESOLVED_REFERENCE!>`digit$match`<!>("1", 0, null)

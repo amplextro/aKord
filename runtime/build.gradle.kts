@@ -8,8 +8,9 @@ plugins {
 kotlin {
     explicitApi()
 
-    // 公開 API の変化を CI で止める。`@AkordInternalApi` の宣言も、ほかのライブラリにコンパイル済みの生成コードが呼ぶので含める。
-    // 意図して変えたときは `./gradlew :akord-runtime:updateKotlinAbi` で runtime/api/ の記録を更新する
+    // Catch public API changes in CI. `@AkordInternalApi` declarations are included too, because generated code already compiled into
+    // other libraries calls them.
+    // When changing them on purpose, update the dump in runtime/api/ with `./gradlew :akord-runtime:updateKotlinAbi`
     @OptIn(ExperimentalAbiValidation::class)
     abiValidation()
 
@@ -25,7 +26,7 @@ kotlin {
     wasmWasi {
         nodejs()
     }
-    // Native: テストを動かせるのはホストと同じ OS のターゲットだけ。ほかはクロスコンパイルで klib を作る
+    // Native: tests can run only on targets for the host OS. The others are cross-compiled to build klibs
     linuxX64()
     linuxArm64()
     mingwX64()

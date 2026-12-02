@@ -22,14 +22,14 @@ import org.jetbrains.kotlin.ir.visitors.transformChildrenVoid
 import org.jetbrains.kotlin.name.SpecialNames
 
 /**
- * 規則の本体の中の規則呼び出し `item()` を、`ruleRef("Json.item") { item() }` に書き換える。
+ * Rewrites a rule call `item()` inside a rule body into `ruleRef("Json.item") { item() }`.
  *
- * 規則の関数は呼ぶとすぐに `Rule` の木を組み立てるので、`expr()` の中で `factor()` を、`factor()` の中で
- * `expr()` を呼ぶような文法は、そのままだと組み立てるだけで無限に再帰する。呼び出しをラムダに包んで、
- * 判定の途中で本当に必要になるまで展開を遅らせる。
+ * Calling a rule function builds its `Rule` tree right away. So a grammar where `expr()` calls `factor()` and `factor()`
+ * calls `expr()` would recurse forever just by being built. Wrapping the call in a lambda delays the expansion
+ * until matching actually needs it.
  *
- * 書き換えるのは規則の本体の中だけ。規則の外（`Json.value().matches(s)` など）から呼んだ規則は、
- * その本体の中の呼び出しがすでに遅延参照になっているので、そのまま呼んでいい。
+ * Only rule bodies are rewritten. A rule called from outside a rule (`Json.value().matches(s)` and so on) can be called as is,
+ * because the calls inside its body are already lazy references.
  */
 internal class LazyRuleCallTransformer(
     private val context: IrPluginContext,
@@ -44,14 +44,14 @@ internal class LazyRuleCallTransformer(
         return super.visitSimpleFunction(declaration) as IrSimpleFunction
     }
 
-    /** [rule] の本体の中を書き換える。作るラムダの親は [rule] になる。 */
+    /** Rewrites inside the body of [rule]. The lambdas created here get [rule] as their parent. */
     private inner class CallRewriter(private val rule: IrSimpleFunction) : IrElementTransformerVoid() {
         override fun visitCall(expression: IrCall): IrExpression {
-            // 引数の中の規則呼び出しを先に書き換える。`many(item())` の `item()` もラムダに包まれる
+            // Rewrite rule calls in the arguments first. The `item()` in `many(item())` is wrapped in a lambda too
             expression.transformChildrenVoid(this)
             val callee = expression.symbol.owner
             if (!callee.isRule()) return expression
-            // ここで作った呼び出しはもう走査しない。走査すると、ラムダの中の `item()` をまた包み続けてしまう
+            // Do not traverse the call created here. Traversing it would keep wrapping the `item()` inside the lambda again and again
             return wrapInRuleRef(expression, callee)
         }
 
@@ -73,7 +73,7 @@ internal class LazyRuleCallTransformer(
             val lambdaType = context.irBuiltIns.functionN(0).typeWith(call.type)
             val lambdaExpression = IrFunctionExpressionImpl(start, end, lambdaType, lambda, IrStatementOrigin.LAMBDA)
 
-            // 名前は判定には使わない。デバッグ時に、どの規則の参照かを見分けるため
+            // The name is not used for matching. It is there to tell which rule a reference points to when debugging
             val name = listOfNotNull(callee.parentClassOrNull?.name?.asString(), callee.name.asString()).joinToString(".")
             val builder = DeclarationIrBuilder(context, rule.symbol, start, end)
             return builder.irCall(ruleRef).apply {

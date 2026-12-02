@@ -1,4 +1,4 @@
-// README の冒頭の例がそのまま動くこと。README を直したらこちらも合わせる
+// The example at the top of the README works as is. Keep this in sync when changing the README
 import io.github.amplextro.akord.*
 
 @Ruleset

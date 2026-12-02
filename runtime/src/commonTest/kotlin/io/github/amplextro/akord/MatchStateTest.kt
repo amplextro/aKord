@@ -31,7 +31,7 @@ class MatchStateTest {
         assertEquals(listOf("a"), log.all("r1", input, 0, input.length))
     }
 
-    // 再帰した規則は内側が先に記録されるが、読むときは入力の位置の順（外側が先）
+    // A recursive rule records the inner match first, but reads come in input order (outer first)
     @Test
     fun allIsInInputOrder() {
         val log = MatchState(recording = true)
@@ -57,7 +57,7 @@ class MatchStateTest {
         assertFailsWith<IllegalStateException> { log.single("r1", input, 0, input.length) }
     }
 
-    // 入れ子の Match は、その規則がマッチした範囲の中の記録だけを見る
+    // A nested Match looks only at the records within the range that its rule matched
     @Test
     fun readsOnlyWithinRange() {
         val log = MatchState(recording = true)
@@ -87,7 +87,7 @@ class MatchStateTest {
         assertEquals(0, state.mark())
     }
 
-    // 覚えた結果を返すとき、そのとき積んだ記録も積み直す。巻き戻されたあとでも同じ記録になる
+    // When returning a memoized result, the records pushed at that time are pushed again. The records are the same even after a rollback
     @Test
     fun recallReplaysRecords() {
         val state = MatchState(recording = true)

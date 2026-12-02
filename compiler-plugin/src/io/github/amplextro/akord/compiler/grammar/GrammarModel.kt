@@ -4,10 +4,10 @@ import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.name.CallableId
 
 /**
- * 規則の本体から読み取った解析表現。
+ * Parsing expression read from a rule body.
  *
- * FIR の式をそのまま持ち回らず、いったんこの小さな木に落としてから解析する。
- * [source] は診断を出す位置（どの式に赤線を引くか）のために持っている。
+ * Instead of carrying FIR expressions around as is, they are first lowered into this small tree and then analyzed.
+ * [source] is kept for the position of diagnostics (which expression gets the red underline).
  */
 internal sealed interface RuleExpr {
     val source: KtSourceElement?
@@ -16,13 +16,13 @@ internal sealed interface RuleExpr {
 /** `lit('a')` / `lit("abc")` */
 internal data class Literal(val text: String, override val source: KtSourceElement?) : RuleExpr
 
-/** `charIn('0'..'9')` / `anyChar()` — 必ず1文字消費する。[range] が null なら `anyChar()`（どの文字でもいい）。 */
+/** `charIn('0'..'9')` / `anyChar()` — always consumes one char. If [range] is null, it is `anyChar()` (any char). */
 internal data class SingleChar(val range: CharRange?, override val source: KtSourceElement?) : RuleExpr
 
-/** `eof()` — 何も消費しない */
+/** `eof()` — consumes nothing */
 internal data class EndOfInput(override val source: KtSourceElement?) : RuleExpr
 
-/** 規則の呼び出し: `term()` / `Lit.digit()`。別の object の規則でも同じ形。 */
+/** Rule call: `term()` / `Lit.digit()`. Same shape for rules of another object. */
 internal data class RuleRef(val rule: CallableId, override val source: KtSourceElement?) : RuleExpr
 
 /** `a + b` */
@@ -31,7 +31,7 @@ internal data class Sequence(val first: RuleExpr, val second: RuleExpr, override
 /** `a or b` */
 internal data class Choice(val first: RuleExpr, val second: RuleExpr, override val source: KtSourceElement?) : RuleExpr
 
-/** `many(a)`(0..∞) / `some(a)`(1..∞) / `opt(a)`(0..1) / `a * 3` / `a * (2..4)`。[max] が null なら上限なし。 */
+/** `many(a)`(0..∞) / `some(a)`(1..∞) / `opt(a)`(0..1) / `a * 3` / `a * (2..4)`. No upper bound if [max] is null. */
 internal data class Repetition(
     val body: RuleExpr,
     val min: Int,
@@ -39,13 +39,13 @@ internal data class Repetition(
     override val source: KtSourceElement?,
 ) : RuleExpr
 
-/** `ahead(a)` / `notAhead(a)`（[negated]）— 何も消費しない */
+/** `ahead(a)` / `notAhead(a)` ([negated]) — consumes nothing */
 internal data class Lookahead(val body: RuleExpr, val negated: Boolean, override val source: KtSourceElement?) : RuleExpr
 
 /**
- * 別モジュール（コンパイル済みライブラリ）の規則の本体。中身は読めないので、ライブラリのコンパイル時に
- * プラグインが付けた `@AkordRuleInfo` の性質だけを持つ。
- * ライブラリの規則は利用側の規則を呼ばない（モジュールの依存は循環しない）ので、解析にはこれで足りる。
+ * Body of a rule from another module (compiled library). Its contents cannot be read, so it only holds the
+ * `@AkordRuleInfo` properties that the plugin attached when the library was compiled.
+ * Library rules do not call consumer-side rules (module dependencies are acyclic), so this is enough for analysis.
  */
 internal data class LibraryRuleBody(
     val nullable: Boolean,
@@ -54,10 +54,10 @@ internal data class LibraryRuleBody(
 ) : RuleExpr
 
 /**
- * @param isOwn いま検査している object 自身の規則か。参照をたどって読み込んだ他の object の規則は false。
- *              診断は自分の規則についてだけ出す（他の object の分は、その object の検査で出る）。
+ * @param isOwn whether this is a rule of the object currently being checked. false for rules of other objects loaded by
+ *              following references. Diagnostics are reported only for own rules (those of other objects come from their own check).
  */
 internal class RuleDef(val id: CallableId, val body: RuleExpr, val isOwn: Boolean, val source: KtSourceElement?)
 
-/** 検査対象の object の規則と、そこから参照でたどれる他の object の規則をまとめたもの。 */
+/** The rules of the object being checked, together with the rules of other objects reachable from them through references. */
 internal class GrammarModel(val rules: Map<CallableId, RuleDef>)

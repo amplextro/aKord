@@ -1,21 +1,21 @@
 // RUN_PIPELINE_TILL: FRONTEND
 import io.github.amplextro.akord.*
 
-// Rule を返す関数はアノテーションなしで規則になる
+// A function returning Rule is a rule without any annotation
 @Grammar
 object Detected {
     @Start
     fun start(): Rule = digit() + letter()
 
-    // 戻り値の型を省略しても、推論結果が Rule なら規則
+    // Even with the return type omitted, it is a rule if the inferred type is Rule
     fun digit() = charIn('0'..'9')
 
     private fun letter(): Rule = charIn('a'..'z')
 
-    // 届かなければ警告も出る
+    // It is also warned about if unreachable
     fun <!UNREACHABLE_RULE!>unused<!>(): Rule = lit('u')
 
-    // Rule を返さない関数は規則ではないので、何を書いてもいい
+    // A function that does not return Rule is not a rule, so anything can be written
     fun describe(): String {
         val name = "detected"
         return name
@@ -28,5 +28,5 @@ object WrongStart {
     fun <!INVALID_RULE_DECLARATION!>start<!>(): String = "not a rule"
 }
 
-// 規則になったので、外からは呼べない
+// It is a rule, so it cannot be called from outside
 fun outside() = <!INACCESSIBLE_RULE!>Detected.digit()<!>

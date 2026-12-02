@@ -7,7 +7,7 @@ object WithStart {
     fun <!START_IN_RULESET!>entry<!>(): Rule = lit('s')
 }
 
-// 入口がなくても、規則そのものの検査は @Grammar と同じ
+// Even without an start rule, the checks on the rules themselves are the same as for @Grammar
 @Ruleset
 object StillChecked {
     fun spaces(): Rule = many(<!NULLABLE_REPETITION!>opt(lit(' '))<!>)

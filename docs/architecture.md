@@ -1,180 +1,186 @@
-# アーキテクチャ
+# Architecture
 
-aKord の中身の説明。使い方は [README](../README.ja.md)、設計の背景は [設計判断](design.md) を参照。
+How aKord works inside. For usage, see the [README](../README.md); for the reasons behind the design, see
+[Design decisions](design.md).
 
-## モジュール
+## Modules
 
-| モジュール | 中身 |
+| Module | Contents |
 |---|---|
-| `runtime` | アノテーション（`@Grammar` `@Ruleset` `@Start` `@Memoize`）、DSL（`Rule` と `lit` などの関数）、`Rule` の値を解釈するインタプリタ、生成コード専用の API |
-| `compiler-plugin` | コンパイラプラグイン本体（K2 / FIR と IR） |
-| `gradle-plugin` | Gradle からプラグインを適用し、runtime を依存に足す |
+| `runtime` | Annotations (`@Grammar` `@Ruleset` `@Start` `@Memoize`), the DSL (`Rule` and functions such as `lit`), the interpreter for `Rule` values, and the API used only by generated code |
+| `compiler-plugin` | The compiler plugin itself (K2 / FIR and IR) |
+| `gradle-plugin` | Applies the plugin from Gradle and adds the runtime as a dependency |
 
-### ファイル
+### Files
 
 ```
 runtime/src/commonMain/kotlin/io/github/amplextro/akord/
   Annotations.kt               @Grammar @Ruleset @Start @Memoize
-  Rule.kt                      Rule（式の木）と DSL。RuleRef は遅延参照
-  Matching.kt                  Rule.matches とインタプリタ
-  AkordInternalApi.kt          生成コード専用の API（ruleRef、@AkordRuleInfo）
-  MatchState.kt                判定 1 回分の状態（キャプチャの記録とメモ）。生成コード専用
+  Rule.kt                      Rule (the expression tree) and the DSL. RuleRef is the lazy reference
+  Matching.kt                  Rule.matches and the interpreter
+  AkordInternalApi.kt          API used only by generated code (ruleRef, @AkordRuleInfo)
+  MatchState.kt                State of one matching run (capture records and memo). Used only by generated code
 compiler-plugin/
   src/io/github/amplextro/akord/compiler/
-    grammar/                   文法モデルと解析。FIR にも IR にも依存しない普通の Kotlin
-      GrammarModel.kt            RuleExpr（式の木）、RuleDef、GrammarModel
-      GrammarAnalysis.kt         nullable（最小不動点）、左再帰（グラフの閉路）、到達可能性、死んだ選択肢、マッチの回数
-      MatchCount.kt              マッチの回数 [min, max]（2 以上は MANY にまとめる）とキャプチャの型
-    fir/                       FIR とのつなぎ
-      GrammarExtractor.kt        規則の本体の呼び出し木 → RuleExpr。他の object の規則もたどる
-      GrammarChecker.kt          @Grammar / @Ruleset のクラスを検査して診断を出す
-      CaptureChecker.kt          interface Match の形と、プロパティの型と回数の照合
-      RuleAccessChecker.kt       @Grammar の @Start 以外を外から呼んだらエラー
-      MemoizeChecker.kt          @Memoize の付け方
-      MatchesGenerator.kt        @Grammar の object に matches / matchEntire の宣言を生やす
-      AkordErrors.kt             診断の定義とメッセージ
-      AkordNames.kt              runtime 側の宣言の ClassId / CallableId
-      AkordCheckersExtension.kt  checker の登録
-    ir/                        IR の生成と書き換え。AkordIrGenerationExtension が順番を決めている
-      RuleInfoAnnotator.kt       規則に @AkordRuleInfo を付ける。IR の本体を grammar/ のモデルに読み直して解析する
-      RuleMatcherGenerator.kt    規則ごとの判定関数 規則名$match を足す。規則の本体の呼び出し木を直接読む
-      StateSymbols.kt            MatchState まわりのシンボルと、キャプチャの一覧（記録のキー = 規則の完全修飾名）
-      MatchesBodyGenerator.kt    生やした matches の本体
-      MatchEntireGenerator.kt    matchEntire の本体と Match$Impl（IR にしかない実装クラス）。別の文法の Match$Impl も
-                                 作るので、先に全部のクラスを用意してから getter を入れる（2 パス）
-      LazyRuleCallTransformer.kt 規則の本体の中の規則呼び出し → ruleRef { ... }
-  testData/                    テストのデータ（後述）
-  test-fixtures/               テスト基盤
-gradle-plugin/                 Gradle から適用するためのプラグイン
+    grammar/                   Grammar model and analysis. Plain Kotlin with no dependency on FIR or IR
+      GrammarModel.kt            RuleExpr (the expression tree), RuleDef, GrammarModel
+      GrammarAnalysis.kt         nullable (least fixed point), left recursion (graph cycles), reachability, dead alternatives, match counts
+      MatchCount.kt              Match counts [min, max] (2 or more collapse to MANY) and capture types
+    fir/                       The bridge to FIR
+      GrammarExtractor.kt        Call tree of a rule body → RuleExpr. Also follows rules of other objects
+      GrammarChecker.kt          Checks @Grammar / @Ruleset classes and reports diagnostics
+      CaptureChecker.kt          Shape of interface Match, and matching property types against match counts
+      RuleAccessChecker.kt       Error when a @Grammar rule other than @Start is called from outside
+      MemoizeChecker.kt          Where @Memoize may be used
+      MatchesGenerator.kt        Adds matches / matchEntire declarations to @Grammar objects
+      AkordErrors.kt             Diagnostic definitions and messages
+      AkordNames.kt              ClassIds / CallableIds of runtime declarations
+      AkordCheckersExtension.kt  Registers the checkers
+    ir/                        IR generation and rewriting. AkordIrGenerationExtension decides the order
+      RuleInfoAnnotator.kt       Adds @AkordRuleInfo to rules. Reads IR bodies back into the grammar/ model and analyzes them
+      RuleMatcherGenerator.kt    Adds a matcher function ruleName$match per rule. Reads the call tree of the rule body directly
+      StateSymbols.kt            Symbols around MatchState, and the list of captures (record key = the rule's fully qualified name)
+      MatchesBodyGenerator.kt    Body of the generated matches
+      MatchEntireGenerator.kt    Body of matchEntire and Match$Impl (an implementation class that exists only in IR). It also creates
+                                 other grammars' Match$Impl, so it prepares all classes first and then fills in the getters (2 passes)
+      LazyRuleCallTransformer.kt Rule calls inside rule bodies → ruleRef { ... }
+  testData/                    Test data (see below)
+  test-fixtures/               Test infrastructure
+gradle-plugin/                 The plugin applied from Gradle
 ```
 
-### ソースの置き場所
+### Source layout
 
-ふつうの Gradle の構成と違うところがある。
+Some parts differ from a usual Gradle layout.
 
-- `runtime` は Kotlin Multiplatform（JVM、JS、Wasm、Native）。コードはすべて `runtime/src/commonMain/kotlin/` に置く。
-  `explicitApi()` が有効なので、公開する宣言には `public` を明示する
-- `compiler-plugin` は `src/`（main）、`test-fixtures/`、`testData/`（テストのリソース）を直接ソースにしている。`src/main/kotlin` はない
-- テストクラスは `generateTests` タスク（`GenerateTests.kt` が `testData/` を走査）が `compileTestKotlin` の前に
-  `build/test-gen` に生成する。テスト基盤のクラスを足したら `GenerateTests.kt` の `testGroup` に登録する
+- `runtime` is Kotlin Multiplatform (JVM, JS, Wasm, Native). All code lives in `runtime/src/commonMain/kotlin/`.
+  `explicitApi()` is enabled, so public declarations need an explicit `public`
+- `compiler-plugin` uses `src/` (main), `test-fixtures/`, and `testData/` (test resources) directly as source directories.
+  There is no `src/main/kotlin`
+- Test classes are generated into `build/test-gen` before `compileTestKotlin` by the `generateTests` task (`GenerateTests.kt` scans
+  `testData/`). When you add a test infrastructure class, register it in `testGroup` in `GenerateTests.kt`
 
-`grammar/` は FIR に依存させていない。同じ解析を、FIR の checker（同じモジュールの文法の検査）と、IR（ライブラリとして
-使われるときのために規則の性質を残す）の両方から使うため。
+`grammar/` does not depend on FIR. The same analysis is used both from the FIR checkers (checking grammars in the same module) and
+from IR (keeping rule properties for when the module is used as a library).
 
-## 全体の流れ
+## Overall flow
 
-1. **FIR: 宣言の生成**（`fir/MatchesGenerator.kt`）
-   `@Grammar` の object に `matches(input)` と、`interface Match` があれば `matchEntire(input): Match?` を生やす。
-   宣言の生成は関数本体の解決より前に呼ばれうるので、アノテーションと名前だけを見る。
-2. **FIR: 検査**（`fir/GrammarChecker.kt` ほか）
-   規則の本体の呼び出し木を `grammar/` のモデル（`RuleExpr`）に変換し、解析して診断を出す。
-   他の object の規則も本体をたどって同じモデルに入れる（左再帰は object をまたいで起きうるため）。
-3. **IR: 生成と書き換え**（`ir/AkordIrGenerationExtension.kt` が順番を決めている）
-   1. `RuleInfoAnnotator`: 規則に `@AkordRuleInfo(nullable, alwaysSucceeds)` を付ける（別モジュールから使われるとき用）
-   2. `RuleMatcherGenerator`: 規則ごとに判定関数 `規則名$match` を足す
-   3. `MatchesBodyGenerator`: `matches` の本体を入れる
-   4. `MatchEntireGenerator`: `matchEntire` の本体と、`Match` の実装クラスを足す
-   5. `LazyRuleCallTransformer`: 規則の本体の中の規則呼び出しを遅延参照に書き換える（インタプリタ用）
+1. **FIR: declaration generation** (`fir/MatchesGenerator.kt`)
+   Adds `matches(input)` to `@Grammar` objects, and `matchEntire(input): Match?` if there is an `interface Match`.
+   Declaration generation can run before function bodies are resolved, so it only looks at annotations and names.
+2. **FIR: checks** (`fir/GrammarChecker.kt` and others)
+   Converts the call tree of each rule body into the `grammar/` model (`RuleExpr`), analyzes it, and reports diagnostics.
+   It also follows the bodies of rules in other objects into the same model (left recursion can span objects).
+3. **IR: generation and rewriting** (`ir/AkordIrGenerationExtension.kt` decides the order)
+   1. `RuleInfoAnnotator`: adds `@AkordRuleInfo(nullable, alwaysSucceeds)` to rules (for use from other modules)
+   2. `RuleMatcherGenerator`: adds a matcher function `ruleName$match` per rule
+   3. `MatchesBodyGenerator`: fills in the body of `matches`
+   4. `MatchEntireGenerator`: fills in the body of `matchEntire` and adds the implementation class of `Match`
+   5. `LazyRuleCallTransformer`: rewrites rule calls inside rule bodies into lazy references (for the interpreter)
 
-   1 と 2 は規則の本体を読むので、本体を書き換える 5 より前にやる。
+   1 and 2 read rule bodies, so they run before 5, which rewrites them.
 
-## 生成するコード
+## Generated code
 
-### 判定関数
+### Matcher functions
 
-規則ごとに、同じ object に次の関数を足す。IR で足すので FIR からは見えず、Kotlin のコードからは呼べない。
+For each rule, the following function is added to the same object. It is added in IR, so FIR does not see it and Kotlin code cannot
+call it.
 
 ```kotlin
-fun 規則名$match(input: CharSequence, pos: Int, state: MatchState): Int
+fun ruleName$match(input: CharSequence, pos: Int, state: MatchState): Int
 ```
 
-成功なら次の位置、失敗なら -1 を返す。本体は規則の本体の呼び出し木を読んで、文字の比較と `while` ループに展開する。
-別の規則の呼び出しは、その規則の `$match` の呼び出しになる。
+It returns the next position on success and -1 on failure. The body is the call tree of the rule body, expanded into character
+comparisons and `while` loops. A call to another rule becomes a call to that rule's `$match`.
 
-`matches(input)` の本体は `start$match(input, 0, MatchState(recording = false)) == input.length`。
+The body of `matches(input)` is `start$match(input, 0, MatchState(recording = false)) == input.length`.
 
-### 判定 1 回分の状態（`MatchState`）
+### State of one matching run (`MatchState`)
 
-判定関数はすべて `MatchState` を受け取り、呼ぶ規則にそのまま渡す。中身は 2 つ。
+Every matcher function receives a `MatchState` and passes it on to the rules it calls. It holds two things.
 
-- **キャプチャの記録**: キャプチャする規則がマッチするたびに「キー、開始、終了」を積む。
-  選択の前の選択肢が失敗したとき、繰り返しの最後の 1 回が失敗したとき、先読みのあと（成否によらず）に巻き戻す
-- **メモ**: `@Memoize` の規則の「この位置から試した結果」。入口で引き、当たれば判定せずに返す。
-  覚えるときに、その間に積んだ記録も一緒に覚え、当たったら積み直す
+- **Capture records**: each time a capturing rule matches, "key, start, end" is pushed.
+  Records are rolled back when an earlier alternative of a choice fails, when the last iteration of a repetition fails, and after a
+  lookahead (whether it succeeded or not)
+- **Memo**: for `@Memoize` rules, "the result of trying from this position". It is looked up on entry; on a hit, the result is returned
+  without matching. The records pushed in the meantime are memoized together and pushed again on a hit
 
-キーはどちらも規則の完全修飾名（`lib.Uri.authority`）。クラスパスの中で一意なので、別モジュールの規則が混ざってもぶつからない。
+Both are keyed by the rule's fully qualified name (`lib.Uri.authority`). It is unique on the classpath, so rules from other modules
+mixed in do not collide.
 
-### キャプチャ
+### Capture
 
-`matchEntire(input)` は、記録する設定の `MatchState` で判定し、成功したら `Match$Impl` を返す。
-`Match$Impl` は記録のうち `from`〜`to` の範囲を見るビューで、各プロパティの getter が呼ばれたときに記録を読む。
-入れ子の `Match`（`val uri: Uri.Match`）の getter は、その規則がマッチした範囲ごとに `Uri` の `Match` の実装を作る。
+`matchEntire(input)` matches with a `MatchState` set to record, and returns a `Match$Impl` on success.
+`Match$Impl` is a view of the records in the range `from`–`to`; each property getter reads the records when it is called.
+The getter of a nested `Match` (`val uri: Uri.Match`) creates an implementation of `Uri`'s `Match` for each range that rule matched.
 
-`Match` の実装クラスは IR で生成する。ライブラリの文法の `Match` を入れ子にしたときも、実装は利用側で作る
-（`Match` は public な interface で、プロパティ名 = 規則名なので、利用側でも記録のキーが分かる）。
+The implementation classes of `Match` are generated in IR. When a library grammar's `Match` is nested, the implementation is also
+created on the consumer side (`Match` is a public interface and property name = rule name, so the consumer side knows the record keys).
 
-### インタプリタと遅延参照
+### The interpreter and lazy references
 
-`Rule` の値の `matches` は、runtime のインタプリタ（`Matching.kt`）が `Rule` の木を解釈する。
-規則の関数は呼ぶとすぐに `Rule` の木を組み立てるので、そのままだと再帰する文法は組み立てるだけで止まらない。
-IR で規則の本体の中の規則呼び出しを `ruleRef("Owner.name") { 呼び出し }` に書き換え、判定の途中で必要になるまで展開を遅らせる。
-インタプリタはメモ化しない。素朴なままにしておき、生成コードの答え合わせに使う（差分テスト）。
+`matches` on a `Rule` value is handled by the runtime's interpreter (`Matching.kt`), which interprets the `Rule` tree.
+A rule function builds its `Rule` tree as soon as it is called, so as is, a recursive grammar would never finish being built.
+IR rewrites rule calls inside rule bodies into `ruleRef("Owner.name") { call }`, delaying expansion until it is needed during matching.
+The interpreter does not memoize. It stays naive and is used to check the generated code (differential tests).
 
-## 別モジュール（コンパイル済みライブラリ）
+## Other modules (compiled libraries)
 
-ライブラリの規則は関数本体が読めない。そこで、ライブラリのコンパイル時に次のものを残す。
+The bodies of library rules cannot be read. So when a library is compiled, the following are kept.
 
-- `@AkordRuleInfo(nullable, alwaysSucceeds)`: 利用側の FIR が解析に使う。モジュールの依存は循環しないので、
-  ライブラリの規則が利用側の規則を呼ぶことはなく、この 2 つで足りる
-- 判定関数 `$match` をメタデータに載せる（`registerFunctionAsMetadataVisible`）。`@Deprecated(HIDDEN)` と
-  `@AkordInternalApi` で利用者からは隠す。利用側の生成コードはこれを直接呼ぶ
+- `@AkordRuleInfo(nullable, alwaysSucceeds)`: used by the consumer's FIR for analysis. Module dependencies have no cycles, so library
+  rules never call consumer rules, and these two are enough
+- The matcher functions `$match` are put into metadata (`registerFunctionAsMetadataVisible`) and hidden from users with
+  `@Deprecated(HIDDEN)` and `@AkordInternalApi`. The consumer's generated code calls them directly
 
-IR で足したアノテーションは、`IrPluginContext.metadataDeclarationRegistrar.addMetadataVisibleAnnotationsToElement` で
-登録しないと、Kotlin のメタデータの「アノテーションあり」のフラグが立たず、利用側の FIR が読まない。
+An annotation added in IR must be registered with `IrPluginContext.metadataDeclarationRegistrar.addMetadataVisibleAnnotationsToElement`;
+otherwise the "has annotations" flag in Kotlin metadata is not set and the consumer's FIR does not read it.
 
-`$match` が見つからない（別のバージョンの aKord でコンパイルされた）ときは、その規則だけ `Lib.rule().matchAt(input, pos)` で
-インタプリタに任せる。
+When a `$match` is not found (compiled with another version of aKord), only that rule falls back to the interpreter with
+`Lib.rule().matchAt(input, pos)`.
 
-## テスト
+## Tests
 
 ```sh
-./gradlew build                                         # 全部ビルドしてテスト
-./gradlew :akord-compiler-plugin:test                   # プラグインのテスト（診断、box、差分）
+./gradlew build                                         # build everything and run the tests
+./gradlew :akord-compiler-plugin:test                   # plugin tests (diagnostic, box, differential)
 ./gradlew :akord-compiler-plugin:test --tests "*JvmDiagnosticTestGenerated.testLeftRecursion"
-./gradlew :akord-runtime:jvmTest                        # runtime のテスト（JVM）
-./gradlew :akord-runtime:allTests                       # runtime のテスト（このマシンで動く全ターゲット）
-./gradlew :akord-runtime:updateKotlinAbi                # runtime の公開 API の記録（runtime/api/）を更新
-./gradlew :akord-compiler-plugin:test -PupdateTestData  # 期待値を実際の出力で上書き
+./gradlew :akord-runtime:jvmTest                        # runtime tests (JVM)
+./gradlew :akord-runtime:allTests                       # runtime tests (every target this host can run)
+./gradlew :akord-runtime:updateKotlinAbi                # update the runtime's public API dump (runtime/api/)
+./gradlew :akord-compiler-plugin:test -PupdateTestData  # overwrite expected output with the actual output
 ```
 
-プラグインのテストは Kotlin のコンパイラのテスト基盤を使っている。テストクラスは `testData/` を走査して自動生成される
-（`GenerateTests.kt`）ので、`testData/` の下にファイルを足すだけでテストが増える。
+The plugin tests use the Kotlin compiler's test infrastructure. Test classes are generated by scanning `testData/`
+(`GenerateTests.kt`), so adding a file under `testData/` is enough to add a test.
 
-| 種類 | 場所 | 見るもの |
+| Kind | Location | What it checks |
 |---|---|---|
-| 診断 | `testData/diagnostics/` | `<!LEFT_RECURSION!>...<!>` が診断の出る範囲。メッセージの全文は隣の `*.diag.txt` |
-| box | `testData/box/` | プラグインを通してコンパイル・実行し、`box()` が `"OK"` を返すか。隣の `*.fir.txt` / `*.ir.txt` は FIR と IR のダンプで、生成した宣言や書き換えの結果を固定している |
-| 差分 | `testData/differential/` | 同じ文法を生成コード（`Grammar.matches`）とインタプリタ（`Grammar.start().matches`）で判定し、結果が一致するか。入力は小さなアルファベットで作れる短い文字列を全部と、手で足した長めの文字列 |
+| Diagnostic | `testData/diagnostics/` | `<!LEFT_RECURSION!>...<!>` marks where a diagnostic is reported. The full messages are in the `*.diag.txt` next to it |
+| Box | `testData/box/` | Compiles and runs with the plugin, and checks that `box()` returns `"OK"`. The `*.fir.txt` / `*.ir.txt` next to it are FIR and IR dumps that pin the generated declarations and rewrites |
+| Differential | `testData/differential/` | Matches the same grammar with generated code (`Grammar.matches`) and the interpreter (`Grammar.start().matches`), and checks that the results agree. Inputs are all short strings over a small alphabet, plus longer strings added by hand |
 
-テストデータの書き方:
+Writing test data:
 
-- 診断テストは `// RUN_PIPELINE_TILL: FRONTEND` で始める。メッセージの文面も `*.diag.txt` で固定している
-- box テストは `fun box(): String` が `"OK"` を返せば成功。失敗したら、どの入力で外れたかを返すように書く
-- 差分テストは `differential(名前, アルファベット, 最大長, Grammar::matches, { Grammar.start().matches(it) })` を並べて
-  `allOk(...)` を返す。アルファベットには文法に出てくる文字と、どこにも出てこない文字を混ぜる。
-  全部受理か全部拒否だと比べた意味がないので失敗にしている。そうなるなら `extra` に受理される長めの入力を足す
-- 差分テストの比べる関数は `testData/helpers/differential.kt` にあり、各テストに追加のソースとして差し込まれる
-  （複数モジュールのテストでは `main` にだけ）
-- テストのコードからは runtime を `import io.github.amplextro.akord.*` で使える
-- `// MODULE: lib` / `// MODULE: main(lib)` で複数モジュールのテストが書ける。依存先はプラグインを通してコンパイル済みの扱いになる
-- README の例は `testData/box/readme.kt` と `testData/diagnostics/readme.kt` で固定している。README を直したら合わせる
-- `-PupdateTestData` で書き換わった期待値（マーカー、`.diag.txt`、ダンプ）は、意図どおりか必ず目で確かめる。
-  書き換えた回は失敗として報告されるので、もう一度普通に実行して通ることも確かめる
-- プラグインのテストには時間制限（既定 2 分、`-PtestTimeout=10s` で上書き）がある。生成コードのバグで終わらなくなっても
-  失敗として返るよう、JUnit の設定で別スレッドで動かしている
-- KMP の共有ソースセット（`compileCommonMainKotlinMetadata`）は、プラグインのテスト基盤では再現できない。ここに関わる変更は、
-  KMP のプロジェクトをビルドして確かめる
+- Diagnostic tests start with `// RUN_PIPELINE_TILL: FRONTEND`. Message texts are pinned by `*.diag.txt` too
+- A box test succeeds when `fun box(): String` returns `"OK"`. On failure, return which input went wrong
+- A differential test lists `differential(name, alphabet, maxLength, Grammar::matches, { Grammar.start().matches(it) })` calls and
+  returns `allOk(...)`. Mix characters that appear in the grammar and characters that appear nowhere into the alphabet.
+  If every input is accepted, or every input is rejected, the comparison means nothing, so that is a failure. If that happens, add
+  longer accepted inputs to `extra`
+- The comparison functions for differential tests are in `testData/helpers/differential.kt` and are added to each test as an
+  additional source (in multi-module tests, only to `main`)
+- Test code can use the runtime with `import io.github.amplextro.akord.*`
+- `// MODULE: lib` / `// MODULE: main(lib)` writes multi-module tests. The dependency is treated as already compiled with the plugin
+- The README examples are pinned by `testData/box/readme.kt` and `testData/diagnostics/readme.kt`. Update them when the README changes
+- Always check by eye that expected output rewritten by `-PupdateTestData` (markers, `.diag.txt`, dumps) is what you intended.
+  A run that rewrites expected output is reported as failed, so also check that a normal run passes afterwards
+- Plugin tests have a time limit (2 minutes by default, override with `-PtestTimeout=10s`). The JUnit settings run them on a separate
+  thread, so that a generated-code bug that never terminates still comes back as a failure
+- KMP shared source sets (`compileCommonMainKotlinMetadata`) cannot be reproduced in the plugin's test infrastructure. Check changes
+  that affect them by building a KMP project
 
-CI（`.github/workflows/build.yml`）は Linux（ubuntu-latest）+ JDK 21 で `./gradlew build --continue` を回す。
-runtime のテストは Linux で動くターゲット（jvm、js、wasmJs、wasmWasi、linuxX64）で回る。mingwX64 と Apple 向けはコンパイルだけ。
-runtime は共通のコードしかないので、Apple 向けのテストのために macOS のジョブは置いていない。
+CI (`.github/workflows/build.yml`) runs `./gradlew build --continue` on Linux (ubuntu-latest) with JDK 21.
+Runtime tests run on the targets that run on Linux (jvm, js, wasmJs, wasmWasi, linuxX64). mingwX64 and the Apple targets are only
+compiled. The runtime has only common code, so there is no macOS job for testing the Apple targets.

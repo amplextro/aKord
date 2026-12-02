@@ -7,16 +7,17 @@ import org.jetbrains.kotlin.test.services.AdditionalSourceProvider
 import org.jetbrains.kotlin.test.services.TestModuleStructure
 import org.jetbrains.kotlin.test.services.TestServices
 
-/** 差分テストに、比べる関数の入ったファイル（`testData/helpers/differential.kt`）を足す。 */
+/** Adds the file with the comparing functions (`testData/helpers/differential.kt`) to differential tests. */
 class DifferentialHelperProvider(testServices: TestServices) : AdditionalSourceProvider(testServices) {
     override fun produceAdditionalFiles(
         globalDirectives: RegisteredDirectives,
         module: TestModule,
         testModuleStructure: TestModuleStructure,
     ): List<TestFile> {
-        // 複数モジュールのテストでは、使う側（main）にだけ足す。全部に足すと同じ関数が依存先にもあって呼び出しが曖昧になる
+        // In multi-module tests, add it only to the using side (main). Adding it to all of them puts the same functions
+        // in the dependencies too, and calls become ambiguous
         if (module.name != "main") return emptyList()
-        // testData はテストのリソースなので、クラスパスから読める
+        // testData is a test resource, so it can be read from the classpath
         val helper = javaClass.getResource("/helpers/differential.kt") ?: error("helpers/differential.kt is not on the classpath")
         return listOf(helper.toTestFile())
     }

@@ -2,25 +2,25 @@ package io.github.amplextro.akord.compiler.grammar
 
 import org.jetbrains.kotlin.name.CallableId
 
-/** 左再帰している呼び出し。[cycle] は `expr, term, expr` のように始点に戻ってくる経路。 */
+/** A left-recursive call. [cycle] is the path back to the start, like `expr, term, expr`. */
 internal class LeftRecursion(val call: RuleRef, val cycle: List<CallableId>)
 
 /**
- * 文法全体を見ないと分からない性質の解析。FIR には依存しない。
+ * Analysis of properties that need the whole grammar to determine. Does not depend on FIR.
  *
- * - nullable: その式が入力を1文字も消費せずに成功しうるか
- * - 左再帰: 入力を消費しないまま自分自身に戻ってくる呼び出し経路があるか
- * - 到達可能性: 開始規則からたどり着けるか
- * - 死んだ選択肢: 前の選択肢が必ず先に成功するので、決して選ばれない選択肢
- * - マッチの回数: 1 回の判定で各規則が何回マッチするか（キャプチャの型の検査に使う）
+ * - nullable: whether the expression can succeed without consuming a single char of input
+ * - left recursion: whether there is a call path that returns to itself without consuming input
+ * - reachability: whether a rule can be reached from the start rule
+ * - dead alternatives: alternatives that are never chosen because an earlier alternative always succeeds first
+ * - match counts: how many times each rule matches in one matching run (used to check capture types)
  */
 internal class GrammarAnalysis(private val grammar: GrammarModel) {
 
     /**
-     * 空文字列にマッチしうる規則の集合。
+     * The set of rules that can match the empty string.
      *
-     * 規則どうしが再帰しているので一発では決まらない。「nullable だと確定した規則」を
-     * 空集合から増やしていって、増えなくなったら終わり（最小不動点）。
+     * Rules are mutually recursive, so this cannot be decided in one pass. Grow the set of "rules known to be nullable"
+     * from the empty set until it stops growing (least fixed point).
      */
     private val nullableRules: Set<CallableId> = buildSet {
         do {
@@ -49,10 +49,10 @@ internal class GrammarAnalysis(private val grammar: GrammarModel) {
     }
 
     /**
-     * [expr] の解析を始めたのと同じ入力位置で呼ばれうる規則呼び出し。
+     * Rule calls that can be made at the same input position where matching of [expr] started.
      *
-     * `a + b` なら基本は a の先頭だけだが、a が nullable なら b の先頭も
-     * 「まだ1文字も消費していない位置」になる。
+     * For `a + b` this is normally just the start of a, but if a is nullable, the start of b is also
+     * "a position where nothing has been consumed yet".
      */
     private fun leftCalls(expr: RuleExpr): List<RuleRef> = when (expr) {
         is Literal, is SingleChar, is EndOfInput, is LibraryRuleBody -> emptyList()
@@ -63,11 +63,11 @@ internal class GrammarAnalysis(private val grammar: GrammarModel) {
         is Lookahead -> leftCalls(expr.body)
     }
 
-    /** 規則 → その規則が入力を消費せずに呼びうる規則、のグラフ。 */
+    /** Graph of rule -> rules it can call without consuming input. */
     private val leftCallGraph: Map<CallableId, List<RuleRef>> =
         grammar.rules.mapValues { (_, rule) -> leftCalls(rule.body) }
 
-    /** 自分の規則の中にある、[leftCallGraph] 上の閉路に乗っている呼び出しを、経路つきで列挙する。 */
+    /** Lists the calls in own rules that lie on a cycle in [leftCallGraph], with their paths. */
     fun findLeftRecursions(): List<LeftRecursion> = buildList {
         for (rule in ownRules()) {
             for (call in leftCallGraph.getValue(rule.id)) {
@@ -77,7 +77,7 @@ internal class GrammarAnalysis(private val grammar: GrammarModel) {
         }
     }
 
-    /** 幅優先探索。[from] から [to] までの経路（両端を含む）を返す。 */
+    /** Breadth-first search. Returns the path from [from] to [to] (both ends included). */
     private fun shortestLeftPath(from: CallableId, to: CallableId): List<CallableId>? {
         val cameFrom = mutableMapOf<CallableId, CallableId?>(from to null)
         val queue = ArrayDeque(listOf(from))
@@ -97,8 +97,8 @@ internal class GrammarAnalysis(private val grammar: GrammarModel) {
     }
 
     /**
-     * `many(opt(a))` のように、空にマッチしうる式の上限なしの繰り返し（実行すると無限ループ）。
-     * `opt(a) * 3` のように上限があれば必ず止まるので対象外。
+     * Repetitions without an upper bound of an expression that can match empty, like `many(opt(a))` (an infinite loop when run).
+     * With an upper bound, like `opt(a) * 3`, it always terminates, so those are excluded.
      */
     fun findNullableRepetitions(): List<Repetition> = buildList {
         for (rule in ownRules()) {
@@ -108,7 +108,7 @@ internal class GrammarAnalysis(private val grammar: GrammarModel) {
         }
     }
 
-    /** [start] からどう呼び出しをたどっても届かない、自分の規則。 */
+    /** Own rules that cannot be reached from [start] through any chain of calls. */
     fun findUnreachableRules(start: CallableId): List<RuleDef> {
         val reached = mutableSetOf(start)
         val queue = ArrayDeque(listOf(start))
@@ -121,13 +121,13 @@ internal class GrammarAnalysis(private val grammar: GrammarModel) {
     }
 
     /**
-     * 決して選ばれない選択肢。`lit("a") or lit("ab")` の `lit("ab")` など。
+     * Alternatives that are never chosen, such as `lit("ab")` in `lit("a") or lit("ab")`.
      *
-     * PEG の選択は前から試して最初に成功したものを使い、あとで続きが失敗しても戻ってこない。
-     * だから「後ろが成功するどんな位置でも、前も必ず成功する」なら、後ろは死んでいる。
-     * 完全な判定はできないので、確実に言える形（[covers]）だけを拾う。誤検出はしない。
+     * A PEG choice tries alternatives in order and takes the first that succeeds; it does not come back even if what follows fails later.
+     * So if "wherever the later one succeeds, the earlier one always succeeds too", the later one is dead.
+     * A complete decision is not possible, so only the forms that can be stated for certain ([covers]) are picked up. No false positives.
      *
-     * `a or b or c` は `(a or b) or c` という木になるので、平らにして並びとして見る。
+     * `a or b or c` becomes the tree `(a or b) or c`, so it is flattened and seen as a list.
      */
     fun findUnreachableAlternatives(): List<RuleExpr> = buildList {
         fun walk(expr: RuleExpr) {
@@ -152,10 +152,11 @@ internal class GrammarAnalysis(private val grammar: GrammarModel) {
         listOf(first, second).flatMap { if (it is Choice) it.alternatives() else listOf(it) }
 
     /**
-     * [later] が成功する位置では、[earlier] も必ず成功するか。
+     * Whether [earlier] always succeeds at every position where [later] succeeds.
      *
-     * - [earlier] が失敗しない（`many(a)`、`opt(a)` など）
-     * - [earlier] が固定の文字の並び（`lit("a")`、`charIn('a'..'z')` …）で、[later] が成功するなら入力の先頭がその並びを満たしている
+     * - [earlier] never fails (`many(a)`, `opt(a)` etc.)
+     * - [earlier] is a fixed sequence of chars (`lit("a")`, `charIn('a'..'z')` ...), and whenever [later] succeeds,
+     *   the start of the input satisfies that sequence
      */
     private fun covers(earlier: RuleExpr, later: RuleExpr): Boolean {
         if (alwaysSucceeds(earlier)) return true
@@ -165,9 +166,9 @@ internal class GrammarAnalysis(private val grammar: GrammarModel) {
     }
 
     /**
-     * 必ず成功する（失敗しえない）規則の集合。nullable と同じく最小不動点で求める。
+     * The set of rules that always succeed (cannot fail). Computed as a least fixed point, like nullable.
      *
-     * nullable とは違う。`ahead(a)` や `eof()` は空にマッチしうるが、失敗もする。
+     * This is different from nullable. `ahead(a)` and `eof()` can match empty, but they can also fail.
      */
     private val alwaysSucceedingRules: Set<CallableId> = buildSet {
         do {
@@ -195,8 +196,8 @@ internal class GrammarAnalysis(private val grammar: GrammarModel) {
     }
 
     /**
-     * [expr] が「入力の先頭がこの文字の並びを満たすときだけ成功し、ちょうどその長さを消費する」形なら、その並び。
-     * 文字と範囲を `+` でつないだもの（規則の呼び出しをはさんでもいい）だけが対象。
+     * If [expr] has the form "succeeds only when the start of the input satisfies this sequence of chars, and consumes exactly
+     * that length", that sequence. Only chars and ranges joined with `+` (rule calls in between are fine) qualify.
      */
     private fun exactShape(expr: RuleExpr, visiting: Set<CallableId>): List<CharClass>? = when (expr) {
         is Literal -> expr.text.map { CharClass(it..it) }
@@ -209,38 +210,40 @@ internal class GrammarAnalysis(private val grammar: GrammarModel) {
     }
 
     /**
-     * [expr] が成功するなら、入力の先頭が必ず満たしている文字の並び（先頭から分かる分だけ。空でもいい）。
-     * 実際より広く見積もるぶんには、[covers] の判定は安全側（死んでいると言わない側）に倒れる。
+     * The sequence of chars that the start of the input always satisfies if [expr] succeeds (only as far as known from the start;
+     * may be empty). Estimating it wider than reality keeps [covers] on the safe side (not calling an alternative dead).
      */
     private fun requiredPrefix(expr: RuleExpr, visiting: Set<CallableId>): List<CharClass> = when (expr) {
         is Literal, is SingleChar -> exactShape(expr, visiting).orEmpty()
         is EndOfInput, is LibraryRuleBody -> emptyList()
         is Sequence -> exactShape(expr.first, visiting)?.let { it + requiredPrefix(expr.second, visiting) }
             ?: requiredPrefix(expr.first, visiting)
-        // どちらが成功しても満たす条件: 位置ごとに 2 つの範囲を覆う範囲
+        // Condition satisfied whichever succeeds: per position, the range covering both ranges
         is Choice -> requiredPrefix(expr.first, visiting).zip(requiredPrefix(expr.second, visiting), CharClass::hull)
         is RuleRef -> grammar.rules[expr.rule]?.takeIf { expr.rule !in visiting }
             ?.let { requiredPrefix(it.body, visiting + expr.rule) }.orEmpty()
-        // 1 回目は必ず本体がマッチする
+        // The body always matches on the first iteration
         is Repetition -> if (expr.min > 0) requiredPrefix(expr.body, visiting) else emptyList()
-        // `ahead(a)` が成功するなら、その位置から a がマッチする
+        // If `ahead(a)` succeeds, a matches from that position
         is Lookahead -> if (expr.negated) emptyList() else requiredPrefix(expr.body, visiting)
     }
 
     /**
-     * [start] から判定したとき、各規則が何回マッチするか。載っていない規則は 0 回。
+     * How many times each rule matches when matching from [start]. Rules not in the map match 0 times.
      *
-     * 先読みの中のマッチは数えない（キャプチャしないので）。選択は、実際には前が必ず勝つ場合も両方ありうるものとして数える。
-     * 回数は少なめ・多めに見積もることはあっても、実際の回数が範囲から外れることはない。
+     * Matches inside lookaheads are not counted (they are not captured). A choice is counted as if both alternatives were possible,
+     * even when the earlier one in fact always wins. The estimate may be loose on either side, but the actual count never falls
+     * outside the range.
      */
     fun matchCounts(start: CallableId): Map<CallableId, MatchCount> =
         add(ruleCounts[start].orEmpty(), mapOf(start to MatchCount.ONCE))
 
     /**
-     * 規則 → その本体が 1 回成功する間に、各規則が何回マッチするか。
+     * Rule -> how many times each rule matches during one successful match of its body.
      *
-     * 規則どうしが再帰しているので、nullable と同じく不動点で求める。まだ成功しうると分かっていない規則は表に載せず、
-     * 成功の仕方が見つかるたびに範囲を広げていく。[MatchCount] の値は有限個なので必ず止まる。
+     * Rules are mutually recursive, so this is computed as a fixed point, like nullable. Rules not yet known to be able to succeed
+     * are left out of the table, and the ranges widen each time a way to succeed is found. [MatchCount] has finitely many values,
+     * so this always terminates.
      */
     private val ruleCounts: Map<CallableId, Map<CallableId, MatchCount>> by lazy {
         val known = mutableMapOf<CallableId, Map<CallableId, MatchCount>>()
@@ -257,12 +260,12 @@ internal class GrammarAnalysis(private val grammar: GrammarModel) {
         known
     }
 
-    /** [expr] が 1 回成功する間の回数。まだ成功しうると分かっていなければ null。 */
+    /** Counts during one successful match of [expr]. null if it is not yet known to be able to succeed. */
     private fun countsOf(
         expr: RuleExpr,
         known: Map<CallableId, Map<CallableId, MatchCount>>,
     ): Map<CallableId, MatchCount>? = when (expr) {
-        // ライブラリの規則の中に、この文法のキャプチャする規則が出てくることはない
+        // Rules captured by this grammar never appear inside a library rule
         is Literal, is SingleChar, is EndOfInput, is LibraryRuleBody -> emptyMap()
         is RuleRef -> known[expr.rule]?.let { add(it, mapOf(expr.rule to MatchCount.ONCE)) }
         is Sequence -> countsOf(expr.first, known)?.let { first -> countsOf(expr.second, known)?.let { add(first, it) } }
@@ -276,17 +279,17 @@ internal class GrammarAnalysis(private val grammar: GrammarModel) {
             }
         }
         is Repetition -> when (val body = countsOf(expr.body, known)) {
-            // 本体が成功しえなくても、0 回でいい繰り返しは成功する
+            // Even if the body cannot succeed, a repetition that allows 0 times succeeds
             null -> if (expr.min == 0) emptyMap() else null
             else -> body.mapValues { (_, count) -> count.repeated(expr.min, expr.max) }
         }
-        // 先読みの中はキャプチャしないので数えない。ただし ahead は中身が成功しないと成功しない
+        // Lookahead contents are not captured, so they are not counted. But ahead only succeeds if its contents succeed
         is Lookahead -> if (expr.negated) emptyMap() else countsOf(expr.body, known)?.let { emptyMap() }
     }
 
     private fun add(a: Map<CallableId, MatchCount>, b: Map<CallableId, MatchCount>) = combine(a, b, MatchCount::plus)
 
-    /** 片方にしかない規則は、もう片方では 0 回として合わせる。 */
+    /** A rule present on only one side is treated as 0 times on the other. */
     private fun combine(
         a: Map<CallableId, MatchCount>,
         b: Map<CallableId, MatchCount>,
@@ -298,7 +301,7 @@ internal class GrammarAnalysis(private val grammar: GrammarModel) {
     private fun ownRules(): List<RuleDef> = grammar.rules.values.filter { it.isOwn }
 }
 
-/** 1 文字ぶんの条件。[range] が null ならどの文字でもいい。 */
+/** Condition on one char. Any char if [range] is null. */
 private data class CharClass(val range: CharRange?) {
     fun contains(other: CharClass): Boolean =
         range == null || (other.range != null && range.first <= other.range.first && other.range.last <= range.last)

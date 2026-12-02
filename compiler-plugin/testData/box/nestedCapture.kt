@@ -1,4 +1,4 @@
-// 別の文法の Match を入れ子にして、その文法の中身を取り出す
+// Nests another grammar's Match to extract the contents of that grammar
 import io.github.amplextro.akord.*
 
 @Ruleset
@@ -24,7 +24,7 @@ object Uri {
     }
 }
 
-// 何を外に見せるかは Uri が自分の Match で決める。HttpsUrl はそれを借りる
+// Uri decides what to expose with its own Match. HttpsUrl borrows it
 @Grammar
 object HttpsUrl {
     @Start
@@ -51,7 +51,7 @@ object Param {
     }
 }
 
-// 入れ子の Match は、その規則がマッチした範囲の中だけを見る。item ごとに自分の key と value になる
+// A nested Match looks only within the range its rule matched. Each item gets its own key and value
 @Grammar
 object Query {
     @Start

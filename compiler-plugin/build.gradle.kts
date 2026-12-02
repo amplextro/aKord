@@ -23,7 +23,7 @@ sourceSets {
 }
 
 idea {
-    // IDEA-339729 が直るまで、生成したテストのソースを IDE に教える必要がある
+    // Until IDEA-339729 is fixed, the IDE has to be told about the generated test sources
     module.generatedSourceDirs.add(testGenDirectory.get().asFile)
 }
 
@@ -46,7 +46,7 @@ dependencies {
 
     annotationsRuntimeClasspath(project(":akord-runtime"))
 
-    // Kotlin のコンパイラのテスト基盤を動かすのに必要な依存
+    // Dependencies needed to run the Kotlin compiler's test infrastructure
     testArtifacts(libs.kotlin.stdlib)
     testArtifacts(libs.kotlin.stdlib.jdk8)
     testArtifacts(libs.kotlin.reflect)
@@ -73,7 +73,7 @@ tasks.test {
 
     systemProperty("annotationsRuntime.jvm.classpath", annotationsJvmRuntimeClasspath.get().asPath)
 
-    // Kotlin のコンパイラのテスト基盤を動かすのに必要なプロパティ
+    // Properties needed to run the Kotlin compiler's test infrastructure
     setLibraryProperty("org.jetbrains.kotlin.test.kotlin-stdlib", "kotlin-stdlib")
     setLibraryProperty("org.jetbrains.kotlin.test.kotlin-stdlib-jdk8", "kotlin-stdlib-jdk8")
     setLibraryProperty("org.jetbrains.kotlin.test.kotlin-reflect", "kotlin-reflect")
@@ -81,7 +81,8 @@ tasks.test {
     setLibraryProperty("org.jetbrains.kotlin.test.kotlin-script-runtime", "kotlin-script-runtime")
     setLibraryProperty("org.jetbrains.kotlin.test.kotlin-annotations-jvm", "kotlin-annotations-jvm")
 
-    // ./gradlew :akord-compiler-plugin:test -PupdateTestData で期待値（<!DIAGNOSTIC!> マーカーや .diag.txt）を実際の出力で上書きする
+    // ./gradlew :akord-compiler-plugin:test -PupdateTestData overwrites the expected values (<!DIAGNOSTIC!> markers and .diag.txt)
+    // with the actual output
     if (providers.gradleProperty("updateTestData").isPresent) {
         systemProperty("kotlin.test.update.test.data", "true")
     }
@@ -89,9 +90,9 @@ tasks.test {
     systemProperty("idea.ignore.disabled.plugins", "true")
     systemProperty("idea.home.path", rootDir)
 
-    // 生成コードのバグ（メモが効かない、ループが止まらないなど）でテストが終わらなくなるのを防ぐ。
-    // 割り込みを確かめない CPU のループも止められるよう、テストを別スレッドで動かして時間切れで失敗にする。
-    // -PtestTimeout=10s のように上書きできる
+    // Keeps tests from never finishing because of bugs in generated code (memos not working, loops that never stop, and so on).
+    // To also stop CPU loops that never check for interruption, run the tests on a separate thread and fail them on timeout.
+    // Can be overridden, as in -PtestTimeout=10s
     systemProperty("junit.jupiter.execution.timeout.default", providers.gradleProperty("testTimeout").getOrElse("2m"))
     systemProperty("junit.jupiter.execution.timeout.thread.mode.default", "SEPARATE_THREAD")
 }

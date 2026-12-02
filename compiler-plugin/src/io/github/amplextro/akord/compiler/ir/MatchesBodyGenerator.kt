@@ -21,11 +21,12 @@ import org.jetbrains.kotlin.ir.util.parentAsClass
 import org.jetbrains.kotlin.ir.visitors.IrElementTransformerVoid
 
 /**
- * [MatchesGenerator] が生やした `matches(input)` に、本体 `return start$match(input, 0) == input.length` を入れる。
+ * Fills in the body of the `matches(input)` that [MatchesGenerator] declared:
+ * `return start$match(input, 0, MatchState(recording = false)) == input.length`.
  *
- * `start` は `@Start` のついた規則で、`start$match` は [RuleMatcherGenerator] が足した判定関数。
- * FIR の宣言生成の時点では `@Start` がどれか分からなかったが、IR ではすべて解決済みなので探せる。
- * runtime の `Rule.matches` と同じく、入力の全体がマッチしたときだけ true。
+ * `start` is the rule with `@Start`, and `start$match` is the matcher function that [RuleMatcherGenerator] added.
+ * At FIR declaration generation it was not known which rule has `@Start`, but in IR everything is resolved, so it can be found.
+ * Like `Rule.matches` in runtime, this is true only when the whole input matches.
  */
 internal class MatchesBodyGenerator(
     private val context: IrPluginContext,
@@ -39,7 +40,7 @@ internal class MatchesBodyGenerator(
         if (origin !is IrDeclarationOrigin.GeneratedByPlugin || origin.pluginKey != MatchesGenerator.Key) {
             return super.visitSimpleFunction(declaration) as IrSimpleFunction
         }
-        // @Start がない・複数あるときは checker がエラーにしていて、ここまで来ない
+        // When `@Start` is missing or appears more than once, the checker has already reported an error, so we never get here
         val start = declaration.parentAsClass.functions.singleOrNull { it.hasAnnotation(AkordNames.START) } ?: return declaration
         val matcher = matchers.matcherOf(start) ?: return declaration
         val receiver = declaration.dispatchReceiverParameter ?: return declaration
@@ -50,7 +51,7 @@ internal class MatchesBodyGenerator(
                 arguments[0] = irGet(receiver)
                 arguments[1] = irGet(input)
                 arguments[2] = irInt(0)
-                // 判定だけなのでキャプチャは記録しない。メモには使う
+                // Only matching, so captures are not recorded. Memos are still used
                 arguments[3] = irCallConstructor(symbols.constructor.symbol, emptyList()).apply { arguments[0] = irBoolean(false) }
             }
             +irReturn(irEquals(end, charSequence.length(this, irGet(input))))

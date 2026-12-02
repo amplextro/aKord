@@ -25,7 +25,7 @@ import org.jetbrains.kotlin.ir.util.kotlinFqName
 import org.jetbrains.kotlin.ir.util.parentAsClass
 import org.jetbrains.kotlin.ir.util.parentClassOrNull
 
-/** runtime の `MatchState`（判定 1 回分の状態: キャプチャの記録とメモ）まわり。 */
+/** Things around `MatchState` in runtime (the state of one matching run: capture records and memo). */
 internal class StateSymbols(val stateClass: IrClassSymbol) {
     private val owner = stateClass.owner
     val stateType: IrType = owner.defaultType
@@ -41,7 +41,7 @@ internal class StateSymbols(val stateClass: IrClassSymbol) {
 
     private fun member(name: String): IrSimpleFunctionSymbol = owner.functions.single { it.name.asString() == name }.symbol
 
-    /** 型の形に合わせた読み出し。`String` なら `single` / `optional` / `all`、入れ子なら `nestedSingle` など。 */
+    /** Readers chosen by the shape of the type: `single` / `optional` / `all` for `String`, `nestedSingle` and so on for nested ones. */
     fun readerFor(capture: CaptureEntry): IrSimpleFunctionSymbol {
         val name = when (capture.kind) {
             CaptureKind.SINGLE -> "single"
@@ -60,11 +60,11 @@ internal class StateSymbols(val stateClass: IrClassSymbol) {
 internal enum class CaptureKind { SINGLE, OPTIONAL, LIST }
 
 /**
- * `Match` のプロパティ 1 つ。
+ * One property of `Match`.
  *
- * @param key 記録のキー。キャプチャする規則の完全修飾名（`lib.Uri.authority`）
- * @param nested 入れ子なら、その `Match` を持つ文法。`String` なら null
- * @param elementType 要素の型（`String` か `Uri.Match`）
+ * @param key The record key: the fully qualified name of the capturing rule (`lib.Uri.authority`)
+ * @param nested For a nested one, the grammar that owns that `Match`. null for `String`
+ * @param elementType The element type (`String` or `Uri.Match`)
  */
 internal class CaptureEntry(
     val property: IrProperty,
@@ -75,25 +75,26 @@ internal class CaptureEntry(
 )
 
 /**
- * キャプチャの一覧。`Match` を持つ文法ごとに、プロパティと記録のキーを並べる。
+ * The list of captures. For each grammar with a `Match`, lists the properties and their record keys.
  *
- * プロパティ名はその文法の規則名（仕様）なので、キーは「文法の完全修飾名 + プロパティ名」で決まる。
- * ライブラリの文法の `Match` も、interface さえ見えれば同じやり方でキーが分かる。だから入れ子にしたライブラリの
- * `Match` の実装も、ライブラリの実装クラスを借りずにこちらで作れる。
+ * A property name is the name of a rule in that grammar (by spec), so the key is determined by
+ * "the grammar's fully qualified name + property name". For the `Match` of a library grammar, the key can be found
+ * the same way as long as the interface is visible. So the implementation of a nested library `Match` can be built
+ * on this side, without borrowing the library's implementation class.
  */
 internal class CaptureTable {
     private val byGrammar = LinkedHashMap<IrClass, List<CaptureEntry>>()
 
-    /** `Match` を持つ文法。このモジュールのものと、入れ子でたどれるライブラリのもの。 */
+    /** Grammars that have a `Match`: those of this module, and library ones reachable through nesting. */
     val grammars: Set<IrClass> get() = byGrammar.keys
 
     fun capturesOf(grammar: IrClass): List<CaptureEntry> = byGrammar[grammar].orEmpty()
 
-    /** [rule] をキャプチャするなら記録のキー。このモジュールの規則だけを聞かれる。 */
+    /** The record key if [rule] is captured. Only asked about rules of this module. */
     fun keyOf(rule: IrSimpleFunction): String? =
         capturesOf(rule.parentAsClass).firstOrNull { it.property.name == rule.name }?.key
 
-    /** [grammar] に `interface Match` があれば、そのプロパティを登録する。入れ子の先の文法もたどる。 */
+    /** If [grammar] has an `interface Match`, registers its properties. Also follows the grammars it nests. */
     fun register(grammar: IrClass) {
         if (grammar in byGrammar) return
         val match = grammar.matchInterface() ?: return
@@ -116,7 +117,7 @@ internal class CaptureTable {
     }
 }
 
-/** `@Grammar` の中の `interface Match`。 */
+/** The `interface Match` inside an `@Grammar`. */
 internal fun IrClass.matchInterface(): IrClass? =
     if (!hasAnnotation(AkordNames.GRAMMAR)) null
     else declarations.filterIsInstance<IrClass>().singleOrNull { it.name == CaptureChecker.MATCH_NAME && it.isInterface }

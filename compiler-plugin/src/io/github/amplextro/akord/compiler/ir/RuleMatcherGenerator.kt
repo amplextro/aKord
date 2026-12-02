@@ -61,21 +61,25 @@ import org.jetbrains.kotlin.ir.util.parentAsClass
 import org.jetbrains.kotlin.name.Name
 
 /**
- * 規則ごとに、その規則を直接判定する関数 `規則名$match(input: CharSequence, pos: Int, state: MatchState): Int` を同じ object に足す。
+ * For each rule, adds to the same object a function that matches that rule directly:
+ * `ruleName$match(input: CharSequence, pos: Int, state: MatchState): Int`.
  *
- * 戻り値はインタプリタ（runtime の `Matching.kt`）と同じ約束で、成功なら次の位置、失敗なら -1。
- * 本体は規則の本体の呼び出し木（`lit`、`+`、`or`、`many`…）を読んで、比較とループに展開する。
- * 別の規則の呼び出しはその規則の `$match` を呼ぶだけなので、遅延参照がなくても再帰する文法が書ける。
+ * The return value follows the same contract as the interpreter (`Matching.kt` in runtime): the next position on success, -1 on failure.
+ * The body reads the call tree of the rule body (`lit`, `+`, `or`, `many`, ...) and expands it into comparisons and loops.
+ * A call to another rule just calls that rule's `$match`, so recursive grammars work without lazy references.
  *
- * キャプチャする規則（[CaptureTable]）は、マッチしたら記録に範囲を積む。選択の前の選択肢や、繰り返しの最後の 1 回が
- * 失敗したら、その間に積んだ分を巻き戻す。先読みの中で積んだ分は、成否によらず巻き戻す（キャプチャしないので）。
- * `matches` は記録しない状態（`MatchState(recording = false)`）を渡す。そのとき `record` は何もしない。
+ * A capturing rule ([CaptureTable]) pushes its range onto the records when it matches. When an earlier alternative
+ * of a choice, or the last iteration of a repetition, fails, what was pushed in the meantime is rolled back. What is pushed
+ * inside a lookahead is always rolled back, whether it succeeds or not (lookaheads do not capture).
+ * `matches` passes a state that does not record (`MatchState(recording = false)`). Then `record` does nothing.
  *
- * メモする規則（`@Memoize`、`@Grammar(memoize = true)` など）は、入口で `state.recall` を引き、覚えていればそれを返す。
- * 覚えていなければ判定して、結果とその間に積んだ記録を `state.memoize` で覚える。
+ * A memoized rule (`@Memoize`, `@Grammar(memoize = true)`, and so on) looks up `state.recall` on entry, and returns
+ * the result if one is memoized. Otherwise it matches, and memoizes the result and the records pushed in the meantime
+ * with `state.memoize`.
  *
- * IR で足した関数は FIR からは見えないので、ユーザーのコードからは呼べない。呼ぶのは生成コードだけ。
- * 形がおかしい規則は checker がエラーにしていてここまで来ないので、読めない形に出会ったらプラグインのバグとして落とす。
+ * Functions added in IR are not visible from FIR, so user code cannot call them. Only generated code calls them.
+ * Malformed rules are reported as errors by the checker and never get here, so an unreadable shape is treated as a plugin bug
+ * and fails hard.
  */
 internal class RuleMatcherGenerator(
     private val context: IrPluginContext,
@@ -89,14 +93,14 @@ internal class RuleMatcherGenerator(
     private val unitType = irBuiltIns.unitType
     private val charSequence = CharSequenceSymbols(context)
 
-    /** 規則 → その規則の `$match` 関数。 */
+    /** Rule -> that rule's `$match` function. */
     private val matchers = mutableMapOf<IrSimpleFunction, IrSimpleFunction>()
 
     fun matcherOf(rule: IrSimpleFunction): IrSimpleFunction? = matchers[rule]
 
     fun generate(module: IrModuleFragment) {
         val rules = module.allClasses().flatMap { cls -> cls.functions.filter { it.isRule() } }
-        // 規則どうしは互いに呼び合うので、先に全部の宣言を作ってから本体を入れる
+        // Rules call one another, so create all declarations first, then fill in the bodies
         for (rule in rules) matchers[rule] = declareMatcher(rule)
         for (rule in rules) defineMatcher(rule, matchers.getValue(rule))
     }
@@ -109,11 +113,11 @@ internal class RuleMatcherGenerator(
             origin = IrDeclarationOrigin.GeneratedByPlugin(Key)
             name = Name.identifier("${rule.name}\$match")
             returnType = intType
-            // 規則を呼べるところからだけ呼べればいい。アクセスの検査は FIR 側で済んでいる
+            // It only needs to be callable from where the rule is callable. Access checks are done on the FIR side
             visibility = rule.visibility
         }
         matcher.parent = owner
-        // 作るだけで parameters には入らないので、自分で足す
+        // Creating it does not put it in parameters, so add it ourselves
         matcher.parameters += matcher.createDispatchReceiverParameterWithClassParent()
         matcher.addValueParameter(INPUT, irBuiltIns.charSequenceClass.owner.defaultType)
         matcher.addValueParameter(POS, intType)
@@ -124,10 +128,12 @@ internal class RuleMatcherGenerator(
     }
 
     /**
-     * 別モジュールからこの規則を使うとき、利用側の生成コードがこの判定関数を直接呼べるように、メタデータに載せる。
+     * Puts this matcher function in the metadata, so that when another module uses this rule, the consumer's generated code
+     * can call it directly.
      *
-     * 載せると、ライブラリを使う人の Kotlin のコードからも見えてしまう。`@Deprecated(level = HIDDEN)` で解決の対象から外し、
-     * 万一見えても `@AkordInternalApi`（opt-in 必須）で止める。利用側の IR からはどちらがあっても引ける。
+     * Once it is in the metadata, Kotlin code of library users can see it too. `@Deprecated(level = HIDDEN)` removes it from
+     * resolution, and if it is visible anyway, `@AkordInternalApi` (opt-in required) stops it. Neither one keeps the consumer's IR
+     * from looking it up.
      */
     private fun exposeToOtherModules(matcher: IrSimpleFunction) {
         val registrar = context.metadataDeclarationRegistrar
@@ -149,28 +155,28 @@ internal class RuleMatcherGenerator(
         val memoKey = if (rule.isMemoized()) rule.qualifiedName() else null
         matcher.body = DeclarationIrBuilder(context, matcher.symbol, rule.startOffset, rule.endOffset).irBlockBody {
             val mark = if (memoKey == null) null else {
-                // 覚えていれば、そのとき積んだ記録を積み直して（recall の中でやる）結果を返す
+                // If memoized, re-push the records pushed when the result was memoized (done inside recall) and return the result
                 val recalled = irTemporary(callState(symbols.recall, state, irString(memoKey), irGet(pos)), "recalled")
                 +irIfThen(unitType, irNotEquals(irGet(recalled), irInt(NOT_MEMOIZED)), irReturn(irGet(recalled)))
                 irTemporary(callState(symbols.mark, state), "mark")
             }
-            // 長さは何度も見るので、最初に一度だけ取る
+            // The length is read many times, so get it once at the start
             val length = irTemporary(charSequence.length(this, irGet(input)), "length")
             val emitter = Emitter(input, length, state)
             val end = irTemporary(with(emitter) { emit(rule.ruleExpression(), pos) }, "end")
             if (captureKey != null) {
-                // 中の規則の記録より後に積まれるが、読むときに位置の順に並べ直す（MatchState.all）
+                // Pushed after the records of inner rules, but they are sorted by position when read (MatchState.all)
                 +irIfThen(unitType, not(less(irGet(end), irInt(0))), callState(symbols.record, state, irString(captureKey), irGet(pos), irGet(end)))
             }
             if (memoKey != null && mark != null) {
-                // 失敗（-1）も覚える。自分の記録も含めて、mark 以降に積んだ記録を一緒に覚える
+                // Memoize failures (-1) too. Memoize all records pushed since mark, including this rule's own
                 +callState(symbols.memoize, state, irString(memoKey), irGet(pos), irGet(end), irGet(mark))
             }
             +irReturn(irGet(end))
         }
     }
 
-    /** `@Memoize` が付いているか、`@Grammar(memoize = true)` / `@Ruleset(memoize = true)` の中の規則か。 */
+    /** Whether it has `@Memoize`, or is a rule inside `@Grammar(memoize = true)` / `@Ruleset(memoize = true)`. */
     private fun IrSimpleFunction.isMemoized(): Boolean {
         if (hasAnnotation(AkordNames.MEMOIZE)) return true
         val container = parentAsClass.getAnnotation(AkordNames.GRAMMAR.asSingleFqName())
@@ -178,16 +184,18 @@ internal class RuleMatcherGenerator(
         return (container?.arguments?.getOrNull(0) as? IrConst)?.value == true
     }
 
-    /** メモのキー。キャプチャと同じく規則の完全修飾名。 */
+    /** The memo key. The fully qualified name of the rule, same as for captures. */
     private fun IrSimpleFunction.qualifiedName(): String = "${parentAsClass.kotlinFqName.asString()}.${name.asString()}"
 
     private fun IrSimpleFunction.ruleExpression(): IrExpression =
         ruleExpressionOrNull() ?: error("aKord: unexpected body of rule ${name}: $body")
 
     /**
-     * 式 1 つ分の判定コードを組み立てる。どの式も「`pos` から試して、次の位置か -1 を返す Int の式」になる。
+     * Builds the matching code for one expression. Every expression becomes "an Int expression that tries from `pos` and
+     * returns the next position or -1".
      *
-     * 元の IR のノードは使い回さず（規則の本体はこのあと遅延参照に書き換えられる）、定数の値だけ読んで新しく組む。
+     * Original IR nodes are not reused (the rule body is rewritten into lazy references afterwards); only constant values
+     * are read, and new code is built.
      */
     private inner class Emitter(
         private val input: IrValueParameter,
@@ -235,13 +243,14 @@ internal class RuleMatcherGenerator(
             }
 
         /**
-         * 別モジュールの規則。ライブラリのコンパイル時にメタデータに載せた判定関数（[exposeToOtherModules]）を直接呼ぶ。
+         * A rule from another module. Directly calls the matcher function that was put in the metadata when the library was
+         * compiled ([exposeToOtherModules]).
          *
-         * 記録もそのまま渡す。ライブラリの文法の `Match` を入れ子にしたとき、ライブラリの規則が自分の `Match` の分を記録する。
-         * 記録のキーは規則の完全修飾名なので、こちらの記録とぶつからない。
+         * The records are passed as is. When a library grammar's `Match` is nested, the library rules record their part for
+         * their own `Match`. Record keys are the fully qualified names of rules, so they do not collide with the records on this side.
          *
-         * 判定関数が見つからない、またはシグネチャが違う（別のバージョンの aKord でコンパイルされたなど）ときは、
-         * `Lib.rule().matchAt(input, pos)` でインタプリタに任せる。
+         * When the matcher function is not found, or its signature differs (compiled with another version of aKord, for example),
+         * matching is left to the interpreter with `Lib.rule().matchAt(input, pos)`.
          */
         private fun IrBuilderWithScope.callLibraryRule(rule: IrSimpleFunction, pos: IrValueDeclaration): IrExpression {
             val owner = irGetObject(rule.parentAsClass.symbol)
@@ -261,7 +270,7 @@ internal class RuleMatcherGenerator(
             }
         }
 
-        /** `pos + n <= length && input[pos] == c0 && input[pos + 1] == c1 ...` なら `pos + n`。 */
+        /** If `pos + n <= length && input[pos] == c0 && input[pos + 1] == c1 ...`, then `pos + n`. */
         private fun IrBuilderWithScope.literal(text: String, pos: IrValueDeclaration): IrExpression {
             var condition = lessOrEqual(plus(irGet(pos), text.length), irGet(length))
             text.forEachIndexed { i, c ->
@@ -285,7 +294,7 @@ internal class RuleMatcherGenerator(
                 +irIfThenElse(intType, less(irGet(next), irInt(0)), fail(), emit(second, next))
             }
 
-        /** 前から試して、最初に成功したものを使う。後ろは同じ位置からやり直す。 */
+        /** Try from the front and use the first one that succeeds. Later ones start again from the same position. */
         private fun IrBuilderWithScope.choice(first: IrExpression, second: IrExpression, pos: IrValueDeclaration) =
             irBlock(resultType = intType) {
                 val mark = irTemporary(callState(symbols.mark, state), "mark")
@@ -307,11 +316,12 @@ internal class RuleMatcherGenerator(
             }
 
         /**
-         * 取れるだけ取って、後戻りしない。インタプリタの `repeat` と同じ形にしている。
+         * Takes as many as it can and does not backtrack. Same shape as `repeat` in the interpreter.
          *
-         * 本体が何も消費せずに成功したら、そこで打ち切る（何度繰り返しても同じなので、下限までは取れたことにする）。
-         * checker は空にマッチしうる `many` / `some` をエラーにするが、`opt` や回数指定ではありうるので外せない。
-         * `break` を使わずに、続けるかどうかのフラグで回している。
+         * If the body succeeds without consuming anything, stop there. Every further iteration would succeed the same way,
+         * so the minimum count counts as reached. The checker reports `many` / `some` that can match empty as errors, but `opt` and
+         * counted repetitions
+         * can still do that, so this cannot be dropped. Instead of `break`, the loop runs on a flag that says whether to continue.
          */
         private fun IrBuilderWithScope.repeat(body: IrExpression, min: Int, max: Int?, pos: IrValueDeclaration) =
             irBlock(resultType = intType) {
@@ -352,17 +362,20 @@ internal class RuleMatcherGenerator(
         private fun IrBuilderWithScope.fail(): IrExpression = irInt(FAIL)
     }
 
-    /** [rule] の判定関数か。名前と、このプラグインが作る形（`(CharSequence, Int, MatchState): Int`）が合っているか。 */
+    /**
+     * Whether this is the matcher function of [rule]: the name and the signature this plugin creates
+     * (`(CharSequence, Int, MatchState): Int`) match.
+     */
     private fun IrSimpleFunction.isMatcherOf(rule: IrSimpleFunction): Boolean {
         if (name.asString() != "${rule.name}\$match") return false
-        // ライブラリから読んだ型と組み込みの型は同じインスタンスとは限らないので、クラスと null 許容で比べる
+        // Types read from a library and built-in types are not always the same instance, so compare by class and nullability
         fun IrType.shape() = classFqName to isMarkedNullable()
         val actual = (listOf(returnType) + parameters.filter { it.kind == IrParameterKind.Regular }.map { it.type }).map { it.shape() }
         val expected = listOf(intType, irBuiltIns.charSequenceClass.owner.defaultType, intType, symbols.stateType).map { it.shape() }
         return actual == expected
     }
 
-    /** runtime の `MatchState` のメンバー（`state.mark()` など）。受け取り側は arguments[0]。 */
+    /** Members of `MatchState` in runtime (`state.mark()` and so on). The receiver is arguments[0]. */
     private fun IrBuilderWithScope.callState(
         function: IrSimpleFunctionSymbol,
         state: IrValueDeclaration,
@@ -372,7 +385,7 @@ internal class RuleMatcherGenerator(
         args.forEachIndexed { i, arg -> arguments[i + 1] = arg }
     }
 
-    // 演算子。`&&` や `!` は FIR からは if 式として来るので、生成するコードもそれに合わせる
+    // Operators. `&&` and `!` come from FIR as if expressions, so the generated code follows that
 
     private fun IrBuilderWithScope.and(a: IrExpression, b: IrExpression): IrExpression =
         irIfThenElse(booleanType, a, b, irBoolean(false))
@@ -404,13 +417,13 @@ internal class RuleMatcherGenerator(
         }
     }
 
-    /** IR で「このプラグインが足した `$match`」を見分けるための印。 */
+    /** Key that lets IR recognize the `$match` added by this plugin. */
     data object Key : GeneratedDeclarationKey()
 
     private companion object {
         const val FAIL = -1
 
-        /** runtime の `NOT_MEMOIZED` と同じ値。成功（0 以上）とも失敗（-1）とも重ならない。 */
+        /** Same value as `NOT_MEMOIZED` in runtime. Overlaps with neither success (0 or more) nor failure (-1). */
         const val NOT_MEMOIZED = -2
         val INPUT: Name = Name.identifier("input")
         val POS: Name = Name.identifier("pos")
@@ -418,13 +431,13 @@ internal class RuleMatcherGenerator(
     }
 }
 
-/** dispatch receiver を除いた引数。`$match` は `(input, pos, state)`。 */
+/** Arguments without the dispatch receiver. For `$match`, `(input, pos, state)`. */
 private fun IrSimpleFunction.regularParameters(): Triple<IrValueParameter, IrValueParameter, IrValueParameter> {
     val regular = parameters.filter { it.kind == IrParameterKind.Regular }
     return Triple(regular[0], regular[1], regular[2])
 }
 
-/** runtime の DSL 関数（`io.github.amplextro.akord` のトップレベル関数）なら、その名前。 */
+/** If this is a DSL function from runtime (a top-level function in `io.github.amplextro.akord`), its name. */
 internal fun IrSimpleFunction.dslName(): String? {
     val pkg = parent as? IrPackageFragment ?: return null
     return if (pkg.packageFqName == AkordNames.RULE.packageFqName) name.asString() else null
@@ -436,7 +449,7 @@ internal fun readLiteral(expr: IrExpression?): String = when (val value = (expr 
     else -> error("aKord: the argument of lit must be a literal: $expr")
 }
 
-/** `3`、`2..4`、`2..<5`。checker が値の範囲まで確かめている。 */
+/** `3`, `2..4`, `2..<5`. The checker has already checked the value ranges. */
 internal fun readRepeatCount(expr: IrExpression): Pair<Int, Int> {
     if (expr is IrConst) return expr.constValue<Int>().let { it to it }
     val range = expr as? IrCall ?: error("aKord: unexpected repeat count: $expr")
@@ -452,7 +465,7 @@ internal fun readRepeatCount(expr: IrExpression): Pair<Int, Int> {
 internal inline fun <reified T> IrExpression?.constValue(): T =
     (this as? IrConst)?.value as? T ?: error("aKord: expected a ${T::class.simpleName} literal: $this")
 
-/** `CharSequence.length` と `CharSequence.get(index)`。 */
+/** `CharSequence.length` and `CharSequence.get(index)`. */
 internal class CharSequenceSymbols(context: IrPluginContext) {
     private val owner = context.irBuiltIns.charSequenceClass.owner
     private val lengthGetter = owner.declarations.filterIsInstance<IrProperty>().single { it.name.asString() == "length" }.getter!!
@@ -468,7 +481,7 @@ internal class CharSequenceSymbols(context: IrPluginContext) {
         }
 }
 
-/** 判定関数を利用者から隠すためのアノテーション。 */
+/** Annotations that hide the matcher function from users. */
 private class HiddenSymbols(context: IrPluginContext) {
     private val finder = context.finderForBuiltins()
     private val deprecated = finder.findClass(StandardClassIds.Annotations.Deprecated)!!.owner

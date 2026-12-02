@@ -1,91 +1,109 @@
-# 設計判断
+# Design decisions
 
-仕様の背景にある判断と、却下した案。使い方は [README](../README.ja.md)、仕組みは [アーキテクチャ](architecture.md) を参照。
+The decisions behind the spec, and the alternatives that were rejected. For usage, see the [README](../README.md); for how it works, see
+[Architecture](architecture.md).
 
-## 全体
+## General
 
-- **KSP ではなくコンパイラプラグイン。** KSP からは関数本体が見えず、DSL を解析できない
-- **`matches` は生成コードとインタプリタの両方。** `@Grammar` の文法はコンパイル時に確定しているので、生成したコードで判定する。
-  `Rule` の値は実行時に組み立てたものかもしれないので、インタプリタで判定する。型で使い分けがつくので、API は分けない。
-  `@Start` の規則は外から呼べるので、`Version.version().matches(s)` と書けば同じ文法をインタプリタでも判定できる
-- **インタプリタは素朴なままにする（メモ化もしない）。** 生成コードの答え合わせ（差分テスト）に使うので、信用できることを優先する
-- **公開する名前には `akord-` を付ける**（`akord-runtime`、`akord-compiler-plugin`、`akord-gradle-plugin`）。jar のファイル名だけで
-  何のものか分かるように。KMP の runtime は `akord-runtime-jvm` のように複数のアーティファクトになり、名前を後から一つずつ
-  上書きしにくいので、サブプロジェクトの名前そのものを `akord-〜` にした（ディレクトリは `runtime/` などのまま）。
-  名前が座標と一致するので、includeBuild したビルドでは Gradle が自動で依存を差し替える
-- **runtime の公開 API は ABI の記録で止める**（Kotlin の Gradle プラグインに組み込みの ABI 検証。`runtime/api/`）。
-  `@AkordInternalApi` の宣言も含める。ライブラリにコンパイル済みの生成コードが呼ぶので、利用者が書かなくても互換性が要る
-- **アノテーションの retention は BINARY。** プラグインが読むのはメタデータだけで、リフレクションで見せる理由がない。
-  BINARY から RUNTIME に広げるのは後からでも壊れないが、逆は壊れる
-- **Gradle プラグインに設定のブロック（`akord { }`）は置かない。** いまは設定できることがない。足すのは後からでも壊れない
-- **遅延参照の `ruleRef` は内部 API。** 生成コードから呼ぶので public だが、`@AkordInternalApi`（opt-in 必須）で直接は書けない。
-  再帰は普通に関数を呼ぶだけで書ける、という書き味を崩さない
+- **A compiler plugin, not KSP.** KSP cannot see function bodies, so it cannot analyze the DSL
+- **`matches` is both generated code and an interpreter.** A `@Grammar` is fixed at compile time, so it is matched by generated code.
+  A `Rule` value may have been built at runtime, so it is matched by the interpreter. The types tell the two apart, so there is a single API.
+  `@Start` rules can be called from outside, so `Version.version().matches(s)` matches the same grammar with the interpreter
+- **The interpreter stays naive (no memoization either).** It is the reference for checking the generated code (differential tests),
+  so being trustworthy comes first
+- **Published names are prefixed with `akord-`** (`akord-runtime`, `akord-compiler-plugin`, `akord-gradle-plugin`), so that the jar
+  file name alone says what it is. The KMP runtime becomes several artifacts such as `akord-runtime-jvm`, and overriding their names one
+  by one afterwards is awkward, so the subprojects themselves are named `akord-…` (the directories stay `runtime/` and so on).
+  Because the names match the coordinates, Gradle substitutes the dependencies automatically in builds that use includeBuild
+- **The runtime's public API is pinned by an ABI dump** (the ABI validation built into the Kotlin Gradle plugin, `runtime/api/`).
+  `@AkordInternalApi` declarations are included: generated code already compiled into libraries calls them, so they need to stay
+  compatible even though users do not write them
+- **Annotations use BINARY retention.** The plugin only reads metadata, and there is no reason to expose them to reflection.
+  Widening BINARY to RUNTIME later breaks nothing; narrowing does
+- **The Gradle plugin has no configuration block (`akord { }`).** There is nothing to configure yet. Adding one later breaks nothing
+- **The lazy reference `ruleRef` is an internal API.** Generated code calls it, so it is public, but `@AkordInternalApi` (opt-in required)
+  keeps users from writing it. Recursion is written by just calling functions, and that should stay so
 
-## 文法の書き方
+## Writing grammars
 
-- **規則を表すアノテーション（`@Rule`）は置かない。** `@Grammar` / `@Ruleset` の中で `Rule` を返す関数がすべて規則。
-  細かい規則が並ぶときの書き味を優先した。`@Memoize` は「どの関数が規則か」を決めるものではなく、規則に付ける任意の指定なので別物
-- **`@Grammar`（フォーマット）と `@Ruleset`（部品置き場）の 2 層。** 1 つのアノテーションで両方を表す案は、
-  「判定の入口」と「共有部品」が同じ層に混ざって意味がぼやけるので却下
-- **継承なし（どちらも `object` に限る）。** 順序付き選択で曖昧さを排除しているため、部品を狭めても全体が狭まるとは限らない。
-  is-a を保証できない継承は入れない。Kotlin の `by` 委譲も、委譲先の内部の呼び出しに override が効かないので使えない
-- **絞り込みは先読みで書く。** `ahead(条件) + 相手の @Start`。先読みのあとが元のフォーマットそのものなので、
-  書き方だけでサブセットになることが保証される
-- **回数指定は `*` 演算子（`digit() * 4`、`digit() * (2..4)`）。** 短く、`+` や `or` より強く結びつくので、正規表現の `\d{4}` と同じく
-  直前の式だけにかかる。`digit() * 2..4` と括弧を忘れても型が合わずにコンパイルエラーになり、黙って意味が変わることはない。
-  前置の関数（`repeat(4, digit())`）は stdlib の `repeat` とまぎらわしい
-- **回数の範囲は `..` と `..<` を受け付ける。** runtime の `times(IntRange)` はどちらも同じ `IntRange` として受け取るので、checker もそろえる。
-  `until` は `..<` への書き換えを勧められる古い書き方なので入れない。`charIn` は `..` だけ（文字で末尾を含まない範囲を書きたい場面がない）
-- **先読みの名前は `ahead` / `notAhead`。** ほかの DSL（`many`、`some`、`opt`）と同じく短くし、否定は `anyChar` などと同じ camelCase にした。
-  `followedBy` / `notFollowedBy` は「何かのあと」に置く名前で、絞り込みのように先頭に置くと読みにくい。
-  `lookahead` / `negativeLookahead` は長く、形がそろわない。PEG の呼び方の `and` / `not` は、選択の `or` と並ぶと
-  「両方にマッチ」と読まれやすい
-- **引数つきの規則（マクロ）はなし。** `Rule` を返す関数が引数を取っていたらエラー
-- **`lit` と `charIn` の引数はリテラルに限る。** 使い回したい範囲は規則にすればよい（`fun digit() = charIn('0'..'9')`）。
-  変わった範囲は、名前を付けた規則を `or` でつないで定義する。リテラルに限ると、生成コードが定数の比較だけで書け、
-  空の範囲や死んだ選択肢のような検査もできる
-- **`@Grammar` の内部の規則を外から呼べないことは checker で強制する。** Kotlin の可視性で本当に private にする手もあるが未検証
-- **`matches` と `matchEntire` は予約名。** 自分で書くとエラー。生成側は名前だけ見て譲り（宣言の生成の段階では型が解決されていない
-  かもしれない）、checker が正確に報告する。オーバーロードも許すと生成版が黙って消えるので、名前ごと予約する
+- **No annotation marks a rule (`@Rule`).** Every function that returns `Rule` inside a `@Grammar` / `@Ruleset` is a rule.
+  This favors how it reads when many small rules are lined up. `@Memoize` does not decide which functions are rules; it is an optional
+  setting on a rule, so it is a different thing
+- **Two levels: `@Grammar` (a format) and `@Ruleset` (a place for shared parts).** A single annotation for both was rejected:
+  "the entry point of matching" and "shared parts" would be mixed on one level and the meaning would blur
+- **No inheritance (both are limited to `object`).** Ordered choice removes ambiguity, so narrowing a part does not necessarily narrow the
+  whole. Inheritance that cannot guarantee is-a is not allowed. Kotlin's `by` delegation does not work either, because overrides do not
+  apply to calls made inside the delegate
+- **Narrowing is written with lookahead.** `ahead(condition) + OtherGrammar's @Start`. What follows the lookahead is the original format
+  itself, so the way it is written alone guarantees a subset
+- **Repetition counts use the `*` operator (`digit() * 4`, `digit() * (2..4)`).** It is short and binds tighter than `+` and `or`, so,
+  like `\d{4}` in a regex, it applies only to the expression right before it. Forgetting the parentheses (`digit() * 2..4`) does not
+  type-check and is a compile error, so the meaning never changes silently. A prefix function (`repeat(4, digit())`) is easily confused
+  with stdlib's `repeat`
+- **Count ranges accept `..` and `..<`.** The runtime's `times(IntRange)` takes both as the same `IntRange`, so the checker does the same.
+  `until` is not accepted: it is the older form that Kotlin recommends replacing with `..<`. `charIn` accepts only `..` (there is no case
+  for a character range that excludes its end)
+- **Lookahead is named `ahead` / `notAhead`.** Short like the rest of the DSL (`many`, `some`, `opt`), and the negation is camelCase
+  like `anyChar`. `followedBy` / `notFollowedBy` are names for something placed after another thing, and read badly at the start,
+  where narrowing puts them. `lookahead` / `negativeLookahead` are long and not parallel. PEG's `and` / `not`, next to the choice
+  operator `or`, are easily read as "matches both"
+- **No rules with parameters (macros).** A function that returns `Rule` and takes parameters is an error
+- **The arguments of `lit` and `charIn` must be literals.** A range that is reused can be a rule (`fun digit() = charIn('0'..'9')`).
+  An unusual set of characters is defined by joining named rules with `or`. With literals only, the generated code is just comparisons
+  with constants, and checks such as empty ranges and dead alternatives become possible
+- **That a `@Grammar`'s internal rules cannot be called from outside is enforced by a checker.** Making them truly private with Kotlin
+  visibility might also work, but it has not been tried
+- **`matches` and `matchEntire` are reserved names.** Declaring them yourself is an error. The generator only looks at names and steps
+  aside (types may not be resolved yet at declaration generation), and the checker reports it precisely. Allowing overloads would make
+  the generated one disappear silently, so the whole name is reserved
 
-## 検査
+## Checks
 
-- **死んだ選択肢は、確実に言える形だけを警告する。** 完全な判定はできない。「前が失敗しない」「前が後ろの接頭辞」
-  「前の範囲が後ろの先頭を覆う」の 3 つだけを、誤検出しない近似で拾う。「空にマッチしうる」は「失敗しない」とは違う
-  （`ahead(x)` や `eof()` は空にマッチしうるが失敗もする）ので、別に求めている
+- **Dead alternatives are reported only in forms that are certain.** A complete check is impossible. Only three cases are reported, with
+  approximations that have no false positives: "the earlier alternative never fails", "the earlier one is a prefix of the later one",
+  and "the earlier range covers the first character of the later one". "Can match empty" is not the same as "never fails"
+  (`ahead(x)` and `eof()` can match empty but can also fail), so it is computed separately
 
-## キャプチャ
+## Capture
 
-- **型はユーザーが書き、コンパイラは検証する。** 宣言の生成は関数本体の解決より前に呼ばれうるので、文法の中身から型を決められない
-- **型が狭すぎればエラー、広すぎれば警告。** 型は `String` / `String?` / `List<String>`（と、その要素を他の文法の `Match` にしたもの）だけ
-- **先読みの中は取らない。** 入力は全体でマッチするので、先読みで覗いた部分は必ず別の式が消費していて、そちらで取れる。
-  取ると同じ部分が二重になる
-- **プロパティは自分の文法の規則だけ。** 名前で他の文法の規則を取れると、`@Grammar` の内部の規則が公開 API になってしまう。
-  他の文法の中身は、その文法の `Match` を入れ子にして取る。何を見せるかは呼ばれる側が自分の `Match` で決める
-- **記録のキーは規則の完全修飾名。** モジュールの中の通し番号だと、別モジュールの規則の記録が混ざったときにぶつかる
-- **ライブラリの文法の `Match` の実装は利用側で作る。** ライブラリの実装クラスを公開すると、クラスとコンストラクタまで
-  ライブラリの ABI に乗る。`Match` は public な interface で、プロパティ名 = 規則名なので、利用側でも記録のキーが分かる
+- **Users write the types and the compiler verifies them.** Declaration generation can run before function bodies are resolved, so the
+  types cannot be derived from the grammar
+- **A type that is too narrow is an error; too wide is a warning.** The only types are `String` / `String?` / `List<String>` (and the
+  same with another grammar's `Match` as the element)
+- **Nothing inside a lookahead is captured.** The input is matched as a whole, so whatever a lookahead peeks at is always consumed by
+  another expression and can be captured there. Capturing it would capture the same text twice
+- **Properties are only for the grammar's own rules.** If another grammar's rules could be captured by name, a `@Grammar`'s internal
+  rules would become public API. Another grammar's content is captured by nesting that grammar's `Match`. The called grammar decides
+  what to expose, with its own `Match`
+- **Records are keyed by the rule's fully qualified name.** A per-module sequence number would collide when records of rules from
+  another module are mixed in
+- **The implementation of a library grammar's `Match` is created on the consumer side.** Publishing the library's implementation class
+  would put the class and its constructor into the library's ABI. `Match` is a public interface and property name = rule name, so the
+  consumer side knows the record keys too
 
-## メモ化
+## Memoization
 
-- **ユーザーが指定する。** 単純な文法では気にしなくてよく、必要なときに付けられれば十分。
-  覚えるぶんメモリと表を引く手間がかかるので、いつも全部覚えると単純な文法では遅くなる
-- **メモは規則に付く（`@Memoize`、`memoize = true`）。** 「呼ぶ側の文法が、自分の中の呼び出しを全部覚える」案もあったが、
-  粒度が文法全体に限られる。`@Ruleset` の一部の規則だけ覚えたいことがあるので、規則単位にした。
-  ライブラリの規則を覚えるかはライブラリの作者が決め、呼ぶ側は自分の規則で包めば覚えられる
-- **名前は `memoize`。** PEG を知らない人にも意味が通る。文法全体の指定も `memoize = true` にそろえた
-- **左再帰のための仕組み（シードの成長）は持たない。** 左再帰は checker で禁止している
+- **The user opts in.** Simple grammars need not care, and it is enough to be able to add it when needed.
+  Memoizing costs memory and table lookups, so memoizing everything always would make simple grammars slower
+- **Memoization is attached to rules (`@Memoize`, `memoize = true`).** An alternative was "the calling grammar memoizes every call inside
+  it", but then the granularity is limited to a whole grammar. Sometimes only some rules of a `@Ruleset` should be memoized, so it is
+  per rule. Whether a library's rule is memoized is up to the library's author; a caller can memoize it by wrapping it in its own rule
+- **The name is `memoize`.** It makes sense to people who do not know PEG. The grammar-wide setting is `memoize = true` to match
+- **No mechanism for left recursion (seed growing).** Left recursion is rejected by the checker
 
-## 別モジュール
+## Other modules
 
-- **規則の性質は隠しアノテーションで渡す。** ライブラリのコンパイル時に `@AkordRuleInfo(nullable, alwaysSucceeds)` を付ける。
-  モジュールの依存は循環しないので、左再帰の閉路がモジュールをまたぐことはなく、この 2 つで解析できる。
-  付いていなければ（aKord を通さずにコンパイルされた）`RULE_FROM_LIBRARY`
-- **ライブラリの判定関数を直接呼ぶ。** メタデータに載せて、`@Deprecated(HIDDEN)` と `@AkordInternalApi` の両方で利用者から隠す。
-  判定関数のシグネチャはライブラリの ABI になるので、見つからない・シグネチャが違うときは、その規則だけインタプリタに任せる。
-  実行時に壊れるのは、コンパイルしたあとでライブラリだけを別のバージョンの aKord のものに差し替えたときに限られる
-- **ライブラリの文法の `Match` の入れ子は、ライブラリに判定関数がなければエラー。** インタプリタは記録を取らないので代わりにならない
-- **KMP の共有ソースセットでは、性質の読めないライブラリの規則を許す。** 共有ソースセットのメタデータには `@AkordRuleInfo` も判定関数も
-  載らない（どちらも IR で足していて、FIR の段階で載せる口もない）。同じソースはターゲットごとのコンパイルで性質を読んで検査し直すので、
-  共有ソースセットでは「空にマッチせず、必ず成功するわけでもない」とみなして続け、`RULE_FROM_LIBRARY` と
-  `NESTED_CAPTURE_FROM_LIBRARY` を出さない。仮の性質は、空の繰り返しや死んだ選択肢を誤検出しない側に倒す
+- **Rule properties are passed through a hidden annotation.** When a library is compiled, `@AkordRuleInfo(nullable, alwaysSucceeds)` is
+  added. Module dependencies have no cycles, so a left-recursion cycle never spans modules, and these two are enough for the analysis.
+  Without it (compiled without aKord) it is `RULE_FROM_LIBRARY`
+- **The library's matcher functions are called directly.** They are put into metadata and hidden from users with both
+  `@Deprecated(HIDDEN)` and `@AkordInternalApi`. Their signatures become part of the library's ABI, so when one is missing or its
+  signature differs, only that rule falls back to the interpreter. It can break at runtime only when, after compiling, the library alone
+  is replaced with one built by a different version of aKord
+- **Nesting a library grammar's `Match` is an error if the library has no matcher function.** The interpreter does not record captures,
+  so it cannot stand in
+- **In KMP shared source sets, library rules whose properties cannot be read are allowed.** The metadata of a shared source set carries
+  neither `@AkordRuleInfo` nor matcher functions (both are added in IR, and there is no way to add them at the FIR stage). The same
+  sources are checked again, with the properties read, in each target's compilation, so in a shared source set such a rule is assumed
+  to not match empty and to not always succeed, and `RULE_FROM_LIBRARY` and `NESTED_CAPTURE_FROM_LIBRARY` are not reported.
+  The assumed properties lean toward no false positives for empty repetitions and dead alternatives

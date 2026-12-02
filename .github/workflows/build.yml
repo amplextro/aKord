@@ -4,7 +4,7 @@ on:
     branches:
       - master
 
-# action-junit-report がテストの結果を check として作るのに checks: write が要る。ほかは読むだけ
+# action-junit-report needs checks: write to create a check from the test results. Everything else is read-only
 permissions:
   contents: read
   checks: write
@@ -14,7 +14,7 @@ env:
 
 jobs:
   build:
-    # runtime は共通のコードしかないので Linux で足りる（Apple 向けはコンパイルだけ。テストは動かない）
+    # runtime has only common code, so Linux is enough (Apple targets are only compiled; their tests do not run)
     runs-on: ubuntu-latest
 
     steps:
@@ -24,7 +24,7 @@ jobs:
           distribution: 'zulu'
           java-version: 21
 
-      # v6 からキャッシュの部品がオープンソースでなくなり、別の利用規約に同意することになるので v5 にとどめる
+      # From v6 the caching component is no longer open source and requires agreeing to separate terms of use, so stay on v5
       - uses: gradle/actions/setup-gradle@v5
       - run: ./gradlew build --continue
 

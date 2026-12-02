@@ -1,98 +1,103 @@
-# コンパイラ API のメモ
+# Compiler API notes
 
-aKord の実装で使っている Kotlin コンパイラプラグイン API の、分かりにくいところや踏んだところ。対象は **Kotlin 2.4.20**。
+The confusing parts of the Kotlin compiler plugin API used in aKord, and the pitfalls hit so far. Target: **Kotlin 2.4.20**.
 
-## API は実物で確かめる
+## Check the API against the real thing
 
-コンパイラプラグインの API は安定しておらず、バージョンごとに形が変わる。記憶やほかのバージョンの例で書かず、使う前に実物を確かめる。
+The compiler plugin API is not stable and changes shape between versions. Do not write it from memory or from examples for other
+versions; check the real thing before using it.
 
-- シグネチャ: `javap -cp ~/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-compiler/2.4.20/*/kotlin-compiler-2.4.20.jar <クラス名>`
-- 実例: JetBrains/kotlin リポジトリの `v2.4.20` タグ。`plugins/plugin-sandbox/` に checker や宣言生成の実例、
-  `docs/fir/fir-plugins.md` に各拡張点の制約がある
+- Signatures: `javap -cp ~/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-compiler/2.4.20/*/kotlin-compiler-2.4.20.jar <class name>`
+- Examples: the `v2.4.20` tag of the JetBrains/kotlin repository. `plugins/plugin-sandbox/` has examples of checkers and declaration
+  generation, and `docs/fir/fir-plugins.md` describes the constraints of each extension point
 
 ## FIR
 
-### checker と診断
+### Checkers and diagnostics
 
-- checker は context parameters を使う:
-  `context(context: CheckerContext, reporter: DiagnosticReporter) override fun check(declaration: ...)`。
-  報告は `reporter.reportOn(source, AkordErrors.XXX, 引数...)`
-- 診断は `KtDiagnosticsContainer` に定義して、`AkordFirExtensionRegistrar` で `registerDiagnosticContainers` する
-- 診断メッセージのシングルクォート: 引数のあるメッセージは MessageFormat を通るので `''`、引数のないメッセージは `'`
-- 関数ごとの checker は `DeclarationCheckers.namedFunctionCheckers`（`FirDeclarationChecker<FirNamedFunction>`）
+- Checkers use context parameters:
+  `context(context: CheckerContext, reporter: DiagnosticReporter) override fun check(declaration: ...)`.
+  Report with `reporter.reportOn(source, AkordErrors.XXX, arguments...)`
+- Diagnostics are defined in a `KtDiagnosticsContainer` and registered with `registerDiagnosticContainers` in `AkordFirExtensionRegistrar`
+- Single quotes in diagnostic messages: messages with arguments go through MessageFormat, so write `''`; messages without arguments use `'`
+- Per-function checkers are `DeclarationCheckers.namedFunctionCheckers` (`FirDeclarationChecker<FirNamedFunction>`)
 
-### 宣言と式の読み方
+### Reading declarations and expressions
 
-- `FirRegularClass.declarations` は `@OptIn(DirectDeclarationsAccess::class)`、`symbol.fir` は `@OptIn(SymbolInternals::class)` が必要。
-  IDE では他の関数の本体が解決済みという保証がないらしい（KT-75498）。CLI では問題ないが、IDE 対応のときに要確認
-- `fun f() = e` も `fun f() { return e }` も「`return e` だけのブロック」になる。括弧のノードはない
-- 整数リテラルの `value` は `Long` で来るので `Number` として読む
-- 未解決の参照（`FirResolvedNamedReference` でない、または `FirResolvedErrorReference`）は黙って諦める。
-  コンパイラ本体がすでにエラーを出している
-- アノテーションの引数は、省略されてデフォルト値になったものは引数の表に載らない（`getBooleanArgument` が null）。
-  `getBooleanArgument` は引数が名前だけの版を使う
-- コンパイル済みライブラリの宣言は `symbol.fir.body` が null。`symbol.origin.fromSource` で見分けられる
+- `FirRegularClass.declarations` needs `@OptIn(DirectDeclarationsAccess::class)`, and `symbol.fir` needs `@OptIn(SymbolInternals::class)`.
+  In the IDE there is reportedly no guarantee that other functions' bodies are resolved (KT-75498). No problem in the CLI; to be checked
+  when supporting the IDE
+- Both `fun f() = e` and `fun f() { return e }` become "a block containing only `return e`". There is no node for parentheses
+- The `value` of an integer literal comes as `Long`, so read it as `Number`
+- Give up silently on unresolved references (not a `FirResolvedNamedReference`, or a `FirResolvedErrorReference`).
+  The compiler itself has already reported an error
+- Annotation arguments omitted in favor of their default value are not in the argument table (`getBooleanArgument` returns null).
+  Use the `getBooleanArgument` overload that takes only the name
+- Declarations from compiled libraries have `symbol.fir.body == null`. They can be told apart with `symbol.origin.fromSource`
 
-### 宣言の生成
+### Declaration generation
 
-- `FirDeclarationGenerationExtension` の `generateFunctions` / `generateProperties` は STATUS 段階で呼ばれうる。
-  関数本体は読めない前提で設計する。型もまだ解決されていないかもしれないが、宣言の名前は読める
-- 対象の判定は `LookupPredicate` を `registerPredicates` で登録して、`session.predicateBasedProvider.matches` でする
-- 生成した宣言とユーザーの宣言が同じシグネチャでも、FIR は重複のエラーを出さない（JVM の `CONFLICTING_JVM_DECLARATIONS` が
-  object 全体に付くだけ）。aKord は、生成側がユーザーの宣言の名前だけ見て譲り、checker で専用の診断を出している
+- `generateFunctions` / `generateProperties` of `FirDeclarationGenerationExtension` can be called in the STATUS phase.
+  Design on the assumption that function bodies cannot be read. Types may not be resolved yet either, but declaration names can be read
+- Select targets by registering a `LookupPredicate` with `registerPredicates` and checking `session.predicateBasedProvider.matches`
+- If a generated declaration and a user declaration have the same signature, FIR reports no duplicate error (only the JVM's
+  `CONFLICTING_JVM_DECLARATIONS` on the whole object). aKord's generator looks at the names of user declarations and steps aside,
+  and a checker reports a dedicated diagnostic
 
-### aKord の中の約束
+### Conventions inside aKord
 
-- 規則の同一性は `CallableId`（クラス + 名前）
-- 診断を出すのは検査中の object 自身の規則（`isOwn`）だけ。他の object の規則を読み込むときは `SilentReporter` で診断を捨てる。
-  そっちの間違いは、その object の検査で報告される
+- A rule's identity is its `CallableId` (class + name)
+- Diagnostics are reported only for the rules of the object being checked (`isOwn`). When rules of other objects are loaded, their
+  diagnostics are dropped with `SilentReporter`; mistakes there are reported when that object is checked
 
 ## IR
 
-### 関数と呼び出し
+### Functions and calls
 
-- 生成した関数は `origin` が `GeneratedByPlugin(key)` になる。key で見分けて本体を入れる
-- runtime の関数やクラスは `pluginContext.finderForBuiltins().findFunctions(CallableId)` / `findClass(ClassId)` で引く。
-  `referenceFunctions` は非推奨（IC 非対応）
-- 呼び出しの引数は `arguments[i]` で、dispatch / extension receiver も 0 番目から数える（`matches(<this>, input)`）
-- 比較や足し算は `irBuiltIns.lessFunByOperandType[intClass]`、`intPlusSymbol` など。`&&` や `!` の専用ノードはなく、
-  FIR からも if 式（`WHEN`）として来るので、生成するコードも `irIfThenElse(boolean, a, b, false)` で組む
-- ジェネリックな関数（`nestedSingle<T>`）を呼ぶときは、`typeArguments` だけでなく呼び出し式の型も具体的な型にする
-  （`irCall(symbol, 型)`）。`T` のまま残ると IR の検証エラー（`references a type parameter`）になる
-- IR で足した関数は FIR からは見えないので、Kotlin のコードからは呼べない
+- Generated functions have `origin` `GeneratedByPlugin(key)`. Tell them apart by the key and fill in their bodies
+- Look up runtime functions and classes with `pluginContext.finderForBuiltins().findFunctions(CallableId)` / `findClass(ClassId)`.
+  `referenceFunctions` is deprecated (not IC-friendly)
+- Call arguments are `arguments[i]`, counting dispatch / extension receivers from index 0 (`matches(<this>, input)`)
+- Comparisons and additions use `irBuiltIns.lessFunByOperandType[intClass]`, `intPlusSymbol`, and so on. There are no dedicated nodes
+  for `&&` or `!`; they come from FIR as if expressions (`WHEN`) too, so generated code is built with `irIfThenElse(boolean, a, b, false)`
+- When calling a generic function (`nestedSingle<T>`), make the call expression's type concrete as well as the `typeArguments`
+  (`irCall(symbol, type)`). Leaving `T` causes an IR validation error (`references a type parameter`)
+- Functions added in IR are invisible to FIR, so Kotlin code cannot call them
 
-### 宣言を作る
+### Creating declarations
 
-- `createDispatchReceiverParameter()` は非推奨。`createDispatchReceiverParameterWithClassParent()` は作るだけなので
-  `parameters += ...` で自分で足す
-- ラムダを作るヘルパーはない。`buildFun`（origin `LOCAL_FUNCTION_FOR_LAMBDA`、名前 `SpecialNames.ANONYMOUS`、可視性 `LOCAL`、
-  親は囲む関数）と `IrFunctionExpressionImpl`（origin `LAMBDA`、型 `functionN(n).typeWith(引数..., 戻り値)`）で手で組む。
-  外側の関数の値をそのまま参照してよい（クロージャの変換は後段がやる）
-- IR だけでクラスを作る手順（`Match$Impl`）: `buildClass` → `parent` と `declarations.add` → `superTypes` →
-  `createThisReceiverParameter()` → `addField` / `addConstructor`（本体は `irDelegatingConstructorCall(Any の constructor)` と
-  `IrInstanceInitializerCallImpl`）→ プロパティは `addProperty` / `addGetter` に `overriddenSymbols` を設定 →
-  最後に `addFakeOverrides(IrTypeSystemContextImpl(irBuiltIns))`
-- アノテーションは `IrAnnotation`。`irAnnotation(constructorSymbol)` で作る（`irCallConstructor` ではない）
+- `createDispatchReceiverParameter()` is deprecated. `createDispatchReceiverParameterWithClassParent()` only creates the parameter,
+  so add it yourself with `parameters += ...`
+- There is no helper for lambdas. Build one by hand with `buildFun` (origin `LOCAL_FUNCTION_FOR_LAMBDA`, name `SpecialNames.ANONYMOUS`,
+  visibility `LOCAL`, parent = the enclosing function) and `IrFunctionExpressionImpl` (origin `LAMBDA`, type
+  `functionN(n).typeWith(parameters..., return type)`). Values of the outer function can be referenced directly (a later phase converts
+  closures)
+- Steps to create a class in IR only (`Match$Impl`): `buildClass` → `parent` and `declarations.add` → `superTypes` →
+  `createThisReceiverParameter()` → `addField` / `addConstructor` (body: `irDelegatingConstructorCall(Any's constructor)` and
+  `IrInstanceInitializerCallImpl`) → properties with `addProperty` / `addGetter`, setting `overriddenSymbols` →
+  finally `addFakeOverrides(IrTypeSystemContextImpl(irBuiltIns))`
+- Annotations are `IrAnnotation`, created with `irAnnotation(constructorSymbol)` (not `irCallConstructor`)
 
-### 別モジュールに見せる
+### Making things visible to other modules
 
-- IR で足したアノテーションは、`declaration.annotations += ...` だけだとクラスファイルには出るが、Kotlin のメタデータの
-  「アノテーションあり」のフラグが立たず、別モジュールの FIR が読まない。
-  `pluginContext.metadataDeclarationRegistrar.addMetadataVisibleAnnotationsToElement(...)` で登録する
-- 同じ registrar の `registerFunctionAsMetadataVisible` で、IR で足した関数をメタデータに載せられる。
-  載せた関数は、利用側では外部クラスのスタブ（`IR_EXTERNAL_DECLARATION_STUB`）のメンバーとして `functions` から引ける。
-  `@Deprecated(HIDDEN)` を付けても IR からは引ける
-- ライブラリから読んだ型と組み込みの型は、同じインスタンスとは限らない。シグネチャを比べるときはクラス名と null 許容で比べる
-- KMP の共有ソースセット（`commonMain` など）のメタデータ用 klib は FIR だけで作られ、IR が動かない。IR で足したアノテーションも関数も載らない。
-  FIR の段階で載せる口も塞がっている: `FirAdditionalMetadataProvider` はメタデータ用 klib の書き出し（`MetadataKlibInMemorySerializerPhase`）で
-  `null` が渡される。`FirMetadataSerializerPlugin` で proto に独自の extension は書けるが、読む側（`ClassDeserialization`）は
-  kotlinx.serialization の extension しか読まず、`FirDeserializationExtension` にも proto を受け取るフックがない。
-  共有ソースセットかどうかは `session.moduleData.platform.isMultiPlatform()`（ターゲットが複数）で分かる
+- An annotation added in IR with just `declaration.annotations += ...` appears in the class file, but the "has annotations" flag in
+  Kotlin metadata is not set, so FIR in other modules does not read it.
+  Register it with `pluginContext.metadataDeclarationRegistrar.addMetadataVisibleAnnotationsToElement(...)`
+- `registerFunctionAsMetadataVisible` on the same registrar puts a function added in IR into metadata.
+  On the consumer side, such a function can be found in `functions` as a member of the external class stub
+  (`IR_EXTERNAL_DECLARATION_STUB`). It can be found from IR even with `@Deprecated(HIDDEN)`
+- Types read from a library and built-in types are not necessarily the same instances. Compare signatures by class name and nullability
+- The metadata klib of a KMP shared source set (`commonMain` and so on) is produced by FIR alone; IR does not run. Neither annotations
+  nor functions added in IR end up in it. There is no way in at the FIR stage either: `FirAdditionalMetadataProvider` is passed as `null`
+  when the metadata klib is written (`MetadataKlibInMemorySerializerPhase`). `FirMetadataSerializerPlugin` can write a custom extension
+  into the proto, but the reading side (`ClassDeserialization`) reads only kotlinx.serialization's extension, and
+  `FirDeserializationExtension` has no hook that receives the proto.
+  Whether this is a shared source set can be told with `session.moduleData.platform.isMultiPlatform()` (more than one target)
 
-## テスト基盤
+## Test infrastructure
 
-- `// MODULE: lib` / `// MODULE: main(lib)` で複数モジュールのテストが書ける。診断テストでも box テストでも、依存先は
-  プラグインを通してコンパイル済みの扱いになる（本体が読めない）
-- テストに共通のソースを足すには `AdditionalSourceProvider` を `useAdditionalSourceProviders` で登録する
-- JUnit の既定の時間制限は Gradle の `systemProperty` で付けられる。CPU のループは割り込みに反応しないので、
-  `junit.jupiter.execution.timeout.thread.mode.default=SEPARATE_THREAD` が要る
+- `// MODULE: lib` / `// MODULE: main(lib)` writes multi-module tests. In both diagnostic and box tests, the dependency is treated as
+  already compiled with the plugin (its bodies cannot be read)
+- To add common sources to tests, register an `AdditionalSourceProvider` with `useAdditionalSourceProviders`
+- A default JUnit timeout can be set through Gradle's `systemProperty`. CPU loops do not respond to interrupts, so
+  `junit.jupiter.execution.timeout.thread.mode.default=SEPARATE_THREAD` is needed

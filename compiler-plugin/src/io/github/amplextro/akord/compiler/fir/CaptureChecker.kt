@@ -26,24 +26,25 @@ import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
 
 /**
- * `@Grammar` の中の `interface Match` を検査する。
+ * Checks `interface Match` inside a `@Grammar`.
  *
- * プロパティ名はその文法自身の規則名。型の要素は `String` か、別の文法の `Match`（入れ子）。
- * 形は `String` / `String?` / `List<String>` と同じ 3 通りで、規則のマッチする回数に対して狭ければエラー、広ければ警告。
+ * Property names are rule names of the grammar itself. The element type is `String` or another grammar's `Match` (nested).
+ * The shape is one of three, mirroring `String` / `String?` / `List<String>`. If it is narrower than the number of times the rule
+ * matches, it is an error; if wider, a warning.
  *
- * 入れ子（`val uri: Uri.Match`）にできるのは、本体がその文法の `@Start` を呼ぶだけの規則（`fun uri() = Uri.uri()`）。
- * 何を外に見せるかは、呼ばれる側の文法が自分の `Match` で決める。
+ * Only a rule whose body just calls that grammar's `@Start` (`fun uri() = Uri.uri()`) can be nested (`val uri: Uri.Match`).
+ * What to expose is decided by the called grammar through its own `Match`.
  */
 internal object CaptureChecker {
 
-    /** `Match` を宣言の形だけで検査し、キャプチャするプロパティと型を返す。`Match` がなければ空。 */
+    /** Checks `Match` by its declaration shape alone and returns the captured properties and types. Empty if there is no `Match`. */
     @OptIn(DirectDeclarationsAccess::class)
     context(context: CheckerContext, reporter: DiagnosticReporter)
     fun checkDeclaration(grammar: FirRegularClass, ruleNames: Set<Name>): List<Capture> {
         val match = grammar.declarations.filterIsInstance<FirRegularClass>().singleOrNull { it.name == MATCH_NAME }
             ?: return emptyList()
 
-        // 実装クラスはプラグインが生成するので、プロパティを並べただけの interface に限る
+        // The plugin generates the implementing class, so this is limited to an interface that only lists properties
         val problem = when {
             match.classKind != ClassKind.INTERFACE -> "Match must be an interface"
             match.typeParameters.isNotEmpty() -> "Match cannot have type parameters"
@@ -78,10 +79,11 @@ internal object CaptureChecker {
     }
 
     /**
-     * 文法の中身と照らし合わせる。書かれた型と回数、入れ子なら規則の本体が相手の `@Start` の呼び出しか。
+     * Checks against the grammar's contents: the written type against the match count, and for nested captures,
+     * whether the rule body is a call to the other grammar's `@Start`.
      *
-     * @param ruleIdOf プロパティ名 → 自分の規則
-     * @param bodyOf 規則 → 本体
+     * @param ruleIdOf property name -> own rule
+     * @param bodyOf rule -> body
      */
     context(context: CheckerContext, reporter: DiagnosticReporter)
     fun checkAgainstGrammar(
@@ -97,9 +99,10 @@ internal object CaptureChecker {
 
             val nested = capture.nestedGrammar
             if (nested != null && isFromLibrary(nested) && !hasExposedStartMatcher(nested) && !context.session.compilesSharedSourceSet) {
-                // ライブラリの文法の Match の実装はこちらで作るが、中身の記録はライブラリの判定関数が取る。
-                // 判定関数が見えない（古い aKord でコンパイルされた）なら取れない。インタプリタは記録を取らないので代わりにならない。
-                // 共有ソースセットでは判定関数がメタデータに載らないので、ターゲットごとのコンパイルに任せる
+                // The Match implementation for a library grammar is created here, but its records are taken by the library's
+                // matcher function. If the matcher function is not visible (compiled with an older aKord), they cannot be taken.
+                // The interpreter takes no records, so it cannot stand in.
+                // In a shared source set, matcher functions are not in the metadata, so this is left to the per-target compilation
                 reporter.reportOn(source, AkordErrors.NESTED_CAPTURE_FROM_LIBRARY, nested.shortClassName.asString())
                 continue
             }
@@ -125,7 +128,10 @@ internal object CaptureChecker {
         return !owner.origin.fromSource
     }
 
-    /** ライブラリの文法 [grammar] の `@Start` の判定関数（`規則名$match`）がメタデータに載っているか。`HIDDEN` でもシンボルは見える。 */
+    /**
+     * Whether the matcher function (`ruleName$match`) of the `@Start` of library grammar [grammar] is in the metadata.
+     * The symbol is visible even when `HIDDEN`.
+     */
     @OptIn(DirectDeclarationsAccess::class)
     context(context: CheckerContext)
     private fun hasExposedStartMatcher(grammar: ClassId): Boolean {
@@ -135,7 +141,7 @@ internal object CaptureChecker {
         return functions.any { it.name.asString() == "${start.name.asString()}\$match" }
     }
 
-    /** [body] が [grammar] の `@Start` の呼び出しそのものか。 */
+    /** Whether [body] is exactly a call to the `@Start` of [grammar]. */
     context(context: CheckerContext)
     private fun callsStartOf(body: RuleExpr?, grammar: ClassId): Boolean {
         val call = body as? RuleRef ?: return false
@@ -159,7 +165,7 @@ internal object CaptureChecker {
         return elementOf(type)?.let { Capture(property, kind, it) }
     }
 
-    /** `String` なら null、別の文法の `Match` ならその文法。それ以外は書けない型。 */
+    /** `Element(null)` for `String`, `Element(grammar)` for a `@Grammar`'s `Match`, null for any other type (not allowed). */
     context(context: CheckerContext)
     private fun elementOf(type: ConeKotlinType): Element? {
         val classId = type.classId ?: return null
@@ -173,7 +179,7 @@ internal object CaptureChecker {
     val MATCH_NAME: Name = Name.identifier("Match")
 }
 
-/** 型の要素。[grammar] が null なら `String`、そうでなければその文法の `Match`。 */
+/** Element of the type. `String` if [grammar] is null, otherwise that grammar's `Match`. */
 internal class Element(val grammar: ClassId?)
 
 internal class Capture(val property: FirProperty, val type: CaptureType, element: Element) {

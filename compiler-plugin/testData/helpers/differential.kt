@@ -1,12 +1,12 @@
-// 差分テストの共通部分。AbstractJvmDifferentialTest が各テストに追加のソースとして足す
+// Shared code for the differential tests. AbstractJvmDifferentialTest adds it to each test as an extra source
 
 /**
- * [alphabet] の文字を並べてできる長さ [maxLength] までのすべての文字列と [extra] について、
- * 生成コード [generated] とインタプリタ [interpreted] の結果が一致するかを見る。
+ * For every string of length up to [maxLength] made from the characters of [alphabet], and for [extra],
+ * checks whether the generated code [generated] and the interpreter [interpreted] give the same result.
  *
- * 一致したら null、食い違ったら最初に食い違った入力の説明を返す。
- * 全部受理（または全部拒否）だと比べた意味が薄いので、それも失敗にする。
- * [alphabet] には文法に出てくる文字と、どこにも出てこない文字を混ぜておく。
+ * Returns null if they agree, or a description of the first input where they disagree.
+ * Accepting everything (or rejecting everything) makes the comparison nearly meaningless, so that is also a failure.
+ * Put in [alphabet] both characters that appear in the grammar and characters that appear nowhere.
  */
 fun differential(
     name: String,
@@ -38,5 +38,5 @@ fun differential(
     return null
 }
 
-/** 差分の結果をまとめて `box()` の戻り値にする。 */
+/** Combines the differential results into the return value of `box()`. */
 fun allOk(vararg results: String?): String = results.filterNotNull().joinToString("\n").ifEmpty { "OK" }

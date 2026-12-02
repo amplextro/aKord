@@ -8,7 +8,7 @@ object Inner {
 
     fun part(): Rule = lit('p')
 
-    // 文法の中なら、入れ子の object や無名 object の中からでも呼べる
+    // Inside the grammar, rules can be called even from nested or anonymous objects
     object Helpers {
         fun helper(): Rule = part()
     }
@@ -20,16 +20,16 @@ object Inner {
 
 @Grammar
 object Outer {
-    // @Start は外から使えるが、それ以外の規則は使えない
+    // @Start can be used from outside, but other rules cannot
     @Start
     fun start(): Rule = Inner.start() + <!INACCESSIBLE_RULE!>Inner.part()<!>
 }
 
-// 文法の外の普通のコードからでも同じ
+// Same for ordinary code outside the grammar
 fun allowed(): Rule = Inner.start()
 fun forbidden(): Rule = <!INACCESSIBLE_RULE!>Inner.part()<!>
 
-// 関数参照でも同じ。参照を経由して呼べてしまうので
+// Same for function references, since the rule could otherwise be called through the reference, bypassing the call check
 val allowedReference = Inner::start
 val forbiddenReference = <!INACCESSIBLE_RULE!>Inner::part<!>
 
@@ -42,7 +42,7 @@ object Shared {
 
 @Grammar
 object UsesShared {
-    // @Ruleset の規則は Kotlin の可視性にそのまま従う（private はコンパイラ本体がエラーにする）
+    // @Ruleset rules simply follow Kotlin visibility (the compiler itself reports private ones)
     @Start
     fun start(): Rule = Shared.visible() + Shared.<!INVISIBLE_REFERENCE!>hidden<!>()
 }

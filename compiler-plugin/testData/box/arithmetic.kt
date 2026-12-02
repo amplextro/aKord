@@ -1,4 +1,4 @@
-// 規則同士が再帰する文法を、生成された matches で判定する
+// A grammar whose rules recurse into each other, matched by the generated matches
 import io.github.amplextro.akord.*
 
 @Grammar
@@ -8,7 +8,7 @@ object Arithmetic {
 
     fun term(): Rule = factor() + many((lit('*') or lit('/')) + factor())
 
-    // factor -> expr -> term -> factor と再帰している。書き換えがないとここでスタックオーバーフローする
+    // Recurses through factor -> expr -> term -> factor. Without the rewrite this overflows the stack here
     fun factor(): Rule = number() or lit('(') + expr() + lit(')')
 
     fun number(): Rule = some(charIn('0'..'9'))

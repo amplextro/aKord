@@ -11,7 +11,7 @@ object Identifier {
     fun letter(): Rule = charIn('a'..'z')
 }
 
-// 先読みは何も消費しないので、左再帰や無限ループの原因になる
+// Lookahead consumes nothing, so it can cause left recursion or infinite loops
 @Grammar
 object Stuck {
     @Start

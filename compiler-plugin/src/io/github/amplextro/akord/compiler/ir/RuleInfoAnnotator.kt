@@ -32,13 +32,13 @@ import org.jetbrains.kotlin.ir.util.parentAsClass
 import org.jetbrains.kotlin.name.CallableId
 
 /**
- * このモジュールの規則の関数に `@AkordRuleInfo(nullable, alwaysSucceeds)` を付ける。
+ * Adds `@AkordRuleInfo(nullable, alwaysSucceeds)` to the rule functions of this module.
  *
- * 別のモジュールからこの規則を使うとき、利用側のコンパイラには関数本体が見えない。利用側の解析に要る性質だけを、
- * アノテーションとしてクラスファイルに残しておく（利用側の FIR の `GrammarExtractor` が読む）。
+ * When another module uses these rules, the consumer's compiler cannot see the function bodies. Only the properties the consumer's
+ * analysis needs are kept in the class files as an annotation (read by `GrammarExtractor` in the consumer's FIR).
  *
- * 性質は FIR の checker と同じ `grammar/` の解析で求める。そのために IR の規則の本体を [RuleExpr] に読み直す。
- * `grammar/` を FIR に依存させていないので、IR からもそのまま使える。
+ * The properties are computed with the same `grammar/` analysis as the FIR checker. To do that, the IR rule bodies are
+ * read back into [RuleExpr]. `grammar/` does not depend on FIR, so IR can use it as is.
  */
 internal class RuleInfoAnnotator(private val context: IrPluginContext, private val ruleInfo: IrClassSymbol) {
 
@@ -57,13 +57,13 @@ internal class RuleInfoAnnotator(private val context: IrPluginContext, private v
                 arguments[0] = builder.irBoolean(analysis.isNullable(call))
                 arguments[1] = builder.irBoolean(analysis.alwaysSucceeds(call))
             }
-            // `rule.annotations` に足すだけだとクラスファイルには出るが、Kotlin のメタデータの「アノテーションあり」の
-            // フラグが立たず、利用側の FIR が読みにいかない。メタデータから見えるアノテーションとして登録する
+            // Just adding it to `rule.annotations` puts it in the class file, but the "has annotations" flag in the Kotlin metadata
+            // is not set, so the consumer's FIR does not read it. Register it as an annotation visible from the metadata
             context.metadataDeclarationRegistrar.addMetadataVisibleAnnotationsToElement(rule, annotation)
         }
     }
 
-    /** IR の呼び出し木 → [RuleExpr]。別モジュールの規則に出会ったら、その `@AkordRuleInfo` を [definitions] に足す。 */
+    /** IR call tree -> [RuleExpr]. When a rule from another module shows up, its `@AkordRuleInfo` is added to [definitions]. */
     private fun read(expr: IrExpression, definitions: MutableMap<CallableId, RuleDef>): RuleExpr {
         val call = expr as? IrCall ?: error("aKord: unexpected grammar expression: $expr")
         val callee = call.symbol.owner
@@ -96,7 +96,7 @@ internal class RuleInfoAnnotator(private val context: IrPluginContext, private v
         }
     }
 
-    /** 別モジュールの規則の `@AkordRuleInfo`。FIR が付いていることを確かめ済み。 */
+    /** The `@AkordRuleInfo` of a rule from another module. FIR has already checked that it is present. */
     private fun IrSimpleFunction.libraryRuleBody(): LibraryRuleBody {
         val annotation = getAnnotation(AkordNames.RULE_INFO.asSingleFqName())
             ?: error("aKord: library rule $name has no @AkordRuleInfo")

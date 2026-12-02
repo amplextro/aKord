@@ -8,9 +8,9 @@ import org.jetbrains.kotlin.gradle.plugin.KotlinCompilerPluginSupportPlugin
 import org.jetbrains.kotlin.gradle.plugin.SubpluginArtifact
 import org.jetbrains.kotlin.gradle.plugin.SubpluginOption
 
-@Suppress("unused") // Gradle がリフレクションで作る
+@Suppress("unused") // Gradle instantiates it via reflection
 class AkordGradlePlugin : KotlinCompilerPluginSupportPlugin {
-    // いまは利用者が設定できることがないので、設定のブロック（extension）は作らない。足すのは後からでも壊れない
+    // Nothing to configure yet, so no `akord { }` extension
     override fun apply(target: Project) {}
 
     override fun isApplicable(kotlinCompilation: KotlinCompilation<*>): Boolean = true
@@ -29,16 +29,16 @@ class AkordGradlePlugin : KotlinCompilerPluginSupportPlugin {
         val project = kotlinCompilation.target.project
 
         kotlinCompilation.defaultSourceSet.dependencies {
-            // 全部のコンパイルに runtime（アノテーションと DSL）を足す
+            // Add runtime (annotations and DSL) to every compilation
             implementation(ANNOTATIONS_LIBRARY_COORDINATES)
         }
 
         kotlinCompilation.compileTaskProvider.configure {
-            // Compose のコンパイラプラグインより先に動かす
+            // Run before the Compose compiler plugin
             it.compilerOptions.freeCompilerArgs.add("-Xcompiler-plugin-order=${BuildConfig.KOTLIN_PLUGIN_ID}>androidx.compose.compiler.plugins.kotlin")
         }
 
-        // いまはプラグインに渡すオプションがない
+        // There are no options to pass to the plugin yet
         return project.provider { emptyList() }
     }
 }

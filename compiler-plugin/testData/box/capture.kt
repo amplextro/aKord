@@ -1,4 +1,4 @@
-// matchEntire で、規則がマッチした部分を名前つきで取り出す
+// matchEntire extracts the parts that rules matched, by name
 import io.github.amplextro.akord.*
 
 @Ruleset
@@ -32,7 +32,7 @@ object SemVer {
     }
 }
 
-// 選択の前の選択肢が word まで進んでから失敗したら、その記録は巻き戻る。巻き戻らないと word が 2 回になる
+// If an earlier alternative of a choice gets as far as word and then fails, its records are rolled back. Otherwise word would appear twice
 @Grammar
 object Rollback {
     @Start
@@ -45,7 +45,7 @@ object Rollback {
     }
 }
 
-// 繰り返しの最後の 1 回が key まで進んでから失敗したら、その記録も巻き戻る
+// If the last iteration of a repetition gets as far as key and then fails, those records are rolled back too
 @Grammar
 object Keys {
     @Start
@@ -58,7 +58,7 @@ object Keys {
     }
 }
 
-// 再帰した規則は、入力の中の位置の順（外側が先）
+// Records of a recursive rule come in input-position order (outer first)
 @Grammar
 object Nest {
     @Start
@@ -69,7 +69,7 @@ object Nest {
     }
 }
 
-// 先読みの中のマッチはキャプチャしない。取ると scheme が 2 回になる
+// Matches inside a lookahead are not captured. Capturing them would make scheme appear twice
 @Grammar
 object Url {
     @Start

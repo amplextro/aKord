@@ -1,8 +1,8 @@
-// 覚えておかないと指数時間になる文法と、覚えた結果からキャプチャを積み直すこと
+// A grammar that takes exponential time without memoization, and pushing captures again from memoized results
 import io.github.amplextro.akord.*
 
-// 前の選択肢が expr を最後まで使ってから 'a' で失敗し、後ろの選択肢が同じ位置で expr をやり直す。
-// 覚えておかないと入れ子 1 段ごとに倍になり、200 段では終わらない
+// The first alternative uses expr to the end and then fails on 'a', and the second alternative redoes expr at the same position.
+// Without memoization the work doubles with each nesting level, and 200 levels never finish
 @Grammar
 object Nested {
     @Start
@@ -12,7 +12,7 @@ object Nested {
     fun expr(): Rule = lit('(') + expr() + lit(')') + lit('a') or lit('(') + expr() + lit(')') + lit('b') or lit('x')
 }
 
-// 文法全体を覚える。後ろの選択肢で item を覚えた結果が使われ、中の word の記録も積み直される
+// Memoizes the whole grammar. The second alternative uses the memoized result for item, and the word records inside are pushed again
 @Grammar(memoize = true)
 object Replay {
     @Start

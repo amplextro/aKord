@@ -1,4 +1,4 @@
-// 再帰する文法と、object をまたぐ参照
+// Recursive grammars and references across objects
 import io.github.amplextro.akord.*
 
 @Grammar

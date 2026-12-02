@@ -5,7 +5,7 @@ import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 
-/** runtime 側（io.github.amplextro.akord）の宣言の名前。 */
+/** Names of declarations on the runtime side (io.github.amplextro.akord). */
 internal object AkordNames {
     private val PACKAGE = FqName("io.github.amplextro.akord")
 
@@ -27,25 +27,28 @@ internal object AkordNames {
     val AHEAD = dsl("ahead")
     val NOT_AHEAD = dsl("notAhead")
 
-    /** 判定。`Rule.matches(input)` と、@Grammar の object に生やす `matches(input)` の両方の名前。 */
+    /** Matching. The name of both `Rule.matches(input)` and the `matches(input)` generated on @Grammar objects. */
     val MATCHES = dsl("matches")
 
-    /** IR が規則呼び出しを書き換える先の、遅延参照。 */
+    /** The lazy reference that IR rewrites rule calls into. */
     val RULE_REF = dsl("ruleRef")
 
-    /** 判定 1 回分の状態（キャプチャの記録とメモ）。生成した判定関数が受け渡す。 */
+    /** State for one matching run (capture records and memo). Generated matcher functions pass it along. */
     val MATCH_STATE = ClassId(PACKAGE, Name.identifier("MatchState"))
 
-    /** 規則の判定結果を覚える。`@Grammar(memoize = true)` / `@Ruleset(memoize = true)` は中の規則全部に付けたのと同じ。 */
+    /**
+     * Memoizes a rule's matching results.
+     * `@Grammar(memoize = true)` / `@Ruleset(memoize = true)` is the same as putting it on every rule inside.
+     */
     val MEMOIZE = ClassId(PACKAGE, Name.identifier("Memoize"))
 
-    /** 生成コード専用の API の印（RequiresOptIn）。 */
+    /** Marker for API meant only for generated code (RequiresOptIn). */
     val INTERNAL_API = ClassId(PACKAGE, Name.identifier("AkordInternalApi"))
 
-    /** ライブラリの規則の性質。ライブラリ側のコンパイル時に IR で付けて、利用側の FIR で読む。 */
+    /** Properties of a library rule. Added in IR when the library is compiled, and read in FIR on the consumer side. */
     val RULE_INFO = ClassId(PACKAGE, Name.identifier("AkordRuleInfo"))
 
-    /** ライブラリの規則をインタプリタで途中の位置から判定する。 */
+    /** Matches a library rule with the interpreter, starting from a position in the middle of the input. */
     val MATCH_AT = dsl("matchAt")
 
     private fun dsl(name: String) = CallableId(PACKAGE, Name.identifier(name))

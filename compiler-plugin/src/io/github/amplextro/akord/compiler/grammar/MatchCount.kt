@@ -1,19 +1,20 @@
 package io.github.amplextro.akord.compiler.grammar
 
 /**
- * 1 回の判定で、ある規則が何回マッチするかの範囲 `[min, max]`。
+ * The range `[min, max]` of how many times a rule matches in one matching run.
  *
- * キャプチャの型（`String` / `String?` / `List<String>`）を決めるには 0、1、2 以上の区別があれば足りるので、
- * 2 以上はすべて [MANY] にまとめる。値が有限個になるので、再帰する文法でも不動点の計算が必ず止まる。
+ * Deciding the capture type (`String` / `String?` / `List<String>`) only needs to distinguish 0, 1, and 2 or more,
+ * so everything 2 or more is folded into [MANY]. With finitely many values, the fixed-point computation always terminates,
+ * even for recursive grammars.
  */
 internal data class MatchCount(val min: Int, val max: Int) {
-    /** 続けてマッチする（`a + b`）。 */
+    /** Match one after the other (`a + b`). */
     operator fun plus(other: MatchCount) = MatchCount(saturate(min + other.min), saturate(max + other.max))
 
-    /** どちらか一方（`a or b`）。 */
+    /** Either one (`a or b`). */
     fun join(other: MatchCount) = MatchCount(minOf(min, other.min), maxOf(max, other.max))
 
-    /** 本体を [repeatMin]〜[repeatMax] 回（null なら上限なし）繰り返す。 */
+    /** Repeat the body [repeatMin] to [repeatMax] times (no upper bound if null). */
     fun repeated(repeatMin: Int, repeatMax: Int?) = MatchCount(
         saturate(min * repeatMin),
         when {
@@ -23,7 +24,7 @@ internal data class MatchCount(val min: Int, val max: Int) {
         },
     )
 
-    /** この回数を受け止められるいちばん狭い型。 */
+    /** The narrowest type that can hold this count. */
     val narrowestType: CaptureType
         get() = when {
             min == 1 && max == 1 -> CaptureType.SINGLE
@@ -37,7 +38,7 @@ internal data class MatchCount(val min: Int, val max: Int) {
         CaptureType.LIST -> true
     }
 
-    /** 診断メッセージ用。 */
+    /** For diagnostic messages. */
     fun describe(): String = when {
         max == 0 -> "0 times"
         min == 1 && max == 1 -> "exactly once"
@@ -56,13 +57,13 @@ internal data class MatchCount(val min: Int, val max: Int) {
     }
 }
 
-/** キャプチャのプロパティの型の形。要素は `String` か、入れ子にする文法の `Match`。 */
+/** Shape of a capture property's type. The element is `String` or the `Match` of a nested grammar. */
 internal enum class CaptureType {
     SINGLE,
     OPTIONAL,
     LIST;
 
-    /** 診断メッセージ用。[element] は `String` や `Uri.Match`。 */
+    /** For diagnostic messages. [element] is e.g. `String` or `Uri.Match`. */
     fun render(element: String): String = when (this) {
         SINGLE -> element
         OPTIONAL -> "$element?"

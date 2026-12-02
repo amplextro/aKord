@@ -6,32 +6,33 @@ import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 
 /**
- * IR 側の入口。
+ * Entry point on the IR side.
  *
- * - [RuleInfoAnnotator]: 規則に `@AkordRuleInfo` を付けて、別モジュールの解析に要る性質を残す
- * - [RuleMatcherGenerator]: 規則ごとに、直接判定する `$match` 関数を足す
- * - [MatchesBodyGenerator]: FIR で宣言だけ生やした `matches` に、`$match` を呼ぶ本体を入れる
- * - [MatchEntireGenerator]: 同じく `matchEntire` に本体を入れ、`Match` の実装クラスを足す
- * - [LazyRuleCallTransformer]: 規則の本体の中の規則呼び出しを遅延参照にして、`Rule` の値としても組み立てられるようにする
- *   （`VersionCode.code().matches(s)` のようにインタプリタで判定する経路）
+ * - [RuleInfoAnnotator]: adds `@AkordRuleInfo` to rules, keeping the properties needed to analyze them from another module
+ * - [RuleMatcherGenerator]: adds, for each rule, a `$match` function that matches the rule directly
+ * - [MatchesBodyGenerator]: fills in the body of the `matches` that FIR only declared, calling `$match`
+ * - [MatchEntireGenerator]: likewise fills in the body of `matchEntire`, and adds the `Match` implementation class
+ * - [LazyRuleCallTransformer]: turns rule calls inside rule bodies into lazy references, so rules can also be built as `Rule` values
+ *   (the path that matches with the interpreter, as in `VersionCode.code().matches(s)`)
  *
- * `$match` の生成は規則の本体を読むので、遅延参照への書き換えより先にやる。
+ * Generating `$match` reads rule bodies, so it runs before the rewrite into lazy references.
  */
 class AkordIrGenerationExtension : IrGenerationExtension {
     override fun generate(moduleFragment: IrModuleFragment, pluginContext: IrPluginContext) {
-        // runtime の関数。プラグインが動くのに必要なライブラリの宣言なので「builtins」の側から引く
+        // Functions from runtime. They are declarations of a library the plugin needs in order to work,
+        // so look them up on the "builtins" side
         val finder = pluginContext.finderForBuiltins()
-        // runtime が古くて見つからないときは、何もしない（FIR 側で規則を使っている時点で runtime は必ずある）
+        // If runtime is too old and they are not found, do nothing (if FIR saw rules in use, runtime is always there)
         val ruleRef = finder.findFunctions(AkordNames.RULE_REF).singleOrNull() ?: return
 
         val symbols = StateSymbols.find(pluginContext) ?: return
         val ruleInfo = finder.findClass(AkordNames.RULE_INFO) ?: return
         val matchAt = finder.findFunctions(AkordNames.MATCH_AT).singleOrNull() ?: return
 
-        // 別モジュールから使われたときのために、規則の性質を残す。規則の本体を読むので、書き換えより先にやる
+        // Keep the rules' properties for use from other modules. This reads rule bodies, so it runs before the rewrite
         RuleInfoAnnotator(pluginContext, ruleInfo).annotate(moduleFragment)
 
-        // キャプチャの一覧は、判定関数を作る前に集めておく（判定関数の中で記録するので）
+        // Collect the captures before generating the matcher functions (the matcher functions record them)
         val captures = CaptureTable()
         moduleFragment.allClasses().forEach(captures::register)
 

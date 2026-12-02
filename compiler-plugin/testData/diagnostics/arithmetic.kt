@@ -1,7 +1,7 @@
 // RUN_PIPELINE_TILL: FRONTEND
 import io.github.amplextro.akord.*
 
-// 何もエラーが出ないこと
+// No errors are reported
 @Grammar
 object Arithmetic {
     @Start

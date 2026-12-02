@@ -21,7 +21,7 @@ object Indirect {
 
 @Grammar
 object HiddenBehindNullable {
-    // sign() は空にマッチしうるので、後ろの expr() も「まだ何も消費していない位置」で呼ばれる
+    // sign() can match empty, so the following expr() is also called "at a position where nothing has been consumed yet"
     @Start
     fun expr(): Rule = sign() + <!LEFT_RECURSION!>expr()<!> + lit('!') or lit('0')
 
@@ -30,7 +30,7 @@ object HiddenBehindNullable {
 
 @Grammar
 object NotLeftRecursive {
-    // 括弧を消費してから戻ってくる再帰は問題ない
+    // Recursion that comes back after consuming a parenthesis is fine
     @Start
     fun expr(): Rule = lit('(') + expr() + lit(')') or lit('x')
 }

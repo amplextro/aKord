@@ -1,4 +1,4 @@
-// 覚えても、結果は覚えないインタプリタと一致する。キャプチャを記録する経路（matchEntire）も同じ
+// With memoization, results agree with the non-memoizing interpreter. The same holds on the path that records captures (matchEntire)
 import io.github.amplextro.akord.*
 
 @Grammar(memoize = true)

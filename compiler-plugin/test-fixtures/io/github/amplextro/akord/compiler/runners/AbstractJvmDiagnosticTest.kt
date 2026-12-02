@@ -18,16 +18,16 @@ open class AbstractJvmDiagnosticTest : AbstractFirPhasedDiagnosticTest(FirParser
 
     override fun configure(builder: TestConfigurationBuilder) = with(builder) {
         super.configure(builder)
-        // テストで使えるディレクティブの入れ物は org.jetbrains.kotlin.test.directives パッケージにある
-        // （ModuleStructureDirectives、LanguageSettingsDirectives、DiagnosticsDirectives、FirDiagnosticsDirectives、
-        // CodegenTestDirectives、JvmEnvironmentConfigurationDirectives など）
+        // The holders of directives usable in tests are in the org.jetbrains.kotlin.test.directives package
+        // (ModuleStructureDirectives, LanguageSettingsDirectives, DiagnosticsDirectives, FirDiagnosticsDirectives,
+        // CodegenTestDirectives, JvmEnvironmentConfigurationDirectives, and so on)
         defaultDirectives {
-            // 診断メッセージの全文を *.fir.diag.txt に書き出して、文面もテストで固定する
+            // Write the full text of diagnostic messages to *.fir.diag.txt, so tests pin the wording too
             +DiagnosticsDirectives.RENDER_DIAGNOSTICS_FULL_TEXT
             +FirDiagnosticsDirectives.DISABLE_GENERATED_FIR_TAGS
             +JvmEnvironmentConfigurationDirectives.FULL_JDK
 
-            +CodegenTestDirectives.IGNORE_DEXING // R8 をクラスパスから読み込まないようにする
+            +CodegenTestDirectives.IGNORE_DEXING // Do not load R8 from the classpath
         }
 
         configurePlugin()

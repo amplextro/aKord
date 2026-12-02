@@ -27,7 +27,7 @@ class MatchingTest {
 
     @Test
     fun matchesWholeInput() {
-        // 前方一致では成功しない
+        // A prefix match does not succeed
         (lit('a') + lit('b')).assertMatches("ab")
         (lit('a') + lit('b')).assertNotMatches("abc", "a")
     }
@@ -35,7 +35,7 @@ class MatchingTest {
     @Test
     fun orderedChoice() {
         (lit('a') or lit('b')).assertMatches("a", "b")
-        // 先に成功した "a" が採用され、"ab" は試されない。正規表現の | とはここが違う
+        // "a" succeeds first and is taken, so "ab" is never tried. This is where it differs from | in regular expressions
         (lit("a") or lit("ab")).assertNotMatches("ab")
         (lit("ab") or lit("a")).assertMatches("ab", "a")
     }
@@ -47,7 +47,7 @@ class MatchingTest {
         some(lit('a')).assertNotMatches("")
         opt(lit('a')).assertMatches("", "a")
         opt(lit('a')).assertNotMatches("aa")
-        // 繰り返しは貪欲で戻らないので、後ろの 'a' の分を残さない
+        // Repetition is greedy and does not give back, so it leaves nothing for the trailing 'a'
         (many(lit('a')) + lit('a')).assertNotMatches("a", "aaa")
     }
 
@@ -61,7 +61,7 @@ class MatchingTest {
         (digit * (0..1)).assertMatches("", "1")
     }
 
-    // プラグインを通さずに組み立てても、ありえない回数や範囲は作れない
+    // Impossible counts and ranges cannot be built even without the plugin
     @Test
     fun invalidArgumentsAreRejected() {
         assertFailsWith<IllegalArgumentException> { lit('a') * 0 }
@@ -70,7 +70,7 @@ class MatchingTest {
         assertFailsWith<IllegalArgumentException> { lit('a') * (-1..2) }
         assertFailsWith<IllegalArgumentException> { lit('a') * (0..0) }
         assertFailsWith<IllegalArgumentException> { charIn('9'..'0') }
-        // 境界はどれも作れる
+        // Every boundary value can be built
         lit('a') * 1
         lit('a') * (0..1)
         charIn('a'..'a')
@@ -83,14 +83,14 @@ class MatchingTest {
         val identifier = notAhead(keyword) + some(letter)
         identifier.assertMatches("x", "iffy", "elsewhere")
         identifier.assertNotMatches("if", "else")
-        // 先読みは何も消費しない
+        // Lookahead consumes nothing
         (ahead(lit("ab")) + lit("abc")).assertMatches("abc")
         (ahead(lit("ab")) + lit("abc")).assertNotMatches("ab")
     }
 
     @Test
     fun nullableRepetitionTerminates() {
-        // checker なら NULLABLE_REPETITION になる式。プラグインを通さずに組み立てても止まる
+        // The checker would report NULLABLE_REPETITION for these. They terminate even when built without the plugin
         many(opt(lit('a'))).assertMatches("", "aaa")
         some(many(lit('a'))).assertMatches("", "aaa")
         (many(eof()) + eof()).assertMatches("")
@@ -118,7 +118,7 @@ class MatchingTest {
         Parens.balanced().assertNotMatches("(", ")(", "(()")
     }
 
-    /** コンパイラプラグインが書き換えた後の形を手で書いたもの。 */
+    /** Hand-written form of what the compiler plugin's rewrite produces. */
     @OptIn(AkordInternalApi::class)
     private object Arithmetic {
         fun expr(): Rule = ruleRef("term") { term() } + many((lit('+') or lit('-')) + ruleRef("term") { term() })

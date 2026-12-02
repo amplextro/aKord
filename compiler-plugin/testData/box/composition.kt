@@ -1,4 +1,4 @@
-// @Ruleset の部品、他の文法の埋め込み、先読みによる絞り込みを組み合わせる
+// Combines @Ruleset parts, embedding of another grammar, and narrowing with lookahead
 import io.github.amplextro.akord.*
 
 @Ruleset
@@ -49,7 +49,7 @@ fun box(): String {
         ?: check("SemVer", SemVer::matches, listOf("1.2.3", "1.2.3-rc.1", "1.2.3+build.5", "1.2.3-a+b"), listOf("1.2.3-", "1.2.3+", "v1.2.3"))
         ?: check("Uri", Uri::matches, listOf("https://example.com", "mailto:a@b"), listOf("://x", "1http:x"))
         ?: check("HttpsUrl", HttpsUrl::matches, listOf("https://example.com"), listOf("http://example.com", "mailto:a@b"))
-        // @Ruleset の規則は Rule.matches で単体でも判定できる
+        // @Ruleset rules can also be matched on their own with Rule.matches
         ?: check("Chars.digit", { Chars.digit().matches(it) }, listOf("7"), listOf("a", "77"))
         ?: "OK"
 }
