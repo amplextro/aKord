@@ -6,7 +6,7 @@ kotlin = "2.4.20"
 junit = "4.13.2"
 
 # https://github.com/gmazzo/gradle-buildconfig-plugin
-buildconfig = "5.6.5"
+buildconfig = "6.1.2"
 
 node-gradle = "7.1.0"
 
