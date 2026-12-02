@@ -293,19 +293,9 @@ aKord is not released yet. Things that are known to be missing:
 
 ## Contributing
 
-How it works and why it is designed this way is described in [`docs/`](docs/):
-
-- [Architecture](docs/architecture.md): modules, what the FIR and IR parts do, the generated code, and tests
-- [Design decisions](docs/design.md): the decisions behind the spec, and the alternatives that were rejected
-- [Compiler API notes](docs/compiler-notes.md): pitfalls of the Kotlin 2.4.20 compiler plugin API found while building aKord
-
-```sh
-./gradlew build                        # build everything and run all tests
-./gradlew :akord-compiler-plugin:test  # plugin tests (diagnostics, box, differential)
-./gradlew :akord-runtime:jvmTest       # runtime tests (JVM)
-./gradlew :akord-runtime:allTests      # runtime tests on every target this host can run
-./gradlew :akord-runtime:updateKotlinAbi # after an intended change to the runtime's public API
-```
+Bug reports, ideas and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to build and test,
+and [`docs/`](docs/) for how aKord works and why it is designed this way.
+Please report security issues privately as described in [SECURITY.md](SECURITY.md).
 
 ## License
 

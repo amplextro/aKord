@@ -52,6 +52,7 @@ The name is `aKord`. The spelling follows the convention of each place: `akord` 
 - Keep `grammar/` independent of both FIR and IR (the same analysis is used from the FIR checkers and from IR)
 - When the runtime's public API (including `@AkordInternalApi`) changes, `checkKotlinAbi` (part of `build`) fails.
   If the change is intended, update `runtime/api/` with `updateKotlinAbi` and check the diff by eye
+- Add user-visible changes to `CHANGELOG.md` under `[Unreleased]`
 - Adding a diagnostic: definition and message in `AkordErrors.kt` → cases in `testData/diagnostics/` → the diagnostics table in the
   README (English and Japanese)
 

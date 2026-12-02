@@ -1,0 +1,25 @@
+name: Feature request
+description: Suggest a change to the DSL, diagnostics, generated code, or tooling.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Many alternatives have already been considered. Please check [Design decisions](https://github.com/amplextro/aKord/blob/master/docs/design.md) first.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What you want to do
+      description: The grammar or use case, and what is hard or impossible with aKord today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: How you would like it to look. Code examples help.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives and workarounds
+      description: Other ways you considered, and how you work around it now.

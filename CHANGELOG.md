@@ -1,0 +1,23 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- Grammars written as Kotlin functions in `@Grammar` / `@Ruleset` objects, with the DSL `lit`, `charIn`, `anyChar`, `eof`,
+  `+`, `or`, `many`, `some`, `opt`, `*` (repetition counts), `ahead` and `notAhead`
+- Compile-time diagnostics for grammar mistakes, such as left recursion, repetitions that can match empty,
+  unreachable rules and alternatives, empty character ranges, and calls to a grammar's internal rules
+- Generated matching code: `matches` on `@Grammar` objects, with a matcher function per rule
+- Captures through `interface Match` and `matchEntire`, including nesting another grammar's `Match`
+- Memoization with `@Memoize` and `memoize = true`
+- Rules from other modules (compiled libraries), analyzed through hidden annotations and matched by calling the library's
+  matcher functions directly
+- Kotlin Multiplatform support: JVM, JS, Wasm (`wasmJs`, `wasmWasi`) and Native
+  (`linuxX64`, `linuxArm64`, `mingwX64`, `macosArm64`, `iosArm64`, `iosSimulatorArm64`)
+- Gradle plugin `io.github.amplextro.akord`

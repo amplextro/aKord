@@ -282,19 +282,9 @@ aKord はまだリリースしていない。足りないと分かっている�
 
 ## コントリビュート
 
-仕組みと、なぜこう設計したかは [`docs/`](docs/) にある（英語）:
-
-- [アーキテクチャ](docs/architecture.md): モジュール、FIR と IR の役割、生成するコード、テスト
-- [設計判断](docs/design.md): 仕様の背景にある判断と、却下した案
-- [コンパイラ API のメモ](docs/compiler-notes.md): aKord を作る中で踏んだ、Kotlin 2.4.20 のコンパイラプラグイン API の注意点
-
-```sh
-./gradlew build                        # 全部ビルドして、全部のテストを回す
-./gradlew :akord-compiler-plugin:test  # プラグインのテスト（診断、box、差分）
-./gradlew :akord-runtime:jvmTest       # runtime のテスト（JVM）
-./gradlew :akord-runtime:allTests      # runtime のテスト（このマシンで動く全ターゲット）
-./gradlew :akord-runtime:updateKotlinAbi # runtime の公開 API を意図して変えたとき
-```
+バグ報告、要望、プルリクエストを歓迎する。ビルドとテストの方法は [CONTRIBUTING.md](CONTRIBUTING.md)（英語）、
+仕組みと設計の理由は [`docs/`](docs/)（英語）にある。
+セキュリティの問題は、[SECURITY.md](SECURITY.md) のとおり非公開で報告してほしい。
 
 ## ライセンス
 

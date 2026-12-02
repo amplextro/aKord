@@ -1,0 +1,55 @@
+name: Bug report
+description: Something does not work as described in the README.
+labels: [bug]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of bug
+      options:
+        - The compiler crashes or reports an internal error
+        - A diagnostic is wrong (reported for a correct grammar, or missing for a wrong one)
+        - Generated code matches the wrong input (differs from the interpreter or the README)
+        - Gradle plugin or build setup
+        - IDE
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: grammar
+    attributes:
+      label: Grammar
+      description: The smallest grammar that shows the problem.
+      render: kotlin
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behavior
+      description: For example, the input, what you expected, and what happened. Include the full error message or stack trace if there is one.
+    validations:
+      required: true
+  - type: input
+    id: akord-version
+    attributes:
+      label: aKord version
+    validations:
+      required: true
+  - type: input
+    id: kotlin-version
+    attributes:
+      label: Kotlin version
+      description: aKord supports Kotlin 2.4.20 only.
+    validations:
+      required: true
+  - type: input
+    id: targets
+    attributes:
+      label: Targets
+      description: For example, JVM, JS, wasmJs, linuxX64, iosArm64, or a KMP shared source set such as commonMain.
+  - type: textarea
+    id: environment
+    attributes:
+      label: Other environment
+      description: Gradle version, IDE and its version, OS, anything else that may matter.
