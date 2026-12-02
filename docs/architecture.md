@@ -219,6 +219,7 @@ CI (`.github/workflows/build.yml`) runs on Linux (ubuntu-latest) with JDK 21:
 - `build`: `./gradlew build --continue` on the primary Kotlin version (the plugin tests, the runtime tests, the ABI check)
 - `compiler-plugin (Kotlin …)`: the plugin tests on each of the other supported versions
 - `sample (Kotlin …)`: `publishToTestRepo` and the sample build, on the oldest and the primary version
+- `sample (…, Gradle 7.6.3, JDK 17)`: the sample on the oldest Gradle the Kotlin Gradle plugin supports, with the oldest Kotlin
 
 Runtime tests run on the targets that run on Linux (jvm, js, wasmJs, wasmWasi, linuxX64). mingwX64 and the Apple targets are only
 compiled. The runtime has only common code, so there is no macOS job for testing the Apple targets.

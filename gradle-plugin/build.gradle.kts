@@ -16,13 +16,23 @@ sourceSets {
     }
 }
 
-// The plugin runs in the user's build, next to the Kotlin Gradle plugin of the oldest supported version, so it uses only the API
-// and stdlib of that version
+// The plugin runs in the user's build, next to the Kotlin Gradle plugin of the oldest supported version, so it uses only the stdlib of
+// that version. The Kotlin DSL of older Gradle (7.6 embeds Kotlin 1.7) cannot read the metadata of newer Kotlin in the build script
+// classpath ("Protocol message contained an invalid tag"), so the language version is the lowest this compiler supports
 val oldestKotlin: String = providers.gradleProperty("akord.kotlinVersions").get().split(",").first().trim()
+
+// Java 8, like the Kotlin Gradle plugin: it runs in the user's build, on whatever JDK that build uses
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+}
+
 kotlin {
     coreLibrariesVersion = oldestKotlin
     compilerOptions {
-        apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.fromVersion(oldestKotlin.substringBeforeLast('.')))
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_1_8)
+        languageVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_0)
+        apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_0)
     }
 }
 

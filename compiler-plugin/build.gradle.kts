@@ -1,3 +1,4 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
 plugins {
@@ -142,10 +143,17 @@ tasks.test {
     systemProperty("junit.jupiter.execution.timeout.thread.mode.default", "SEPARATE_THREAD")
 }
 
+// Java 8, like the Kotlin compiler itself: the plugin runs in the Kotlin daemon, on whatever JDK the user's build uses
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+}
+
 kotlin {
     // The plugin runs inside the target compiler, with that compiler's stdlib
     coreLibrariesVersion = targetKotlin
     compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_1_8)
         apiVersion.set(KotlinVersion.fromVersion(targetKotlin.substringBeforeLast('.')))
         optIn.add("org.jetbrains.kotlin.compiler.plugin.ExperimentalCompilerApi")
         optIn.add("org.jetbrains.kotlin.ir.symbols.UnsafeDuringIrConstructionAPI")

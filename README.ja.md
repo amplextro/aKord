@@ -75,7 +75,8 @@ interface Match {
 aKord がまだ対応していないバージョンなら、Gradle プラグインがエラーでビルドを止める。自分の責任で試すとき（新しいパッチリリースなど）は、
 `gradle.properties` に `akord.kotlinVersionCheck=false` を書く。いちばん近い古いバージョン向けのコンパイラプラグインを使う。
 
-Kotlin/JVM と Kotlin Multiplatform で使える。runtime は JVM、JS、Wasm（`wasmJs`、`wasmWasi`）、
+Kotlin/JVM と Kotlin Multiplatform で使える。Gradle と JDK は、使う Kotlin が対応しているものならどれでもよい（Gradle 7.6.3 以降）。
+JVM の runtime は Java 8 以降で動く。runtime は JVM、JS、Wasm（`wasmJs`、`wasmWasi`）、
 Native（`linuxX64`、`linuxArm64`、`mingwX64`、`macosArm64`、`iosArm64`、`iosSimulatorArm64`）向けに公開する。
 
 ```kotlin

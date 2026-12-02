@@ -154,6 +154,11 @@ The runtime and the test classpath:
 - `coreLibrariesVersion` cannot lower the stdlib for JS / Wasm targets: the compiler rejects a stdlib klib whose ABI version differs from
   its own
 - The Kotlin Gradle plugin of 2.2.0 names the ABI check `checkLegacyAbi` and does not add it to `check`
+- Gradle 7.6 compiles build scripts with Kotlin 1.7. With the Gradle plugin compiled for language version 2.4 (`apiVersion` 2.2) in
+  the build script classpath, it failed with "Protocol message contained an invalid tag (zero)"; with language version 2.0 it works.
+  2.0 is also the lowest Kotlin 2.4 accepts (1.9 and earlier are rejected)
+- Without an explicit `jvmTarget`, Kotlin targets the JDK the build runs on (21 here), and the jars cannot be loaded on older JDKs.
+  Everything published sets Java 8, like Kotlin itself
 - Gradle seems to place a build included from a directory inside another build under that build (`project ':akord:akord-runtime'`),
   and the Kotlin/JS setup of the including build then looks for npm tasks in the outer build's root project. That is why `sample/`
   uses published artifacts from `build/test-repo` instead of `includeBuild("..")`

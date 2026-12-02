@@ -36,9 +36,13 @@ The decisions behind the spec, and the alternatives that were rejected. For usag
   and the runtime's stdlib dependency becomes the project's stdlib version. A runtime built with newer Kotlin (even with a lower
   `languageVersion`) breaks projects on older Kotlin, and for klib targets there is no option to build for an older compiler. So the
   runtime is a separate Gradle build (`runtime/`) whose Kotlin is the first of `akord.kotlinVersions`
-- **The Gradle plugin is built once, with the newest Kotlin but the API and stdlib of the oldest supported version.** It does not
-  depend on the compiler API. It cannot be built with the oldest Kotlin itself (recent Gradle bundles a newer Kotlin standard library),
-  and it runs next to the Kotlin Gradle plugin of whatever version the project uses
+- **The Gradle plugin is built once, with the newest Kotlin, language version 2.0 and the stdlib of the oldest supported version.** It
+  does not depend on the compiler API. It cannot be built with the oldest Kotlin itself (recent Gradle bundles a newer Kotlin standard
+  library), and it runs next to the Kotlin Gradle plugin of whatever version the project uses, on any Gradle that plugin supports
+  (7.6.3 and later). The Kotlin DSL of Gradle 7.6 cannot read class files written for a newer language version, and 2.0 is the lowest
+  the current compiler accepts
+- **All published jars target Java 8, like Kotlin itself** (the standard library, the compiler and the Kotlin Gradle plugin). The
+  runtime runs in users' applications, and the plugins run in users' builds on whatever JDK those use. The build itself runs on JDK 21
 - **Dumps are pinned for the primary Kotlin version only.** The format of FIR / IR dumps and of the full diagnostic text changes between
   Kotlin versions. The other versions run the same tests for behavior (box and differential tests) and the diagnostic markers
 - **One branch (`master`), released by tags.** A maintenance branch for an older release is created only when one needs a fix

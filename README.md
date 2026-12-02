@@ -78,7 +78,8 @@ compiler plugin is built for each Kotlin version, and the Gradle plugin picks th
 does not support yet, the Gradle plugin stops the build with an error. To try it anyway (such as a new patch release) at your own
 risk, set `akord.kotlinVersionCheck=false` in `gradle.properties`; the compiler plugin for the nearest older version is used.
 
-It works with Kotlin/JVM and Kotlin Multiplatform. The runtime is published for JVM, JS, Wasm (`wasmJs`, `wasmWasi`),
+It works with Kotlin/JVM and Kotlin Multiplatform, on any Gradle and JDK your Kotlin version supports (Gradle 7.6.3 and later);
+the JVM runtime needs Java 8 or later. The runtime is published for JVM, JS, Wasm (`wasmJs`, `wasmWasi`),
 and Native (`linuxX64`, `linuxArm64`, `mingwX64`, `macosArm64`, `iosArm64`, `iosSimulatorArm64`).
 
 ```kotlin
