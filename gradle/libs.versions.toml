@@ -8,6 +8,12 @@ junit = "4.13.2"
 # https://github.com/gmazzo/gradle-buildconfig-plugin
 buildconfig = "6.1.2"
 
+# https://github.com/vanniktech/gradle-maven-publish-plugin
+maven-publish = "0.37.0"
+
+# https://plugins.gradle.org/plugin/com.gradle.plugin-publish
+plugin-publish = "2.2.1"
+
 [libraries]
 kotlin-test-junit5 = { group = "org.jetbrains.kotlin", name = "kotlin-test-junit5", version.ref = "kotlin" }
 kotlin-gradle-plugin-api  = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-plugin-api", version.ref = "kotlin" }
@@ -17,6 +23,8 @@ junit = { module = "junit:junit", version.ref = "junit" }
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 buildconfig = { id = "com.github.gmazzo.buildconfig", version.ref = "buildconfig"}
+maven-publish = { id = "com.vanniktech.maven.publish", version.ref = "maven-publish" }
+plugin-publish = { id = "com.gradle.plugin-publish", version.ref = "plugin-publish" }
 
 gradle-java-test-fixtures = { id = "java-test-fixtures" }
 gradle-idea = { id = "idea" }

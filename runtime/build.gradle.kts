@@ -1,3 +1,5 @@
+import com.vanniktech.maven.publish.JavadocJar
+import com.vanniktech.maven.publish.KotlinMultiplatform
 import java.util.Properties
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
@@ -7,7 +9,7 @@ import org.jetbrains.kotlin.gradle.targets.js.yarn.YarnRootExtension
 
 plugins {
     kotlin("multiplatform")
-    `maven-publish`
+    id("com.vanniktech.maven.publish")
 }
 
 // The same group and version as the root build (version: akord.version in ../gradle.properties)
@@ -62,6 +64,19 @@ tasks.named("check") {
     dependsOn("checkLegacyAbi")
 }
 
+// Published to Maven Central by the release workflow (.github/workflows/release.yml), on macOS so that the Apple targets are included
+mavenPublishing {
+    configure(KotlinMultiplatform(javadocJar = JavadocJar.Empty(), sourcesJar = true))
+    publishToMavenCentral()
+    // Maven Central requires signatures. The key comes only in the release workflow, so local publishing (build/test-repo) is unsigned
+    if (providers.gradleProperty("signingInMemoryKey").isPresent) signAllPublications()
+    pom {
+        name.set("aKord runtime")
+        description.set("The annotations, the grammar DSL and the interpreter of aKord, PEG grammars as Kotlin functions checked at compile time.")
+        akordPom()
+    }
+}
+
 publishing {
     repositories {
         // A local repository (in the root build's build directory) for sample/, which uses the published artifacts the way users do
@@ -75,4 +90,29 @@ publishing {
 // serialize-javascript 6.x has known vulnerabilities (GHSA-5c6j-r48x-rmvq and others), so pin a fixed version
 plugins.withType<YarnPlugin> {
     the<YarnRootExtension>().resolution("serialize-javascript", "^7.1.3")
+}
+
+/** The POM fields shared by all published artifacts. compiler-plugin/build.gradle.kts has the same (it is in another build). */
+fun MavenPom.akordPom() {
+    url.set("https://github.com/amplextro/aKord")
+    inceptionYear.set("2026")
+    licenses {
+        license {
+            name.set("The Apache License, Version 2.0")
+            url.set("https://www.apache.org/licenses/LICENSE-2.0.txt")
+            distribution.set("repo")
+        }
+    }
+    developers {
+        developer {
+            id.set("amplextro")
+            name.set("amplextro")
+            url.set("https://github.com/amplextro")
+        }
+    }
+    scm {
+        url.set("https://github.com/amplextro/aKord")
+        connection.set("scm:git:https://github.com/amplextro/aKord.git")
+        developerConnection.set("scm:git:ssh://git@github.com/amplextro/aKord.git")
+    }
 }

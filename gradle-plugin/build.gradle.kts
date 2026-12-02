@@ -1,8 +1,11 @@
+import org.gradle.plugin.compatibility.compatibility
+
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.buildconfig)
     alias(libs.plugins.gradle.plugin)
-    `maven-publish`
+    // Published to the Gradle Plugin Portal by the release workflow (.github/workflows/release.yml)
+    alias(libs.plugins.plugin.publish)
 }
 
 sourceSets {
@@ -62,12 +65,23 @@ buildConfig {
 }
 
 gradlePlugin {
+    website.set("https://github.com/amplextro/aKord")
+    vcsUrl.set("https://github.com/amplextro/aKord.git")
     plugins {
         create("Akord") {
             id = rootProject.group.toString()
-            displayName = "Akord"
-            description = "Akord"
+            displayName = "aKord"
+            description = "Write PEG grammars as Kotlin functions, with mistakes found at compile time and generated matching code. " +
+                "Applies the aKord compiler plugin for the project's Kotlin version and adds the aKord runtime."
+            tags.set(listOf("kotlin", "compiler-plugin", "peg", "parser", "grammar", "kotlin-multiplatform"))
             implementationClass = "io.github.amplextro.akord.gradle.AkordGradlePlugin"
+            compatibility {
+                features {
+                    // Checked with sample/. Isolated projects could not be checked: the Kotlin Gradle plugin itself is not compatible yet
+                    configurationCache.set(true)
+                    isolatedProjects.set(false)
+                }
+            }
         }
     }
 }

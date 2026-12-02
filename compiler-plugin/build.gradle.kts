@@ -1,3 +1,5 @@
+import com.vanniktech.maven.publish.JavadocJar
+import com.vanniktech.maven.publish.KotlinJvm
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
@@ -6,7 +8,7 @@ plugins {
     alias(libs.plugins.buildconfig)
     alias(libs.plugins.gradle.java.test.fixtures)
     alias(libs.plugins.gradle.idea)
-    `maven-publish`
+    alias(libs.plugins.maven.publish)
 }
 
 val testDataDir = layout.projectDirectory.dir("testData")
@@ -191,12 +193,20 @@ fun Test.setLibraryProperty(propName: String, jarName: String) {
     systemProperty(propName, path)
 }
 
-publishing {
-    publications {
-        create<MavenPublication>("maven") {
-            from(components["java"])
-        }
+// Published to Maven Central by the release workflow (.github/workflows/release.yml), once per Kotlin version
+mavenPublishing {
+    configure(KotlinJvm(javadocJar = JavadocJar.Empty(), sourcesJar = true))
+    publishToMavenCentral()
+    // Maven Central requires signatures. The key comes only in the release workflow, so local publishing (build/test-repo) is unsigned
+    if (providers.gradleProperty("signingInMemoryKey").isPresent) signAllPublications()
+    pom {
+        name.set("aKord compiler plugin")
+        description.set("The aKord Kotlin compiler plugin for Kotlin $targetKotlin. Applied by the Gradle plugin io.github.amplextro.akord.")
+        akordPom()
     }
+}
+
+publishing {
     repositories {
         // A local repository for sample/, which uses the published artifacts the way users do
         maven(rootProject.layout.buildDirectory.dir("test-repo")) {
@@ -209,4 +219,30 @@ publishing {
 (components["java"] as AdhocComponentWithVariants).apply {
     withVariantsFromConfiguration(configurations["testFixturesApiElements"]) { skip() }
     withVariantsFromConfiguration(configurations["testFixturesRuntimeElements"]) { skip() }
+    configurations.findByName("testFixturesSourcesElements")?.let { withVariantsFromConfiguration(it) { skip() } }
+}
+
+/** The POM fields shared by all published artifacts. runtime/build.gradle.kts has the same (it is a separate build). */
+fun MavenPom.akordPom() {
+    url.set("https://github.com/amplextro/aKord")
+    inceptionYear.set("2026")
+    licenses {
+        license {
+            name.set("The Apache License, Version 2.0")
+            url.set("https://www.apache.org/licenses/LICENSE-2.0.txt")
+            distribution.set("repo")
+        }
+    }
+    developers {
+        developer {
+            id.set("amplextro")
+            name.set("amplextro")
+            url.set("https://github.com/amplextro")
+        }
+    }
+    scm {
+        url.set("https://github.com/amplextro/aKord")
+        connection.set("scm:git:https://github.com/amplextro/aKord.git")
+        developerConnection.set("scm:git:ssh://git@github.com/amplextro/aKord.git")
+    }
 }

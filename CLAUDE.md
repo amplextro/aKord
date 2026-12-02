@@ -20,6 +20,7 @@ The name is `aKord`. The spelling follows the convention of each place: `akord` 
 | `docs/architecture.md` | How it works: modules and files, the FIR and IR flow, generated code, source layout, kinds of tests and how to write them |
 | `docs/design.md` | Design decisions and rejected alternatives (imported below) |
 | `docs/compiler-notes.md` | Notes on the Kotlin compiler plugin API, the pitfalls hit so far, and what differs between Kotlin versions |
+| `RELEASING.md` | How a release is published (Maven Central, the Gradle Plugin Portal, the release workflow) |
 
 - When the spec changes, always update both `README.md` and `README.ja.md`. Keep the README for users; write how things work in
   `docs/architecture.md`

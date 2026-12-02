@@ -4,12 +4,16 @@
 pluginManagement {
     val rootProperties = java.util.Properties().apply { file("../gradle.properties").inputStream().use(::load) }
     val oldestKotlin = rootProperties.getProperty("akord.kotlinVersions").split(",").first().trim()
+    // Other plugin versions come from the root build's version catalog, so that they are kept in one place
+    val catalog = file("../gradle/libs.versions.toml").readText()
+    fun catalogVersion(name: String) = Regex("""(?m)^$name = "([^"]+)"""").find(catalog)!!.groupValues[1]
     repositories {
         mavenCentral()
         gradlePluginPortal()
     }
     plugins {
         kotlin("multiplatform") version oldestKotlin
+        id("com.vanniktech.maven.publish") version catalogVersion("maven-publish")
     }
 }
 
