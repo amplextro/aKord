@@ -3,7 +3,7 @@
 Write grammars. Kotlin keeps them in aKord.
 
 [![Build](https://github.com/amplextro/aKord/actions/workflows/build.yml/badge.svg)](https://github.com/amplextro/aKord/actions/workflows/build.yml)
-[![Kotlin](https://img.shields.io/badge/kotlin-2.4.20-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
+[![Kotlin](https://img.shields.io/badge/kotlin-2.4.21-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
 ![badge-jvm](https://img.shields.io/badge/platform-jvm-DB413D.svg?style=flat)
 ![badge-js](https://img.shields.io/badge/platform-js-F8DB5D.svg?style=flat)
 ![badge-wasm](https://img.shields.io/badge/platform-wasm-624FE8.svg?style=flat)
@@ -70,7 +70,7 @@ interface Match {
 > [!NOTE]
 > aKord はまだ公開していない。下の Gradle プラグインは、公開したときの使い方。
 
-対象の Kotlin は **2.4.20** だけ。コンパイラプラグインの API は安定していないので、プロジェクトの Kotlin が他のバージョンなら、
+対象の Kotlin は **2.4.21** だけ。コンパイラプラグインの API は安定していないので、プロジェクトの Kotlin が他のバージョンなら、
 Gradle プラグインがエラーでビルドを止める。自分の責任で他のバージョン（パッチリリースなど）を試すときは、
 `gradle.properties` に `akord.kotlinVersionCheck=false` を書く。
 
@@ -80,7 +80,7 @@ Native（`linuxX64`、`linuxArm64`、`mingwX64`、`macosArm64`、`iosArm64`、`i
 ```kotlin
 // build.gradle.kts
 plugins {
-    kotlin("jvm") version "2.4.20"
+    kotlin("jvm") version "2.4.21"
     id("io.github.amplextro.akord") version "0.9.0"
 }
 ```

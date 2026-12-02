@@ -1,14 +1,14 @@
 # Compiler API notes
 
-The confusing parts of the Kotlin compiler plugin API used in aKord, and the pitfalls hit so far. Target: **Kotlin 2.4.20**.
+The confusing parts of the Kotlin compiler plugin API used in aKord, and the pitfalls hit so far. Target: **Kotlin 2.4.21**.
 
 ## Check the API against the real thing
 
 The compiler plugin API is not stable and changes shape between versions. Do not write it from memory or from examples for other
 versions; check the real thing before using it.
 
-- Signatures: `javap -cp ~/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-compiler/2.4.20/*/kotlin-compiler-2.4.20.jar <class name>`
-- Examples: the `v2.4.20` tag of the JetBrains/kotlin repository. `plugins/plugin-sandbox/` has examples of checkers and declaration
+- Signatures: `javap -cp ~/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-compiler/2.4.21/*/kotlin-compiler-2.4.21.jar <class name>`
+- Examples: the `v2.4.21` tag of the JetBrains/kotlin repository. `plugins/plugin-sandbox/` has examples of checkers and declaration
   generation, and `docs/fir/fir-plugins.md` describes the constraints of each extension point
 
 ## FIR

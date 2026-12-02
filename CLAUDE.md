@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 # aKord
 
 A Kotlin compiler plugin (K2 / FIR and IR) that lets you write recursive PEG-style grammars as Kotlin functions, detects mistakes in
-them at compile time, and generates matching code. Targets **Kotlin 2.4.20** only.
+them at compile time, and generates matching code. Targets **Kotlin 2.4.21** only.
 
 The name is `aKord`. The spelling follows the convention of each place: `akord` for packages and project names (the package is
 `io.github.amplextro.akord`), `Akord…` for class names.
@@ -18,7 +18,7 @@ The name is `aKord`. The spelling follows the convention of each place: `akord` 
 | `README.ja.md` | Japanese version of the README |
 | `docs/architecture.md` | How it works: modules and files, the FIR and IR flow, generated code, source layout, kinds of tests and how to write them |
 | `docs/design.md` | Design decisions and rejected alternatives (imported below) |
-| `docs/compiler-notes.md` | Notes on the Kotlin 2.4.20 compiler plugin API, and the pitfalls hit so far |
+| `docs/compiler-notes.md` | Notes on the Kotlin 2.4.21 compiler plugin API, and the pitfalls hit so far |
 
 - When the spec changes, always update both `README.md` and `README.ja.md`. Keep the README for users; write how things work in
   `docs/architecture.md`

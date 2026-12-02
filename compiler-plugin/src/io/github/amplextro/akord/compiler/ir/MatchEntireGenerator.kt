@@ -218,7 +218,7 @@ internal class MatchEntireGenerator(
 
     /**
      * `{ s: Int, e: Int -> Uri.Match$Impl(this.input, this.state, s, e) }`.
-     * 2.4.20 has no helper for building lambdas, so it is built by hand.
+     * Kotlin 2.4 has no helper for building lambdas, so it is built by hand.
      */
     private fun IrBuilderWithScope.createLambda(
         parent: IrSimpleFunction,

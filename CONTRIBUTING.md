@@ -15,9 +15,9 @@ Thanks for your interest in aKord.
 
 - [Architecture](docs/architecture.md): modules, what the FIR and IR parts do, the generated code, and the tests
 - [Design decisions](docs/design.md): the decisions behind the spec, and the alternatives that were rejected
-- [Compiler API notes](docs/compiler-notes.md): pitfalls of the Kotlin 2.4.20 compiler plugin API found while building aKord
+- [Compiler API notes](docs/compiler-notes.md): pitfalls of the Kotlin 2.4.21 compiler plugin API found while building aKord
 
-aKord targets **Kotlin 2.4.20** only. The compiler plugin API is not stable, so check the APIs you use against the compiler jar
+aKord targets **Kotlin 2.4.21** only. The compiler plugin API is not stable, so check the APIs you use against the compiler jar
 (see [Compiler API notes](docs/compiler-notes.md)) rather than examples for other Kotlin versions.
 
 ## Building and testing
