@@ -5,6 +5,11 @@ Write grammars. Kotlin keeps them in aKord.
 [![Build](https://github.com/amplextro/aKord/actions/workflows/build.yml/badge.svg)](https://github.com/amplextro/aKord/actions/workflows/build.yml)
 [![Kotlin](https://img.shields.io/badge/kotlin-2.4.20-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
 ![badge-jvm](https://img.shields.io/badge/platform-jvm-DB413D.svg?style=flat)
+![badge-js](https://img.shields.io/badge/platform-js-F8DB5D.svg?style=flat)
+![badge-wasm](https://img.shields.io/badge/platform-wasm-624FE8.svg?style=flat)
+![badge-linux](https://img.shields.io/badge/platform-linux-2D3F6C.svg?style=flat)
+![badge-windows](https://img.shields.io/badge/platform-windows-4D76CD.svg?style=flat)
+![badge-apple](https://img.shields.io/badge/platform-macos%20%7C%20ios-111111.svg?style=flat)
 [![Version](https://img.shields.io/badge/version-unreleased-lightgrey)](#現状)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE.txt)
 
@@ -66,6 +71,9 @@ interface Match {
 > aKord はまだ公開していない。下の Gradle プラグインは、公開したときの使い方。
 
 対象の Kotlin は **2.4.20** だけ。コンパイラプラグインの API は安定していないので、他のバージョンではおそらく動かない。
+
+Kotlin/JVM と Kotlin Multiplatform で使える。runtime は JVM、JS、Wasm（`wasmJs`、`wasmWasi`）、
+Native（`linuxX64`、`linuxArm64`、`mingwX64`、`macosArm64`、`iosArm64`、`iosSimulatorArm64`）向けに公開する。
 
 ```kotlin
 // build.gradle.kts
@@ -269,8 +277,8 @@ K2 モードの IntelliJ IDEA は、IDE に同梱されたコンパイラプラ�
 
 aKord はまだリリースしていない。足りないと分かっているもの:
 
-- Maven Central と Gradle Plugin Portal への公開、実プロジェクトでの Gradle プラグインの確認
-- JS / Native ターゲット（いまは JVM のみ）
+- Maven Central と Gradle Plugin Portal への公開
+- コンパイラプラグイン自体のテストは JVM だけで動かしている。ほかのターゲットは、サンプルのプロジェクトのビルドとテストで確かめた
 
 ## コントリビュート
 
@@ -283,7 +291,8 @@ aKord はまだリリースしていない。足りないと分かっている�
 ```sh
 ./gradlew build                        # 全部ビルドして、全部のテストを回す
 ./gradlew :akord-compiler-plugin:test  # プラグインのテスト（診断、box、差分）
-./gradlew :akord-runtime:jvmTest       # runtime のテスト
+./gradlew :akord-runtime:jvmTest       # runtime のテスト（JVM）
+./gradlew :akord-runtime:allTests      # runtime のテスト（このマシンで動く全ターゲット）
 ```
 
 ## ライセンス

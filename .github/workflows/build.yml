@@ -9,7 +9,7 @@ env:
 
 jobs:
   build:
-    # いまは JVM だけなので Linux で足りる。Apple 向けのターゲットを足すときは、それに要るジョブだけ macOS で動かす
+    # runtime は共通のコードしかないので Linux で足りる（Apple 向けはコンパイルだけ。テストは動かない）
     runs-on: ubuntu-latest
 
     steps:

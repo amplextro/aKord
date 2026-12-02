@@ -5,6 +5,11 @@ Write grammars. Kotlin keeps them in aKord.
 [![Build](https://github.com/amplextro/aKord/actions/workflows/build.yml/badge.svg)](https://github.com/amplextro/aKord/actions/workflows/build.yml)
 [![Kotlin](https://img.shields.io/badge/kotlin-2.4.20-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
 ![badge-jvm](https://img.shields.io/badge/platform-jvm-DB413D.svg?style=flat)
+![badge-js](https://img.shields.io/badge/platform-js-F8DB5D.svg?style=flat)
+![badge-wasm](https://img.shields.io/badge/platform-wasm-624FE8.svg?style=flat)
+![badge-linux](https://img.shields.io/badge/platform-linux-2D3F6C.svg?style=flat)
+![badge-windows](https://img.shields.io/badge/platform-windows-4D76CD.svg?style=flat)
+![badge-apple](https://img.shields.io/badge/platform-macos%20%7C%20ios-111111.svg?style=flat)
 [![Version](https://img.shields.io/badge/version-unreleased-lightgrey)](#status)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE.txt)
 
@@ -70,6 +75,9 @@ interface Match {
 
 aKord targets **Kotlin 2.4.20** exactly. Compiler plugin APIs are not stable, so other Kotlin versions
 are unlikely to work.
+
+It works with Kotlin/JVM and Kotlin Multiplatform. The runtime is published for JVM, JS, Wasm (`wasmJs`, `wasmWasi`),
+and Native (`linuxX64`, `linuxArm64`, `mingwX64`, `macosArm64`, `iosArm64`, `iosSimulatorArm64`).
 
 ```kotlin
 // build.gradle.kts
@@ -280,8 +288,8 @@ inspection cannot see. Press Alt+Enter (Option+Enter on macOS) on the warning an
 
 aKord is not released yet. Things that are known to be missing:
 
-- Publishing to Maven Central and the Gradle Plugin Portal, and trying the Gradle plugin on real projects
-- JS and Native targets (JVM only for now)
+- Publishing to Maven Central and the Gradle Plugin Portal
+- The compiler plugin's own tests run on JVM only. Other targets have been checked by building and testing a sample project
 
 ## Contributing
 
@@ -294,7 +302,8 @@ How it works and why it is designed this way is described in [`docs/`](docs/) (i
 ```sh
 ./gradlew build                        # build everything and run all tests
 ./gradlew :akord-compiler-plugin:test  # plugin tests (diagnostics, box, differential)
-./gradlew :akord-runtime:jvmTest       # runtime tests
+./gradlew :akord-runtime:jvmTest       # runtime tests (JVM)
+./gradlew :akord-runtime:allTests      # runtime tests on every target this host can run
 ```
 
 ## License

@@ -52,7 +52,7 @@ gradle-plugin/                 Gradle から適用するためのプラグイン
 
 ふつうの Gradle の構成と違うところがある。
 
-- `runtime` は Kotlin Multiplatform で、いまは `jvm()` だけ。コードは `runtime/src/commonMain/kotlin/` に置く。
+- `runtime` は Kotlin Multiplatform（JVM、JS、Wasm、Native）。コードはすべて `runtime/src/commonMain/kotlin/` に置く。
   `explicitApi()` が有効なので、公開する宣言には `public` を明示する
 - `compiler-plugin` は `src/`（main）、`test-fixtures/`、`testData/`（テストのリソース）を直接ソースにしている。`src/main/kotlin` はない
 - テストクラスは `generateTests` タスク（`GenerateTests.kt` が `testData/` を走査）が `compileTestKotlin` の前に
@@ -141,7 +141,8 @@ IR で足したアノテーションは、`IrPluginContext.metadataDeclarationRe
 ./gradlew build                                         # 全部ビルドしてテスト
 ./gradlew :akord-compiler-plugin:test                   # プラグインのテスト（診断、box、差分）
 ./gradlew :akord-compiler-plugin:test --tests "*JvmDiagnosticTestGenerated.testLeftRecursion"
-./gradlew :akord-runtime:jvmTest                        # runtime のテスト
+./gradlew :akord-runtime:jvmTest                        # runtime のテスト（JVM）
+./gradlew :akord-runtime:allTests                       # runtime のテスト（このマシンで動く全ターゲット）
 ./gradlew :akord-compiler-plugin:test -PupdateTestData  # 期待値を実際の出力で上書き
 ```
 
@@ -170,6 +171,9 @@ IR で足したアノテーションは、`IrPluginContext.metadataDeclarationRe
   書き換えた回は失敗として報告されるので、もう一度普通に実行して通ることも確かめる
 - プラグインのテストには時間制限（既定 2 分、`-PtestTimeout=10s` で上書き）がある。生成コードのバグで終わらなくなっても
   失敗として返るよう、JUnit の設定で別スレッドで動かしている
+- KMP の共有ソースセット（`compileCommonMainKotlinMetadata`）は、プラグインのテスト基盤では再現できない。ここに関わる変更は、
+  KMP のプロジェクトをビルドして確かめる
 
 CI（`.github/workflows/build.yml`）は Linux（ubuntu-latest）+ JDK 21 で `./gradlew build --continue` を回す。
-いまは JVM だけなので Linux で足りる。Apple 向けのターゲットを足すときは、それに要るジョブだけ macOS で動かす。
+runtime のテストは Linux で動くターゲット（jvm、js、wasmJs、wasmWasi、linuxX64）で回る。mingwX64 と Apple 向けはコンパイルだけ。
+runtime は共通のコードしかないので、Apple 向けのテストのために macOS のジョブは置いていない。
