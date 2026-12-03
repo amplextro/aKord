@@ -1,9 +1,9 @@
 # Publishes a release when a tag v<version> is pushed. See docs/releasing.md.
 #
-# The jobs that publish use the `release` environment, which holds the secrets and requires approval. They wait twice: once for
-# Maven Central (the runtime and every compiler plugin), and once more for the Gradle Plugin Portal, so the Gradle plugin is published
-# only after everything it pulls in is. Maven Central deployments are released automatically: the approval is the last check, and a
-# release on Maven Central cannot be taken back.
+# The jobs that publish use the `release` environment, which holds the secrets and requires approval. They wait for Maven Central
+# first (the runtime and every compiler plugin), and then for the Gradle Plugin Portal, so the Gradle plugin is published only after
+# everything it pulls in is. Maven Central deployments are released automatically: the approval is the last check, and a release
+# on Maven Central cannot be taken back.
 name: release
 
 on:
@@ -16,9 +16,13 @@ permissions:
 
 env:
   GRADLE_OPTS: "-Dorg.gradle.jvmargs='-Xmx4g -XX:MaxMetaspaceSize=1g' -Dorg.gradle.daemon=false -Dkotlin.incremental=false"
-  # How long a job waits for its deployment to be published on Maven Central. The default of the publishing plugin is 15 minutes,
-  # and a job that gives up fails although its deployment goes on. Such a job cannot be re-run: the version is already taken
-  MAVEN_CENTRAL_TIMEOUT_SECONDS: 3600
+  # A Maven Central job ends only when its deployment is published. By default the publishing plugin stops waiting as soon as the
+  # deployment is validated, and the job would succeed while Maven Central is still publishing (or about to fail). The Gradle plugin
+  # must not go out before everything it pulls in can be downloaded
+  ORG_GRADLE_PROJECT_mavenCentralDeploymentValidation: PUBLISHED
+  # How long such a job waits. The default of the publishing plugin is 15 minutes, and a job that gives up fails although its
+  # deployment goes on. Such a job cannot be re-run: the version is already taken
+  ORG_GRADLE_PROJECT_SONATYPE_CLOSE_TIMEOUT_SECONDS: 3600
 
 jobs:
   prepare:
@@ -77,7 +81,6 @@ jobs:
           ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
           ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
           ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_KEY_PASSWORD }}
-          ORG_GRADLE_PROJECT_SONATYPE_CLOSE_TIMEOUT_SECONDS: ${{ env.MAVEN_CENTRAL_TIMEOUT_SECONDS }}
 
   runtime:
     name: runtime to Maven Central
@@ -100,7 +103,6 @@ jobs:
           ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
           ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
           ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_KEY_PASSWORD }}
-          ORG_GRADLE_PROJECT_SONATYPE_CLOSE_TIMEOUT_SECONDS: ${{ env.MAVEN_CENTRAL_TIMEOUT_SECONDS }}
 
   gradle-plugin:
     name: gradle-plugin to the Gradle Plugin Portal

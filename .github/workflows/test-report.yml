@@ -28,7 +28,9 @@ jobs:
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ github.token }}
 
-      - uses: mikepenz/action-junit-report@v6
+      # Pinned to a commit: this job has a token that can write checks, and the files it reads come from pull requests. A tag
+      # of a third-party action can be moved to other code; Dependabot updates the commit together with the version in the comment
+      - uses: mikepenz/action-junit-report@a16be3a69023e9bd7e748ede768b3282ea7b30ce # v6.7.1
         with:
           commit: ${{ github.event.workflow_run.head_sha }}
           report_paths: '**/TEST-*.xml'

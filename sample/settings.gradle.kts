@@ -11,7 +11,12 @@ pluginManagement {
         ?: rootProperties.getProperty("akord.kotlinVersions").split(",").last().trim()
 
     repositories {
-        maven(file("../build/test-repo"))
+        // aKord itself comes only from the local repository. Once a version is released, a missing local artifact would
+        // otherwise be found on Maven Central or the Plugin Portal, and the sample would pass against the release
+        exclusiveContent {
+            forRepository { maven(file("../build/test-repo")) }
+            filter { includeGroup("io.github.amplextro.akord") }
+        }
         mavenCentral()
         gradlePluginPortal()
     }
@@ -23,7 +28,10 @@ pluginManagement {
 
 dependencyResolutionManagement {
     repositories {
-        maven(file("../build/test-repo"))
+        exclusiveContent {
+            forRepository { maven(file("../build/test-repo")) }
+            filter { includeGroup("io.github.amplextro.akord") }
+        }
         mavenCentral()
     }
 }

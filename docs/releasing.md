@@ -8,7 +8,7 @@ Pushing a tag `v<version>` starts [the release workflow](../.github/workflows/re
 | `akord-compiler-plugin` | Maven Central | once per Kotlin version in `akord.kotlinVersions`, as `<Kotlin version>-<aKord version>` |
 | `akord-gradle-plugin` (`io.github.amplextro.akord`) | Gradle Plugin Portal | once |
 
-The publishing jobs use the `release` environment, so they wait for approval twice: first Maven Central, then the Plugin Portal.
+The publishing jobs use the `release` environment, so they wait for approval: first Maven Central, then the Plugin Portal.
 Maven Central deployments are released automatically once approved, and a release there cannot be taken back.
 
 Publishing needs the repository owner's accounts (Maven Central, a signing key, the Gradle Plugin Portal) and the `release`
@@ -21,7 +21,7 @@ environment with their secrets, which the owner has set up.
      taken from this section
    - `gradle.properties`: set `akord.version`
    - `README.md` and `README.ja.md`: the version badge, the version in the setup example, and the Status section. First
-     release only: remove the note that aKord is not published yet
+     release only: the note that aKord is not published yet stays for now (see below)
    - `COMPATIBILITY.md` and `COMPATIBILITY.ja.md`, when the release changes what is supported: first copy both files as they
      are to `docs/compatibility/<version of the newest row>.md` and `.ja.md` (fix the relative links in the copies) and link
      that row to them; then add a row to "aKord versions" and update the rest
@@ -35,17 +35,22 @@ environment with their secrets, which the owner has set up.
    ```
 
    The workflow fails early if the tag does not match `akord.version` or `CHANGELOG.md` has no section for it.
-4. Approve the Maven Central jobs. When they finish, the deployments appear as published on <https://central.sonatype.com>
-   (Deployments). They can take a while to show up on Maven Central itself.
-5. Approve the Plugin Portal job. The workflow creates the GitHub release once the plugin is visible on the Plugin Portal.
+4. Approve the Maven Central jobs. The compiler plugin jobs start four at a time: if the run waits for approval again before
+   all of them have started, approve again. Each job ends when its deployment is published, and the deployments are listed on
+   <https://central.sonatype.com> (Deployments).
+5. When every Maven Central job has succeeded, approve the Plugin Portal job. The workflow creates the GitHub release once the
+   plugin is visible on the Plugin Portal.
 
 The first version of a new plugin is reviewed by the Plugin Portal before it becomes visible, which can take days. The GitHub
 release job waits 15 minutes and then fails: re-run that job once the plugin is visible on <https://plugins.gradle.org>.
+Until then nobody can apply the plugin, so in the first release the note in `README.md` and `README.ja.md` that aKord is not
+published yet is removed in a commit of its own, after the plugin has become visible.
 
 If a Maven Central job fails, re-run only the failed jobs: each Kotlin version is a separate deployment, and versions already
 released cannot be published again.
 
 A Maven Central job waits up to an hour for its deployment to be published. If it times out, the deployment itself goes on: check it
 on <https://central.sonatype.com> (Deployments). Once it is published, re-running the job would fail (the version is taken), so
-publish what is left by hand from the tag, with the same credentials as the workflow: the Gradle plugin with
+publish what is left by hand from the tag, with the commands and the environment variables of the workflow: what is missing on
+Maven Central with the `publishAndReleaseToMavenCentral` task of its job (the runtime on macOS), the Gradle plugin with
 `./gradlew :akord-gradle-plugin:publishPlugins`, and the GitHub release with `gh release create`.

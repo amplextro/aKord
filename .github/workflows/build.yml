@@ -18,7 +18,7 @@ env:
 jobs:
   # Everything on the primary Kotlin version
   build:
-    # runtime has only common code, so Linux is enough (Apple targets are only compiled; their tests do not run)
+    # runtime has only common code, so its tests run on Linux only. Linux cannot build the Apple targets: see runtime-apple
     runs-on: ubuntu-latest
 
     steps:
@@ -38,6 +38,22 @@ jobs:
           name: test-results-primary
           path: '**/build/test-results/**/TEST-*.xml'
           retention-days: 1
+
+  # The Apple targets of the runtime can be built only on macOS, and the release workflow publishes the runtime from there. Without
+  # this job the first build of them on a runner would be the release itself, next to deployments that cannot be taken back.
+  # This does what the release does except for the upload: it builds every target and puts together every publication
+  runtime-apple:
+    name: runtime (every target, on macOS)
+    runs-on: macos-latest
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: 'zulu'
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+      - run: ./gradlew :akord-runtime:publishAllPublicationsToTestRepository
 
   # The other supported Kotlin versions, from akord.kotlinVersions in gradle.properties (the last one is the primary version)
   kotlin-versions:
