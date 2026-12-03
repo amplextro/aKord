@@ -41,6 +41,7 @@ You need JDK 21.
 ```
 
 Plugin tests are generated from the files under `compiler-plugin/testData/`, so adding a file there adds a test.
+A few unit tests written by hand are in `compiler-plugin/test/`.
 How to write each kind of test is described in [Architecture](docs/architecture.md#tests).
 
 ## Pull request checklist

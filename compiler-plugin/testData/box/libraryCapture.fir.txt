@@ -71,6 +71,60 @@ FILE: lib.kt
         public final fun matchEntire(input: R|kotlin/CharSequence|): R|lib/Query.Match?|
 
     }
+FILE: word.kt
+    package clash.a_b
+
+    @R|io/github/amplextro/akord/Grammar|() public final object Item : R|kotlin/Any| {
+        private constructor(): R|clash/a_b/Item| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|io/github/amplextro/akord/Start|() public final fun item(): R|io/github/amplextro/akord/Rule| {
+            ^item this@R|clash/a_b/Item|.R|clash/a_b/Item.word|()
+        }
+
+        public final fun word(): R|io/github/amplextro/akord/Rule| {
+            ^word R|io/github/amplextro/akord/some|(R|io/github/amplextro/akord/charIn|(Char(a).R|kotlin/Char.rangeTo|(Char(z))))
+        }
+
+        public abstract interface Match : R|kotlin/Any| {
+            public abstract val word: R|kotlin/String|
+                public get(): R|kotlin/String|
+
+        }
+
+        public final fun matches(input: R|kotlin/CharSequence|): R|kotlin/Boolean|
+
+        public final fun matchEntire(input: R|kotlin/CharSequence|): R|clash/a_b/Item.Match?|
+
+    }
+FILE: number.kt
+    package clash.a
+
+    @R|io/github/amplextro/akord/Grammar|() public final object b_Item : R|kotlin/Any| {
+        private constructor(): R|clash/a/b_Item| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|io/github/amplextro/akord/Start|() public final fun item(): R|io/github/amplextro/akord/Rule| {
+            ^item this@R|clash/a/b_Item|.R|clash/a/b_Item.number|()
+        }
+
+        public final fun number(): R|io/github/amplextro/akord/Rule| {
+            ^number R|io/github/amplextro/akord/some|(R|io/github/amplextro/akord/charIn|(Char(0).R|kotlin/Char.rangeTo|(Char(9))))
+        }
+
+        public abstract interface Match : R|kotlin/Any| {
+            public abstract val number: R|kotlin/String|
+                public get(): R|kotlin/String|
+
+        }
+
+        public final fun matches(input: R|kotlin/CharSequence|): R|kotlin/Boolean|
+
+        public final fun matchEntire(input: R|kotlin/CharSequence|): R|clash/a/b_Item.Match?|
+
+    }
 Module: main
 FILE: main.kt
     @R|io/github/amplextro/akord/Grammar|() public final object Request : R|kotlin/Any| {
@@ -111,6 +165,37 @@ FILE: main.kt
         public final fun matchEntire(input: R|kotlin/CharSequence|): R|Request.Match?|
 
     }
+    @R|io/github/amplextro/akord/Grammar|() public final object Both : R|kotlin/Any| {
+        private constructor(): R|Both| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|io/github/amplextro/akord/Start|() public final fun both(): R|io/github/amplextro/akord/Rule| {
+            ^both this@R|/Both|.R|/Both.word|().R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/lit|(Char(:))).R|io/github/amplextro/akord/plus|(this@R|/Both|.R|/Both.number|())
+        }
+
+        public final fun word(): R|io/github/amplextro/akord/Rule| {
+            ^word Q|clash/a_b/Item|.R|clash/a_b/Item.item|()
+        }
+
+        public final fun number(): R|io/github/amplextro/akord/Rule| {
+            ^number Q|clash/a/b_Item|.R|clash/a/b_Item.item|()
+        }
+
+        public abstract interface Match : R|kotlin/Any| {
+            public abstract val word: R|clash/a_b/Item.Match|
+                public get(): R|clash/a_b/Item.Match|
+
+            public abstract val number: R|clash/a/b_Item.Match|
+                public get(): R|clash/a/b_Item.Match|
+
+        }
+
+        public final fun matches(input: R|kotlin/CharSequence|): R|kotlin/Boolean|
+
+        public final fun matchEntire(input: R|kotlin/CharSequence|): R|Both.Match?|
+
+    }
     private final fun expect(name: R|kotlin/String|, actual: R|kotlin/Any?|, expected: R|kotlin/Any?|): R|kotlin/String?| {
         ^expect when () {
             ==(R|<local>/actual|, R|<local>/expected|) ->  {
@@ -134,7 +219,10 @@ FILE: main.kt
         ), R|kotlin/collections/listOf|<R|kotlin/String|>(vararg(String(1), String(), String(v2)))), R|/expect|(String(fragment), R|<local>/request|.R|/Request.Match.key|?.{ $subj$.R|kotlin/let|<R|lib/Param.Match|, R|kotlin/Pair<kotlin/String, kotlin/String>|>(<L> = let@fun <anonymous>(it: R|lib/Param.Match|): R|kotlin/Pair<kotlin/String, kotlin/String>| <inline=Inline, kind=EXACTLY_ONCE>  {
             ^ R|<local>/it|.R|lib/Param.Match.key|.R|kotlin/to|<R|kotlin/String|, R|kotlin/String|>(R|<local>/it|.R|lib/Param.Match.value|)
         }
-        ) }, String(k).R|kotlin/to|<R|kotlin/String|, R|kotlin/String|>(String(9))), R|/expect|(String(no query), Q|Request|.R|/Request.matchEntire|(String(/a))?.{ $subj$.R|/Request.Match.query| }, Null(null)), R|/expect|(String(library), Q|lib/Query|.R|lib/Query.matchEntire|(String(a=1))?.{ $subj$.R|lib/Query.Match.item| }?.{ $subj$.R|kotlin/collections/single|<R|lib/Param.Match|>() }?.{ $subj$.R|lib/Param.Match.key| }, String(a))))
+        ) }, String(k).R|kotlin/to|<R|kotlin/String|, R|kotlin/String|>(String(9))), R|/expect|(String(no query), Q|Request|.R|/Request.matchEntire|(String(/a))?.{ $subj$.R|/Request.Match.query| }, Null(null)), R|/expect|(String(library), Q|lib/Query|.R|lib/Query.matchEntire|(String(a=1))?.{ $subj$.R|lib/Query.Match.item| }?.{ $subj$.R|kotlin/collections/single|<R|lib/Param.Match|>() }?.{ $subj$.R|lib/Param.Match.key| }, String(a)), R|/expect|(String(same class name), Q|Both|.R|/Both.matchEntire|(String(ab:12))?.{ $subj$.R|kotlin/let|<R|Both.Match|, R|kotlin/Pair<kotlin/String, kotlin/String>|>(<L> = let@fun <anonymous>(it: R|Both.Match|): R|kotlin/Pair<kotlin/String, kotlin/String>| <inline=Inline, kind=EXACTLY_ONCE>  {
+            ^ R|<local>/it|.R|/Both.Match.word|.R|clash/a_b/Item.Match.word|.R|kotlin/to|<R|kotlin/String|, R|kotlin/String|>(R|<local>/it|.R|/Both.Match.number|.R|clash/a/b_Item.Match.number|)
+        }
+        ) }, String(ab).R|kotlin/to|<R|kotlin/String|, R|kotlin/String|>(String(12)))))
         ^box R|<local>/problems|.R|kotlin/collections/joinToString|<R|kotlin/String|>(String(
 )).R|kotlin/text/ifEmpty|<R|kotlin/String|, R|kotlin/String|>(<L> = ifEmpty@fun <anonymous>(): R|kotlin/String| <inline=Inline, kind=AT_MOST_ONCE>  {
             ^ String(OK)

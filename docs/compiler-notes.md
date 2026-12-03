@@ -97,6 +97,37 @@ versions; check the real thing before using it.
   `FirDeserializationExtension` has no hook that receives the proto.
   Whether this is a shared source set can be told with `session.moduleData.platform.isMultiPlatform()` (more than one target)
 
+### Incremental compilation
+
+- An incremental build compiles only the changed files and the files that depend on what changed. The other files of the same module
+  come as class files: in FIR their functions have no body (`symbol.fir.body == null`, the same as a library), and the IR module
+  fragment holds only the files being compiled. A check or a generator that assumes "everything in this module is here" is wrong only
+  in incremental builds, and the compiler test infrastructure never runs one. Try it with a real Gradle project: build, change one
+  file, build again, and compare with a clean build
+- The class files of a source file are deleted and written again only when that file is compiled. A class generated into a class of
+  file A because of something in file B disappears when A alone is compiled again
+- What a plugin computes from several files and writes into the class file of one of them goes out of date when the others change.
+  In a build that changes two files, the first compilation round checks the changed files against the old class files of the rest;
+  an error reported there stops the build before the rest is compiled again, so the same error comes back on every incremental
+  build until a clean one
+- An incremental build decides what to compile again from the Kotlin metadata: it finds the names of the members that changed, and
+  compiles the files that looked those names up. On JVM, annotations are in the metadata only with the language feature
+  `AnnotationsInMetadata` (`-Xannotations-in-metadata`; the default from language version 2.4, not from the 2.4.0 compiler: 2.4.21
+  with `languageVersion = 2.3` behaves like 2.3). Without it, a change in the arguments of an annotation on a function does not
+  make the callers of the function compile again, in the same module or in modules that depend on it. What counts is the flag on
+  the compilation whose annotation changes. Klibs always have annotations in the metadata (JS and Wasm notice the change on 2.2.0),
+  Native compiles everything again, and so does a change in a common source set of a multiplatform project (KT-62686).
+  The aKord Gradle plugin adds the flag for JVM compilations below language version 2.4
+- Things that old compilers do notice, tried with plain Kotlin on 2.2.0: a change in a parameter name of an overload with the same
+  name as the function the callers call. Not noticed: a change in another member (a function or a `const val` with another name)
+
+### Others
+
+- A `suspend` function that calls another one cannot be given a generated caller that does not suspend: the JVM backend fails with
+  "has no continuation". aKord rejects `suspend` rules in FIR
+- The compiler flag `-Xcompiler-plugin-order` exists from 2.3.0. Older compilers warn about a flag they do not know on every
+  compilation (a warning that `allWarningsAsErrors` does not turn into an error), so the Gradle plugin passes it only from 2.3.0
+
 ## Test infrastructure
 
 - `// MODULE: lib` / `// MODULE: main(lib)` writes multi-module tests. In both diagnostic and box tests, the dependency is treated as

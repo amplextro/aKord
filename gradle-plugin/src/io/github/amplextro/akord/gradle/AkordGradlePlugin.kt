@@ -7,6 +7,7 @@ import org.gradle.api.provider.Provider
 import org.jetbrains.kotlin.gradle.plugin.KotlinBasePlugin
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilerPluginSupportPlugin
+import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
 import org.jetbrains.kotlin.gradle.plugin.SubpluginArtifact
 import org.jetbrains.kotlin.gradle.plugin.SubpluginOption
 
@@ -14,6 +15,9 @@ import org.jetbrains.kotlin.gradle.plugin.SubpluginOption
 class AkordGradlePlugin : KotlinCompilerPluginSupportPlugin {
     /** The Kotlin version whose compiler plugin artifact is used. Set when the Kotlin plugin is applied to the project. */
     private var compilerPluginKotlinVersion: String? = null
+
+    /** The project's Kotlin version. Set when the Kotlin plugin is applied to the project. */
+    private var projectKotlinVersion: String? = null
 
     // Nothing to configure yet, so no `akord { }` extension
     override fun apply(target: Project) {
@@ -23,6 +27,7 @@ class AkordGradlePlugin : KotlinCompilerPluginSupportPlugin {
         // own risk, with the compiler plugin of the nearest older supported version
         val check = target.providers.gradleProperty(VERSION_CHECK_PROPERTY).orNull != "false"
         target.plugins.withType(KotlinBasePlugin::class.java).configureEach { kotlin ->
+            projectKotlinVersion = kotlin.pluginVersion
             compilerPluginKotlinVersion = selectKotlinVersion(kotlin.pluginVersion, check, target)
         }
     }
@@ -64,9 +69,29 @@ class AkordGradlePlugin : KotlinCompilerPluginSupportPlugin {
             implementation(ANNOTATIONS_LIBRARY_COORDINATES)
         }
 
-        kotlinCompilation.compileTaskProvider.configure {
-            // Run before the Compose compiler plugin
-            it.compilerOptions.freeCompilerArgs.add("-Xcompiler-plugin-order=${BuildConfig.KOTLIN_PLUGIN_ID}>androidx.compose.compiler.plugins.kotlin")
+        // Run before the Compose compiler plugin. Older compilers do not know the flag and would warn about it on every compilation
+        if (projectKotlinVersion?.let { compareVersions(it, PLUGIN_ORDER_SINCE) >= 0 } == true) {
+            kotlinCompilation.compileTaskProvider.configure {
+                it.compilerOptions.freeCompilerArgs.add("-Xcompiler-plugin-order=${BuildConfig.KOTLIN_PLUGIN_ID}>androidx.compose.compiler.plugins.kotlin")
+            }
+        }
+
+        // The properties of a rule are kept in an annotation (`@AkordRuleInfo`). An incremental build compiles the callers of a rule
+        // again only when it sees the rule change, and what it compares is the Kotlin metadata. On JVM, annotations are in the
+        // metadata only from language version 2.4 (before that, only in the bytecode), so an older compilation would not notice a
+        // change in a rule's properties and would leave errors in its callers unreported. Turn the same language feature on there
+        val projectVersion = projectKotlinVersion
+        val platform = kotlinCompilation.target.platformType
+        val optedOut = project.providers.gradleProperty(ANNOTATIONS_IN_METADATA_PROPERTY).orNull == "false"
+        if (projectVersion != null && !optedOut && (platform == KotlinPlatformType.jvm || platform == KotlinPlatformType.androidJvm)) {
+            kotlinCompilation.compileTaskProvider.configure { task ->
+                val options = task.compilerOptions
+                // Without an explicit language version, it is the one of the compiler. The enum constants are not compared
+                // directly: the Kotlin plugin of the project may be older than the newest constant
+                val needed = options.languageVersion.map { needsAnnotationsInMetadata(it.version) }
+                    .orElse(needsAnnotationsInMetadata(projectVersion))
+                options.freeCompilerArgs.addAll(needed.map { if (it) listOf(ANNOTATIONS_IN_METADATA_FLAG) else emptyList() })
+            }
         }
 
         // There are no options to pass to the plugin yet
@@ -75,6 +100,18 @@ class AkordGradlePlugin : KotlinCompilerPluginSupportPlugin {
 
     private companion object {
         const val VERSION_CHECK_PROPERTY = "akord.kotlinVersionCheck"
+
+        const val ANNOTATIONS_IN_METADATA_PROPERTY = "akord.annotationsInMetadata"
+        const val ANNOTATIONS_IN_METADATA_FLAG = "-Xannotations-in-metadata"
+
+        /** The first language version that writes annotations into the Kotlin metadata on JVM by default. */
+        const val ANNOTATIONS_IN_METADATA_SINCE = "2.4"
+
+        fun needsAnnotationsInMetadata(languageVersion: String): Boolean =
+            compareVersions(languageVersion, ANNOTATIONS_IN_METADATA_SINCE) < 0
+
+        /** The first Kotlin version whose compiler accepts `-Xcompiler-plugin-order`. */
+        const val PLUGIN_ORDER_SINCE = "2.3.0"
         val SUPPORTED_KOTLIN_VERSIONS: List<String> = BuildConfig.KOTLIN_VERSIONS.split(",")
 
         /**

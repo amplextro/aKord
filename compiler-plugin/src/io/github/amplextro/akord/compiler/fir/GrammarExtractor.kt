@@ -12,6 +12,7 @@ import io.github.amplextro.akord.compiler.grammar.RuleExpr
 import io.github.amplextro.akord.compiler.grammar.RuleRef
 import io.github.amplextro.akord.compiler.grammar.Sequence
 import io.github.amplextro.akord.compiler.grammar.SingleChar
+import io.github.amplextro.akord.compiler.grammar.decodeLeftCalls
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.diagnostics.DiagnosticContext
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
@@ -34,6 +35,7 @@ import org.jetbrains.kotlin.fir.expressions.unwrapArgument
 import org.jetbrains.kotlin.fir.references.FirResolvedErrorReference
 import org.jetbrains.kotlin.fir.references.FirResolvedNamedReference
 import org.jetbrains.kotlin.fir.references.toResolvedNamedFunctionSymbol
+import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
@@ -78,7 +80,7 @@ internal class GrammarExtractor(private val session: FirSession, private val own
     /** Rules of other objects found during conversion. Their bodies are read later. */
     private val foreignRules = LinkedHashMap<CallableId, FirNamedFunctionSymbol>()
 
-    /** Rules from another module found during conversion. Their bodies cannot be read, so only the `@AkordRuleInfo` properties are kept. */
+    /** Compiled rules found during conversion. Their bodies cannot be read, so only the `@AkordRuleInfo` properties are kept. */
     private val libraryRules = LinkedHashMap<CallableId, RuleDef>()
 
     /** If something cannot be read as the DSL, reports a diagnostic on the spot and returns null. */
@@ -122,6 +124,11 @@ internal class GrammarExtractor(private val session: FirSession, private val own
             reporter.reportOn(function.source, AkordErrors.INVALID_RULE_DECLARATION, "a rule cannot take parameters")
             return null
         }
+        if (function.status.isSuspend) {
+            // A rule body only builds a description of the grammar, and the generated code calls rules from places that cannot suspend
+            reporter.reportOn(function.source, AkordErrors.INVALID_RULE_DECLARATION, "a rule cannot be a suspend function")
+            return null
+        }
 
         // Both `fun expr() = e` and `fun expr() { return e }` become "a block with only return e" in FIR
         val returned = (function.body?.statements?.singleOrNull() as? FirReturnExpression)?.result
@@ -161,19 +168,21 @@ internal class GrammarExtractor(private val session: FirSession, private val own
                 // RuleAccessChecker decides whether this rule may be called from outside, so it is not a concern here
                 @OptIn(SymbolInternals::class)
                 if (symbol.fir.body == null) {
-                    // The body of a rule from a compiled library cannot be read. Use the properties the plugin attached
-                    // when the library was compiled. If they are missing (e.g. compiled without the plugin), it cannot be analyzed
+                    // The body of a compiled rule cannot be read: a rule of a library or, in an incremental build, a rule of
+                    // this module in a file that is not compiled again. Use the properties the plugin attached when the rule
+                    // was compiled. If they are missing (e.g. compiled without the plugin), it cannot be analyzed
                     val info = readRuleInfo(symbol, source) ?: when {
                         // The metadata klib of a shared source set does not go through IR, so the properties are missing
                         // even if the library went through aKord. The same source is checked again with the properties
                         // in the per-target compilation, so here we continue with values that avoid false positives
-                        session.compilesSharedSourceSet -> LibraryRuleBody(nullable = false, alwaysSucceeds = false, source)
+                        session.compilesSharedSourceSet ->
+                            LibraryRuleBody(nullable = false, alwaysSucceeds = false, leftCalls = emptyList(), source)
                         else -> {
                             reporter.reportOn(source, AkordErrors.RULE_FROM_LIBRARY)
                             return null
                         }
                     }
-                    libraryRules[symbol.callableId] = RuleDef(symbol.callableId, info, isOwn = false, source)
+                    addCompiledRule(symbol.callableId, info)
                     return RuleRef(symbol.callableId, source)
                 }
                 foreignRules[symbol.callableId] = symbol
@@ -259,7 +268,41 @@ internal class GrammarExtractor(private val session: FirSession, private val own
         val annotation = symbol.getAnnotationByClassId(AkordNames.RULE_INFO, session) ?: return null
         val nullable = annotation.booleanArgument(Name.identifier("nullable"), session) ?: return null
         val alwaysSucceeds = annotation.booleanArgument(Name.identifier("alwaysSucceeds"), session) ?: return null
-        return LibraryRuleBody(nullable, alwaysSucceeds, source)
+        val leftCalls = (annotation.argumentMapping.mapping[Name.identifier("leftCalls")] as? FirLiteralExpression)?.value as? String
+        return LibraryRuleBody(nullable, alwaysSucceeds, decodeLeftCalls(leftCalls.orEmpty()), source)
+    }
+
+    /**
+     * Puts a compiled rule into the model, together with the rules it can call before consuming input.
+     *
+     * In an incremental build the rules of this module in files that are not compiled again come compiled too, and unlike library
+     * rules they can call back into the rules being checked. Left recursion through them is found only if those calls are followed.
+     */
+    private fun addCompiledRule(id: CallableId, info: LibraryRuleBody) {
+        libraryRules[id] = RuleDef(id, info, isOwn = false, info.source)
+        val pending = ArrayDeque(info.leftCalls)
+        while (pending.isNotEmpty()) {
+            val called = pending.removeFirst()
+            // The rules of the object being checked are read from their source
+            if (called.classId == ownClass.symbol.classId || called in libraryRules || called in foreignRules) continue
+            // Not found: the info was written by an earlier compilation, and the rule may be gone by now
+            val symbol = findRule(called) ?: continue
+            @OptIn(SymbolInternals::class)
+            if (symbol.fir.body != null) {
+                foreignRules[called] = symbol
+            } else {
+                val calledInfo = readRuleInfo(symbol, info.source) ?: continue
+                libraryRules[called] = RuleDef(called, calledInfo, isOwn = false, info.source)
+                pending += calledInfo.leftCalls
+            }
+        }
+    }
+
+    @OptIn(DirectDeclarationsAccess::class)
+    private fun findRule(id: CallableId): FirNamedFunctionSymbol? {
+        val owner = id.classId?.let { session.symbolProvider.getClassLikeSymbolByClassId(it) } as? FirRegularClassSymbol ?: return null
+        return owner.declarationSymbols.filterIsInstance<FirNamedFunctionSymbol>()
+            .firstOrNull { it.name == id.callableName && it.returnsRule() && it.ruleContainer(session) != null }
     }
 
     /** Reads `'0'..'9'`. null unless both ends are char literals. */

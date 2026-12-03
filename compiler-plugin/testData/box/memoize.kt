@@ -27,6 +27,37 @@ object Replay {
     }
 }
 
+@Grammar
+object Pair {
+    @Start
+    fun pair(): Rule = key() + lit('=') + value()
+
+    fun key(): Rule = some(charIn('a'..'z'))
+    fun value(): Rule = many(charIn('a'..'z'))
+
+    interface Match {
+        val key: String
+        val value: String
+    }
+}
+
+// The second alternative pushes the record of mark before it uses the memoized result for pairs, so the records of pairs
+// land somewhere else than where they were memoized. Each entry must still find its own key and value
+@Grammar(memoize = true)
+object ReplayNested {
+    @Start
+    fun start(): Rule = pairs() + lit('!') or mark() + pairs() + lit('?')
+
+    fun mark(): Rule = ahead(Pair.pair())
+    fun pairs(): Rule = entry() + many(lit(',') + entry())
+    fun entry(): Rule = Pair.pair()
+
+    interface Match {
+        val mark: String?
+        val entry: List<Pair.Match>
+    }
+}
+
 private fun expect(name: String, actual: Any?, expected: Any?): String? =
     if (actual == expected) null else "$name: expected $expected but was $actual"
 
@@ -40,6 +71,9 @@ fun box(): String {
         expect("item", replay.item, "ab,cd"),
         expect("word", replay.word, listOf("ab", "cd")),
         expect("first alternative", Replay.matchEntire("ab!")?.word, listOf("ab")),
+        expect("nested", ReplayNested.matchEntire("a=,b=c?")?.entry?.map { it.key to it.value }, listOf("a" to "", "b" to "c")),
+        expect("nested mark", ReplayNested.matchEntire("a=,b=c?")?.mark, ""),
+        expect("nested first alternative", ReplayNested.matchEntire("a=b!")?.entry?.map { it.key to it.value }, listOf("a" to "b")),
     )
     return problems.joinToString("\n").ifEmpty { "OK" }
 }

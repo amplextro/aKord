@@ -37,9 +37,45 @@ object Query {
     }
 }
 
+// FILE: word.kt
+package clash.a_b
+
+import io.github.amplextro.akord.*
+
+@Grammar
+object Item {
+    @Start
+    fun item(): Rule = word()
+
+    fun word(): Rule = some(charIn('a'..'z'))
+
+    interface Match {
+        val word: String
+    }
+}
+
+// FILE: number.kt
+package clash.a
+
+import io.github.amplextro.akord.*
+
+@Grammar
+object b_Item {
+    @Start
+    fun item(): Rule = number()
+
+    fun number(): Rule = some(charIn('0'..'9'))
+
+    interface Match {
+        val number: String
+    }
+}
+
 // MODULE: main(lib)
 // FILE: main.kt
 import io.github.amplextro.akord.*
+import clash.a.b_Item
+import clash.a_b.Item
 import lib.Chars
 import lib.Param
 import lib.Query
@@ -61,6 +97,22 @@ object Request {
     }
 }
 
+// The implementation classes of the two library Match interfaces are named after the grammars with the dots replaced:
+// clash.a_b.Item and clash.a.b_Item both become clash_a_b_Item. They still have to be two classes
+@Grammar
+object Both {
+    @Start
+    fun both(): Rule = word() + lit(':') + number()
+
+    fun word(): Rule = Item.item()
+    fun number(): Rule = b_Item.item()
+
+    interface Match {
+        val word: Item.Match
+        val number: b_Item.Match
+    }
+}
+
 private fun expect(name: String, actual: Any?, expected: Any?): String? =
     if (actual == expected) null else "$name: expected $expected but was $actual"
 
@@ -75,6 +127,7 @@ fun box(): String {
         expect("no query", Request.matchEntire("/a")?.query, null),
         // matchEntire of the library grammar itself still works as before
         expect("library", Query.matchEntire("a=1")?.item?.single()?.key, "a"),
+        expect("same class name", Both.matchEntire("ab:12")?.let { it.word.word to it.number.number }, "ab" to "12"),
     )
     return problems.joinToString("\n").ifEmpty { "OK" }
 }

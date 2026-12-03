@@ -130,7 +130,10 @@ internal object AkordErrors : CompatDiagnosticsContainer() {
                 TO_STRING,
                 TO_STRING,
             )
-            put(RULE_FROM_LIBRARY, "Rules from compiled libraries are not supported yet.")
+            put(
+                RULE_FROM_LIBRARY,
+                "This rule comes from a library that was not compiled with the aKord compiler plugin, so it cannot be analyzed.",
+            )
             put(LEFT_RECURSION, "Left recursion: {0}. This call is reached without consuming any input.", TO_STRING)
             put(
                 NULLABLE_REPETITION,

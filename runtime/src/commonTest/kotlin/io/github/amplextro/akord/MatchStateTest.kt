@@ -9,81 +9,113 @@ import kotlin.test.assertNull
 class MatchStateTest {
     private val input = "abcdef"
 
+    /** Pushes a record with nothing inside it, the way a rule that calls no capturing rule does. */
+    private fun MatchState.leaf(key: String, start: Int, end: Int) = record(key, start, end, mark())
+
     @Test
     fun recordsAndReads() {
         val log = MatchState(recording = true)
-        log.record("r1", 0, 2)
-        log.record("r2", 2, 3)
-        assertEquals("ab", log.single("r1", input, 0, input.length))
-        assertEquals("c", log.optional("r2", input, 0, input.length))
-        assertNull(log.optional("r3", input, 0, input.length))
-        assertEquals(emptyList(), log.all("r3", input, 0, input.length))
+        log.leaf("r1", 0, 2)
+        log.leaf("r2", 2, 3)
+        assertEquals("ab", log.single("r1", input, 0, log.mark()))
+        assertEquals("c", log.optional("r2", input, 0, log.mark()))
+        assertNull(log.optional("r3", input, 0, log.mark()))
+        assertEquals(emptyList(), log.all("r3", input, 0, log.mark()))
     }
 
     @Test
     fun truncateRollsBack() {
         val log = MatchState(recording = true)
-        log.record("r1", 0, 1)
+        log.leaf("r1", 0, 1)
         val mark = log.mark()
-        log.record("r1", 1, 2)
-        log.record("r1", 2, 3)
+        log.leaf("r1", 1, 2)
+        log.leaf("r1", 2, 3)
         log.reset(mark)
-        assertEquals(listOf("a"), log.all("r1", input, 0, input.length))
+        assertEquals(listOf("a"), log.all("r1", input, 0, log.mark()))
     }
 
     // A recursive rule records the inner match first, but reads come in input order (outer first)
     @Test
     fun allIsInInputOrder() {
         val log = MatchState(recording = true)
-        log.record("r1", 4, 5)
-        log.record("r1", 1, 3)
-        log.record("r1", 0, 4)
-        assertEquals(listOf("abcd", "bc", "e"), log.all("r1", input, 0, input.length))
+        val outer = log.mark()
+        log.leaf("r1", 1, 3)
+        log.record("r1", 0, 4, outer)
+        log.leaf("r1", 4, 5)
+        assertEquals(listOf("abcd", "bc", "e"), log.all("r1", input, 0, log.mark()))
+    }
+
+    // Matches of length 0 share their position with their neighbors, so positions cannot order them
+    @Test
+    fun emptyMatchesKeepTheirOrder() {
+        val log = MatchState(recording = true)
+        val outer = log.mark()
+        log.leaf("r1", 0, 0)
+        log.record("r1", 0, 2, outer)
+        log.leaf("r1", 2, 2)
+        log.leaf("r1", 2, 5)
+        assertEquals(listOf("ab", "", "", "cde"), log.all("r1", input, 0, log.mark()))
     }
 
     @Test
     fun growsBeyondInitialCapacity() {
         val log = MatchState(recording = true)
-        repeat(100) { log.record("r1", 0, 1) }
-        assertEquals(100, log.all("r1", input, 0, input.length).size)
+        repeat(100) { log.leaf("r1", 0, 1) }
+        assertEquals(100, log.all("r1", input, 0, log.mark()).size)
+        assertEquals((0 until 100).toList(), log.nestedAll("r1", 0, log.mark()) { _, to -> to })
     }
 
     @Test
     fun singleRequiresExactlyOne() {
         val log = MatchState(recording = true)
-        assertFailsWith<IllegalStateException> { log.single("r1", input, 0, input.length) }
-        log.record("r1", 0, 1)
-        log.record("r1", 1, 2)
-        assertFailsWith<IllegalStateException> { log.single("r1", input, 0, input.length) }
+        assertFailsWith<IllegalStateException> { log.single("r1", input, 0, log.mark()) }
+        log.leaf("r1", 0, 1)
+        log.leaf("r1", 1, 2)
+        assertFailsWith<IllegalStateException> { log.single("r1", input, 0, log.mark()) }
     }
 
-    // A nested Match looks only at the records within the range that its rule matched
+    // A nested Match looks only at the records pushed inside the match of its rule
     @Test
-    fun readsOnlyWithinRange() {
+    fun nestedReadsOnlyWhatIsInside() {
         val log = MatchState(recording = true)
-        log.record("r1", 0, 2)
-        log.record("r1", 3, 5)
-        log.record("r2", 3, 6)
-        log.record("r2", 0, 6)
-        assertEquals(listOf("de"), log.all("r1", input, 3, 6))
-        assertEquals(listOf("def"), log.nestedAll("r2", 1, 6) { from, to -> input.substring(from, to) })
-        assertEquals("ab", log.single("r1", input, 0, 3))
+        val first = log.mark()
+        log.leaf("r1", 0, 2)
+        log.record("r2", 0, 3, first)
+        val second = log.mark()
+        log.leaf("r1", 3, 5)
+        log.record("r2", 3, 6, second)
+        val inside = log.nestedAll("r2", 0, log.mark()) { from, to -> log.all("r1", input, from, to) }
+        assertEquals(listOf(listOf("ab"), listOf("de")), inside)
+    }
+
+    // The second match is empty and starts where the first ends. Read by position, it would be inside both
+    @Test
+    fun emptyMatchBelongsToOneNestedMatch() {
+        val log = MatchState(recording = true)
+        val first = log.mark()
+        log.leaf("r1", 0, 1)
+        log.record("r2", 0, 2, first)
+        val second = log.mark()
+        log.leaf("r1", 2, 2)
+        log.record("r2", 2, 3, second)
+        val inside = log.nestedAll("r2", 0, log.mark()) { from, to -> log.single("r1", input, from, to) }
+        assertEquals(listOf("a", ""), inside)
     }
 
     @Test
-    fun nestedCreatesPerSpan() {
+    fun nestedOptionalAndSingle() {
         val log = MatchState(recording = true)
-        log.record("r1", 2, 4)
-        log.record("r1", 0, 1)
-        assertEquals(listOf(0..1, 2..4), log.nestedAll("r1", 0, 6) { from, to -> from..to })
-        assertEquals(2..4, log.nestedSingle("r1", 2, 6) { from, to -> from..to })
-        assertNull(log.nestedOptional("r2", 0, 6) { from, to -> from..to })
+        log.leaf("r1", 2, 4)
+        assertEquals(0 to 0, log.nestedSingle("r1", 0, log.mark()) { from, to -> from to to })
+        assertNull(log.nestedOptional("r2", 0, log.mark()) { from, to -> from to to })
+        log.leaf("r1", 4, 5)
+        assertFailsWith<IllegalStateException> { log.nestedOptional("r1", 0, log.mark()) { from, to -> from to to } }
     }
 
     @Test
     fun notRecordingKeepsNothing() {
         val state = MatchState(recording = false)
-        state.record("r1", 0, 1)
+        state.leaf("r1", 0, 1)
         assertEquals(0, state.mark())
     }
 
@@ -93,13 +125,29 @@ class MatchStateTest {
         val state = MatchState(recording = true)
         assertEquals(NOT_MEMOIZED, state.recall("r1", 0))
         val mark = state.mark()
-        state.record("r2", 0, 1)
-        state.record("r1", 0, 2)
+        state.leaf("r2", 0, 1)
+        state.record("r1", 0, 2, mark)
         state.memoize("r1", 0, 2, mark)
         state.reset(mark)
         assertEquals(2, state.recall("r1", 0))
-        assertEquals(listOf("a"), state.all("r2", input, 0, input.length))
-        assertEquals("ab", state.single("r1", input, 0, input.length))
+        assertEquals(listOf("a"), state.all("r2", input, 0, state.mark()))
+        assertEquals("ab", state.single("r1", input, 0, state.mark()))
+    }
+
+    // The records land at another index when pushed again, and still know which records are inside them
+    @Test
+    fun recallKeepsWhatIsInside() {
+        val state = MatchState(recording = true)
+        val mark = state.mark()
+        state.leaf("r2", 0, 1)
+        state.record("r1", 0, 2, mark)
+        state.memoize("r1", 0, 2, mark)
+        state.reset(mark)
+        state.leaf("r2", 4, 5)
+        state.leaf("r3", 5, 6)
+        assertEquals(2, state.recall("r1", 0))
+        val inside = state.nestedSingle("r1", 0, state.mark()) { from, to -> state.all("r2", input, from, to) }
+        assertEquals(listOf("a"), inside)
     }
 
     @Test

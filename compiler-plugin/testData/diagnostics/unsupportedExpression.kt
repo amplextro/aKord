@@ -25,6 +25,11 @@ object NotDsl {
 
     fun <!INVALID_RULE_DECLARATION!>withParameter<!>(n: Int): Rule = lit('p')
 
+    // The generated code calls rules from places that cannot suspend
+    suspend fun <!INVALID_RULE_DECLARATION!>suspending<!>(): Rule = lit('s') + suspendingToo()
+
+    suspend fun <!INVALID_RULE_DECLARATION!>suspendingToo<!>(): Rule = lit('t')
+
     fun <!INVALID_RULE_DECLARATION!>withStatements<!>(): Rule {
         val x = lit('x')
         return x

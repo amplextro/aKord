@@ -55,7 +55,9 @@ internal class GrammarAnalysis(private val grammar: GrammarModel) {
      * "a position where nothing has been consumed yet".
      */
     private fun leftCalls(expr: RuleExpr): List<RuleRef> = when (expr) {
-        is Literal, is SingleChar, is EndOfInput, is LibraryRuleBody -> emptyList()
+        is Literal, is SingleChar, is EndOfInput -> emptyList()
+        // Computed when that rule was compiled
+        is LibraryRuleBody -> expr.leftCalls.map { RuleRef(it, expr.source) }
         is RuleRef -> listOf(expr)
         is Sequence -> leftCalls(expr.first) + if (isNullable(expr.first)) leftCalls(expr.second) else emptyList()
         is Choice -> leftCalls(expr.first) + leftCalls(expr.second)
@@ -66,6 +68,9 @@ internal class GrammarAnalysis(private val grammar: GrammarModel) {
     /** Graph of rule -> rules it can call without consuming input. */
     private val leftCallGraph: Map<CallableId, List<RuleRef>> =
         grammar.rules.mapValues { (_, rule) -> leftCalls(rule.body) }
+
+    /** The rules that [rule] can call without consuming input (only the calls in its own body, not what those call in turn). */
+    fun leftCallsOf(rule: CallableId): List<CallableId> = leftCallGraph[rule].orEmpty().map { it.rule }.distinct()
 
     /** Lists the calls in own rules that lie on a cycle in [leftCallGraph], with their paths. */
     fun findLeftRecursions(): List<LeftRecursion> = buildList {
@@ -265,8 +270,11 @@ internal class GrammarAnalysis(private val grammar: GrammarModel) {
         expr: RuleExpr,
         known: Map<CallableId, Map<CallableId, MatchCount>>,
     ): Map<CallableId, MatchCount>? = when (expr) {
-        // Rules captured by this grammar never appear inside a library rule
-        is Literal, is SingleChar, is EndOfInput, is LibraryRuleBody -> emptyMap()
+        is Literal, is SingleChar, is EndOfInput -> emptyMap()
+        // Rules captured by this grammar never appear inside a library rule. A compiled rule of this module (incremental build)
+        // can call the grammar's `@Start` rule, and those matches are not counted: the rule info does not say what it calls.
+        // A clean build counts them (a known limit, see Troubleshooting in the README)
+        is LibraryRuleBody -> emptyMap()
         is RuleRef -> known[expr.rule]?.let { add(it, mapOf(expr.rule to MatchCount.ONCE)) }
         is Sequence -> countsOf(expr.first, known)?.let { first -> countsOf(expr.second, known)?.let { add(first, it) } }
         is Choice -> {

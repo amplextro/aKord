@@ -65,16 +65,20 @@ import org.jetbrains.kotlin.name.SpecialNames
  * ```
  * val state = MatchState(recording = true)
  * if (start$match(input, 0, state) != input.length) return null
- * return Match$Impl(input, state, 0, input.length)
+ * return Match$Impl(input, state, 0, state.mark())
  * ```
  *
- * `Match$Impl` is a view over the `from`..`to` range of the records. Each property getter reads its own rule's part when
- * the getter is called (capture strings that are never used are not built). The getter of a nested one (`val uri: Uri.Match`)
- * builds a `Uri.Match$Impl` for each range the rule `uri` matched.
+ * `Match$Impl` is a view over the records `from` until `to` (indexes of records, not positions in the input). Each property
+ * getter reads its own rule's part when the getter is called (capture strings that are never used are not built). The getter of
+ * a nested one (`val uri: Uri.Match`) builds a `Uri.Match$Impl` for each match of the rule `uri`, over the records pushed inside
+ * that match.
  *
  * It also builds the `Match$Impl` of other grammars, so all classes and constructors are prepared first, and the getters
  * are filled in after (2 passes). For the same reason the classes are public. They exist only in IR, so Kotlin code sees them
  * only as `Match`.
+ *
+ * A grammar that is not being compiled now (a library's, or one in a file that incremental compilation left alone) has no
+ * implementation class that can be seen from here, so the grammar that nests its `Match` gets an implementation of its own.
  */
 internal class MatchEntireGenerator(
     private val context: IrPluginContext,
@@ -88,28 +92,44 @@ internal class MatchEntireGenerator(
     private val charSequenceType = irBuiltIns.charSequenceClass.owner.defaultType
     private val stateType = symbols.stateType
 
-    /** Grammar -> its `Match$Impl`. */
-    private val implementations = LinkedHashMap<IrClass, Implementation>()
+    /** (The class it is placed in, the grammar) -> the `Match$Impl` of that grammar. */
+    private val implementations = LinkedHashMap<Pair<IrClass, IrClass>, Implementation>()
+
+    /** The module being compiled. Set by [generateImplementations]. */
+    private lateinit var module: IrModuleFragment
 
     /**
-     * Adds a `Match$Impl` to every grammar that has a `Match`. The body of `matchEntire` is filled in later, in [visitSimpleFunction].
+     * Adds a `Match$Impl` to every grammar being compiled that has a `Match`. The body of `matchEntire` is filled in later,
+     * in [visitSimpleFunction].
      *
-     * Implementations for nested `Match`es of library grammars are built here too (the library's implementation class
-     * exists only in IR, so it is not visible here). They cannot be added to library classes, so they go into the first grammar
-     * found on this side.
+     * Implementations for the nested `Match`es of other grammars (see the class comment) are built here too. They are placed in
+     * the grammar that nests them, and not in one shared place: each file's output then holds everything its own code refers to.
+     * With a shared place, incremental compilation of that one file would delete implementations that other files still use.
      */
     fun generateImplementations(module: IrModuleFragment) {
-        val home = captures.grammars.firstOrNull { it.isInModule(module) }
+        this.module = module
         for (grammar in captures.grammars) {
-            val match = grammar.matchInterface() ?: continue
-            val holder = if (grammar.isInModule(module)) grammar else home ?: continue
-            implementations[grammar] = declareImplementation(holder, match, implementationName(grammar, holder))
+            if (grammar.isInModule()) declareWithNested(holder = grammar, grammar)
         }
-        for ((grammar, implementation) in implementations) {
-            for (entry in captures.capturesOf(grammar)) addCaptureProperty(implementation, entry)
+        for ((key, implementation) in implementations) {
+            for (entry in captures.capturesOf(key.second)) addCaptureProperty(implementation, entry)
             implementation.cls.addFakeOverrides(IrTypeSystemContextImpl(irBuiltIns))
         }
     }
+
+    /** Declares the implementation of [grammar] in [holder], and those of the grammars whose `Match` it nests. */
+    private fun declareWithNested(holder: IrClass, grammar: IrClass) {
+        // A `Match` can nest itself, directly or through others
+        if ((holder to grammar) in implementations) return
+        val match = grammar.matchInterface() ?: return
+        implementations[holder to grammar] = declareImplementation(holder, match, implementationName(grammar, holder))
+        for (nested in captures.capturesOf(grammar).mapNotNull { it.nested }) {
+            declareWithNested(holderOf(nested, nestedIn = holder), nested)
+        }
+    }
+
+    /** A grammar being compiled holds its own implementation. Any other one is held by the class that nests it. */
+    private fun holderOf(grammar: IrClass, nestedIn: IrClass): IrClass = if (grammar.isInModule()) grammar else nestedIn
 
     override fun visitSimpleFunction(declaration: IrSimpleFunction): IrSimpleFunction {
         val origin = declaration.origin
@@ -120,7 +140,7 @@ internal class MatchEntireGenerator(
         // When @Start is missing, the Match is malformed, and so on, the checker has already reported an error, so we never get here
         val start = grammar.functions.singleOrNull { it.hasAnnotation(AkordNames.START) } ?: return declaration
         val matcher = matchers.matcherOf(start) ?: return declaration
-        val implementation = implementations[grammar] ?: return declaration
+        val implementation = implementations[grammar to grammar] ?: return declaration
         val receiver = declaration.dispatchReceiverParameter ?: return declaration
         val input = declaration.parameters.single { it.kind == IrParameterKind.Regular }
 
@@ -136,12 +156,17 @@ internal class MatchEntireGenerator(
                 arguments[3] = irGet(state)
             }
             +irIfThen(irBuiltIns.unitType, irNotEquals(end, irGet(length)), irReturn(irNull()))
-            +irReturn(implementation.create(this, irGet(input), irGet(state), irInt(0), irGet(length)))
+            // Every record: all of them were pushed inside the match of the start rule
+            val recorded = irCall(symbols.mark).apply { arguments[0] = irGet(state) }
+            +irReturn(implementation.create(this, irGet(input), irGet(state), irInt(0), recorded))
         }
         return declaration
     }
 
-    /** `class Match$Impl(input: CharSequence, state: MatchState, from: Int, to: Int) : Match`. No properties yet. */
+    /**
+     * `class Match$Impl(input: CharSequence, state: MatchState, from: Int, to: Int) : Match`. No properties yet.
+     * `from` and `to` are a range of records.
+     */
     private fun declareImplementation(holder: IrClass, match: IrClass, implName: Name): Implementation {
         val impl = context.irFactory.buildClass {
             name = implName
@@ -209,7 +234,8 @@ internal class MatchEntireGenerator(
                     typeArguments[0] = entry.elementType
                     arguments[2] = field(from)
                     arguments[3] = field(to)
-                    arguments[4] = createLambda(getter, implementations.getValue(nested), self, implementation)
+                    val target = implementations.getValue(holderOf(nested, nestedIn = impl.parentAsClass) to nested)
+                    arguments[4] = createLambda(getter, target, self, implementation)
                 }
             }
             +irReturn(read)
@@ -217,7 +243,8 @@ internal class MatchEntireGenerator(
     }
 
     /**
-     * `{ s: Int, e: Int -> Uri.Match$Impl(this.input, this.state, s, e) }`.
+     * `{ s: Int, e: Int -> Uri.Match$Impl(this.input, this.state, s, e) }`. `MatchState` calls it with the range of records
+     * pushed inside one match.
      * Kotlin 2.4 has no helper for building lambdas, so it is built by hand.
      */
     private fun IrBuilderWithScope.createLambda(
@@ -247,14 +274,21 @@ internal class MatchEntireGenerator(
     }
 
     /**
-     * `Match$Impl` when placed in its own grammar. When another grammar's implementation (a library grammar's) is placed here,
+     * `Match$Impl` when placed in its own grammar. When another grammar's implementation is placed here,
      * the original grammar's name is included, like `lib_Uri$Match$Impl`.
+     *
+     * Two grammars can get the same name that way (`a.b_c.Uri` and `a.b.c_Uri`), so a name already used in [holder] gets a number.
+     * Only code generated into [holder] refers to the class, so the name does not have to be the same in every compilation.
      */
-    private fun implementationName(grammar: IrClass, holder: IrClass): Name =
-        if (grammar == holder) Name.identifier("Match\$Impl")
-        else Name.identifier(grammar.kotlinFqName.asString().replace('.', '_') + "\$Match\$Impl")
+    private fun implementationName(grammar: IrClass, holder: IrClass): Name {
+        if (grammar == holder) return Name.identifier("Match\$Impl")
+        val base = grammar.kotlinFqName.asString().replace('.', '_') + "\$Match\$Impl"
+        val taken = holder.declarations.filterIsInstance<IrClass>().mapTo(HashSet()) { it.name.asString() }
+        val name = generateSequence(1) { it + 1 }.map { if (it == 1) base else "$base$it" }.first { it !in taken }
+        return Name.identifier(name)
+    }
 
-    private fun IrClass.isInModule(module: IrModuleFragment): Boolean = fileOrNull?.module == module
+    private fun IrClass.isInModule(): Boolean = fileOrNull?.module == module
 
     private class Implementation(val cls: IrClass, val constructor: IrConstructor, val fields: List<IrField>) {
         fun create(builder: IrBuilderWithScope, input: IrExpression, state: IrExpression, from: IrExpression, to: IrExpression) =

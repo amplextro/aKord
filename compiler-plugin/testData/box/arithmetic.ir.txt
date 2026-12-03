@@ -589,7 +589,7 @@ FILE fqName:<root> fileName:/arithmetic.kt
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Arithmetic
       annotations:
         Start
-        AkordRuleInfo(nullable = false, alwaysSucceeds = false)
+        AkordRuleInfo(nullable = false, alwaysSucceeds = false, leftCalls = "Arithmetic`term")
       BLOCK_BODY
         RETURN type=kotlin.Nothing from='public final fun expr (): io.github.amplextro.akord.Rule declared in <root>.Arithmetic'
           CALL 'public final fun plus (<this>: io.github.amplextro.akord.Rule, other: io.github.amplextro.akord.Rule): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=PLUS
@@ -619,7 +619,7 @@ FILE fqName:<root> fileName:/arithmetic.kt
     FUN name:factor visibility:public modality:FINAL returnType:io.github.amplextro.akord.Rule
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Arithmetic
       annotations:
-        AkordRuleInfo(nullable = false, alwaysSucceeds = false)
+        AkordRuleInfo(nullable = false, alwaysSucceeds = false, leftCalls = "Arithmetic`number")
       BLOCK_BODY
         RETURN type=kotlin.Nothing from='public final fun factor (): io.github.amplextro.akord.Rule declared in <root>.Arithmetic'
           CALL 'public final fun or (<this>: io.github.amplextro.akord.Rule, other: io.github.amplextro.akord.Rule): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
@@ -648,7 +648,7 @@ FILE fqName:<root> fileName:/arithmetic.kt
     FUN name:number visibility:public modality:FINAL returnType:io.github.amplextro.akord.Rule
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Arithmetic
       annotations:
-        AkordRuleInfo(nullable = false, alwaysSucceeds = false)
+        AkordRuleInfo(nullable = false, alwaysSucceeds = false, leftCalls = "")
       BLOCK_BODY
         RETURN type=kotlin.Nothing from='public final fun number (): io.github.amplextro.akord.Rule declared in <root>.Arithmetic'
           CALL 'public final fun some (body: io.github.amplextro.akord.Rule): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
@@ -659,7 +659,7 @@ FILE fqName:<root> fileName:/arithmetic.kt
     FUN name:term visibility:public modality:FINAL returnType:io.github.amplextro.akord.Rule
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Arithmetic
       annotations:
-        AkordRuleInfo(nullable = false, alwaysSucceeds = false)
+        AkordRuleInfo(nullable = false, alwaysSucceeds = false, leftCalls = "Arithmetic`factor")
       BLOCK_BODY
         RETURN type=kotlin.Nothing from='public final fun term (): io.github.amplextro.akord.Rule declared in <root>.Arithmetic'
           CALL 'public final fun plus (<this>: io.github.amplextro.akord.Rule, other: io.github.amplextro.akord.Rule): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=PLUS

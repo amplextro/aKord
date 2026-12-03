@@ -22,4 +22,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`linuxX64`, `linuxArm64`, `mingwX64`, `macosArm64`, `iosArm64`, `iosSimulatorArm64`)
 - Support for every Kotlin release from 2.2.0 to 2.4.21, with a compiler plugin built for each Kotlin version
 - Gradle plugin `io.github.amplextro.akord`. It picks the compiler plugin for the project's Kotlin version, and stops the build if
-  aKord does not support that version (`akord.kotlinVersionCheck=false` turns this into a warning and uses the nearest older version)
+  aKord does not support that version (`akord.kotlinVersionCheck=false` turns this into a warning and uses the nearest older version).
+  For JVM compilations with a language version below 2.4 it adds `-Xannotations-in-metadata`, so that incremental builds notice
+  changes in the properties of rules (`akord.annotationsInMetadata=false` leaves the flag out)

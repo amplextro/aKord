@@ -153,19 +153,21 @@ internal class RuleMatcherGenerator(
         val captureKey = captures.keyOf(rule)
         val memoKey = if (rule.isMemoized()) rule.qualifiedName() else null
         matcher.body = DeclarationIrBuilder(context, matcher.symbol, rule.startOffset, rule.endOffset).irBlockBody {
-            val mark = if (memoKey == null) null else {
+            if (memoKey != null) {
                 // If memoized, re-push the records pushed when the result was memoized (done inside recall) and return the result
                 val recalled = irTemporary(callState(symbols.recall, state, irString(memoKey), irGet(pos)), "recalled")
                 +irIfThen(unitType, irNotEquals(irGet(recalled), irInt(NOT_MEMOIZED)), irReturn(irGet(recalled)))
-                irTemporary(callState(symbols.mark, state), "mark")
             }
+            // Where this rule's records begin: the record remembers it, and the memo keeps everything from there
+            val mark = if (memoKey == null && captureKey == null) null else irTemporary(callState(symbols.mark, state), "mark")
             // The length is read many times, so get it once at the start
             val length = irTemporary(charSequence.length(this, irGet(input)), "length")
             val emitter = Emitter(input, length, state)
             val end = irTemporary(with(emitter) { emit(rule.ruleExpression(), pos) }, "end")
-            if (captureKey != null) {
-                // Pushed after the records of inner rules, but they are sorted by position when read (MatchState.all)
-                +irIfThen(unitType, not(less(irGet(end), irInt(0))), callState(symbols.record, state, irString(captureKey), irGet(pos), irGet(end)))
+            if (captureKey != null && mark != null) {
+                // Pushed after the records of inner rules. With the mark, the record knows which ones those are (see MatchState)
+                val record = callState(symbols.record, state, irString(captureKey), irGet(pos), irGet(end), irGet(mark))
+                +irIfThen(unitType, not(less(irGet(end), irInt(0))), record)
             }
             if (memoKey != null && mark != null) {
                 // Memoize failures (-1) too. Memoize all records pushed since mark, including this rule's own

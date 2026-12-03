@@ -7,6 +7,7 @@ public final class io/github/amplextro/akord/AkordInternalApiKt {
 
 public abstract interface annotation class io/github/amplextro/akord/AkordRuleInfo : java/lang/annotation/Annotation {
 	public abstract fun alwaysSucceeds ()Z
+	public abstract fun leftCalls ()Ljava/lang/String;
 	public abstract fun nullable ()Z
 }
 
@@ -24,7 +25,7 @@ public final class io/github/amplextro/akord/MatchState {
 	public final fun nestedSingle (Ljava/lang/String;IILkotlin/jvm/functions/Function2;)Ljava/lang/Object;
 	public final fun optional (Ljava/lang/String;Ljava/lang/CharSequence;II)Ljava/lang/String;
 	public final fun recall (Ljava/lang/String;I)I
-	public final fun record (Ljava/lang/String;II)V
+	public final fun record (Ljava/lang/String;III)V
 	public final fun reset (I)V
 	public final fun single (Ljava/lang/String;Ljava/lang/CharSequence;II)Ljava/lang/String;
 }

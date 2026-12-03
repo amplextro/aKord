@@ -11,10 +11,12 @@ open annotation class io.github.amplextro.akord/AkordInternalApi : kotlin/Annota
 }
 
 open annotation class io.github.amplextro.akord/AkordRuleInfo : kotlin/Annotation { // io.github.amplextro.akord/AkordRuleInfo|null[0]
-    constructor <init>(kotlin/Boolean, kotlin/Boolean) // io.github.amplextro.akord/AkordRuleInfo.<init>|<init>(kotlin.Boolean;kotlin.Boolean){}[0]
+    constructor <init>(kotlin/Boolean, kotlin/Boolean, kotlin/String) // io.github.amplextro.akord/AkordRuleInfo.<init>|<init>(kotlin.Boolean;kotlin.Boolean;kotlin.String){}[0]
 
     final val alwaysSucceeds // io.github.amplextro.akord/AkordRuleInfo.alwaysSucceeds|{}alwaysSucceeds[0]
         final fun <get-alwaysSucceeds>(): kotlin/Boolean // io.github.amplextro.akord/AkordRuleInfo.alwaysSucceeds.<get-alwaysSucceeds>|<get-alwaysSucceeds>(){}[0]
+    final val leftCalls // io.github.amplextro.akord/AkordRuleInfo.leftCalls|{}leftCalls[0]
+        final fun <get-leftCalls>(): kotlin/String // io.github.amplextro.akord/AkordRuleInfo.leftCalls.<get-leftCalls>|<get-leftCalls>(){}[0]
     final val nullable // io.github.amplextro.akord/AkordRuleInfo.nullable|{}nullable[0]
         final fun <get-nullable>(): kotlin/Boolean // io.github.amplextro.akord/AkordRuleInfo.nullable.<get-nullable>|<get-nullable>(){}[0]
 }
@@ -54,7 +56,7 @@ final class io.github.amplextro.akord/MatchState { // io.github.amplextro.akord/
     final fun memoize(kotlin/String, kotlin/Int, kotlin/Int, kotlin/Int) // io.github.amplextro.akord/MatchState.memoize|memoize(kotlin.String;kotlin.Int;kotlin.Int;kotlin.Int){}[0]
     final fun optional(kotlin/String, kotlin/CharSequence, kotlin/Int, kotlin/Int): kotlin/String? // io.github.amplextro.akord/MatchState.optional|optional(kotlin.String;kotlin.CharSequence;kotlin.Int;kotlin.Int){}[0]
     final fun recall(kotlin/String, kotlin/Int): kotlin/Int // io.github.amplextro.akord/MatchState.recall|recall(kotlin.String;kotlin.Int){}[0]
-    final fun record(kotlin/String, kotlin/Int, kotlin/Int) // io.github.amplextro.akord/MatchState.record|record(kotlin.String;kotlin.Int;kotlin.Int){}[0]
+    final fun record(kotlin/String, kotlin/Int, kotlin/Int, kotlin/Int) // io.github.amplextro.akord/MatchState.record|record(kotlin.String;kotlin.Int;kotlin.Int;kotlin.Int){}[0]
     final fun reset(kotlin/Int) // io.github.amplextro.akord/MatchState.reset|reset(kotlin.Int){}[0]
     final fun single(kotlin/String, kotlin/CharSequence, kotlin/Int, kotlin/Int): kotlin/String // io.github.amplextro.akord/MatchState.single|single(kotlin.String;kotlin.CharSequence;kotlin.Int;kotlin.Int){}[0]
 }

@@ -10,4 +10,8 @@
 
 /unsupportedExpression.kt:26:9: error: Invalid rule declaration: a rule cannot take parameters.
 
-/unsupportedExpression.kt:28:9: error: Invalid rule declaration: the body of a rule must be a single grammar expression.
+/unsupportedExpression.kt:29:17: error: Invalid rule declaration: a rule cannot be a suspend function.
+
+/unsupportedExpression.kt:31:17: error: Invalid rule declaration: a rule cannot be a suspend function.
+
+/unsupportedExpression.kt:33:9: error: Invalid rule declaration: the body of a rule must be a single grammar expression.

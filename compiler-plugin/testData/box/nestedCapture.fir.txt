@@ -137,6 +137,54 @@ FILE: nestedCapture.kt
         public final fun matchEntire(input: R|kotlin/CharSequence|): R|Query.Match?|
 
     }
+    @R|io/github/amplextro/akord/Grammar|() public final object Field : R|kotlin/Any| {
+        private constructor(): R|Field| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|io/github/amplextro/akord/Start|() public final fun field(): R|io/github/amplextro/akord/Rule| {
+            ^field this@R|/Field|.R|/Field.text|().R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/lit|(Char(;)))
+        }
+
+        public final fun text(): R|io/github/amplextro/akord/Rule| {
+            ^text R|io/github/amplextro/akord/many|(Q|Chars|.R|/Chars.alpha|())
+        }
+
+        public abstract interface Match : R|kotlin/Any| {
+            public abstract val text: R|kotlin/String|
+                public get(): R|kotlin/String|
+
+        }
+
+        public final fun matches(input: R|kotlin/CharSequence|): R|kotlin/Boolean|
+
+        public final fun matchEntire(input: R|kotlin/CharSequence|): R|Field.Match?|
+
+    }
+    @R|io/github/amplextro/akord/Grammar|() public final object Row : R|kotlin/Any| {
+        private constructor(): R|Row| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|io/github/amplextro/akord/Start|() public final fun row(): R|io/github/amplextro/akord/Rule| {
+            ^row R|io/github/amplextro/akord/some|(this@R|/Row|.R|/Row.cell|())
+        }
+
+        public final fun cell(): R|io/github/amplextro/akord/Rule| {
+            ^cell Q|Field|.R|/Field.field|()
+        }
+
+        public abstract interface Match : R|kotlin/Any| {
+            public abstract val cell: R|kotlin/collections/List<Field.Match>|
+                public get(): R|kotlin/collections/List<Field.Match>|
+
+        }
+
+        public final fun matches(input: R|kotlin/CharSequence|): R|kotlin/Boolean|
+
+        public final fun matchEntire(input: R|kotlin/CharSequence|): R|Row.Match?|
+
+    }
     private final fun expect(name: R|kotlin/String|, actual: R|kotlin/Any?|, expected: R|kotlin/Any?|): R|kotlin/String?| {
         ^expect when () {
             ==(R|<local>/actual|, R|<local>/expected|) ->  {
@@ -161,7 +209,16 @@ FILE: nestedCapture.kt
         ), R|kotlin/collections/listOf|<R|kotlin/String|>(vararg(String(1), String(), String(x2)))), R|/expect|(String(fragment), R|<local>/query|.R|/Query.Match.fragment|?.{ $subj$.R|kotlin/let|<R|Param.Match|, R|kotlin/Pair<kotlin/String, kotlin/String>|>(<L> = let@fun <anonymous>(it: R|Param.Match|): R|kotlin/Pair<kotlin/String, kotlin/String>| <inline=Inline, kind=EXACTLY_ONCE>  {
             ^ R|<local>/it|.R|/Param.Match.key|.R|kotlin/to|<R|kotlin/String|, R|kotlin/String|>(R|<local>/it|.R|/Param.Match.value|)
         }
-        ) }, String(f).R|kotlin/to|<R|kotlin/String|, R|kotlin/String|>(String(9))), R|/expect|(String(no fragment), R|<local>/noFragment|.R|/Query.Match.fragment|, Null(null))))
+        ) }, String(f).R|kotlin/to|<R|kotlin/String|, R|kotlin/String|>(String(9))), R|/expect|(String(no fragment), R|<local>/noFragment|.R|/Query.Match.fragment|, Null(null)), R|/expect|(String(empty after), Q|Row|.R|/Row.matchEntire|(String(a;;))?.{ $subj$.R|/Row.Match.cell| }?.{ $subj$.R|kotlin/collections/map|<R|Field.Match|, R|kotlin/String|>(<L> = map@fun <anonymous>(it: R|Field.Match|): R|kotlin/String| <inline=Inline, kind=UNKNOWN>  {
+            ^ R|<local>/it|.R|/Field.Match.text|
+        }
+        ) }, R|kotlin/collections/listOf|<R|kotlin/String|>(vararg(String(a), String()))), R|/expect|(String(empty before), Q|Row|.R|/Row.matchEntire|(String(;a;))?.{ $subj$.R|/Row.Match.cell| }?.{ $subj$.R|kotlin/collections/map|<R|Field.Match|, R|kotlin/String|>(<L> = map@fun <anonymous>(it: R|Field.Match|): R|kotlin/String| <inline=Inline, kind=UNKNOWN>  {
+            ^ R|<local>/it|.R|/Field.Match.text|
+        }
+        ) }, R|kotlin/collections/listOf|<R|kotlin/String|>(vararg(String(), String(a)))), R|/expect|(String(all empty), Q|Row|.R|/Row.matchEntire|(String(;;;))?.{ $subj$.R|/Row.Match.cell| }?.{ $subj$.R|kotlin/collections/map|<R|Field.Match|, R|kotlin/String|>(<L> = map@fun <anonymous>(it: R|Field.Match|): R|kotlin/String| <inline=Inline, kind=UNKNOWN>  {
+            ^ R|<local>/it|.R|/Field.Match.text|
+        }
+        ) }, R|kotlin/collections/listOf|<R|kotlin/String|>(vararg(String(), String(), String())))))
         ^box R|<local>/problems|.R|kotlin/collections/joinToString|<R|kotlin/String|>(String(
 )).R|kotlin/text/ifEmpty|<R|kotlin/String|, R|kotlin/String|>(<L> = ifEmpty@fun <anonymous>(): R|kotlin/String| <inline=Inline, kind=AT_MOST_ONCE>  {
             ^ String(OK)

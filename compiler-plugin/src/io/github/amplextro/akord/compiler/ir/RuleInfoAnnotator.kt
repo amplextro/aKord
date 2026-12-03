@@ -13,10 +13,12 @@ import io.github.amplextro.akord.compiler.grammar.RuleDef
 import io.github.amplextro.akord.compiler.grammar.RuleExpr
 import io.github.amplextro.akord.compiler.grammar.RuleRef
 import io.github.amplextro.akord.compiler.grammar.Sequence
+import io.github.amplextro.akord.compiler.grammar.encodeLeftCalls
 import io.github.amplextro.akord.compiler.grammar.SingleChar
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
 import org.jetbrains.kotlin.ir.builders.irBoolean
+import org.jetbrains.kotlin.ir.builders.irString
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.expressions.IrCall
@@ -31,10 +33,11 @@ import org.jetbrains.kotlin.ir.util.parentAsClass
 import org.jetbrains.kotlin.name.CallableId
 
 /**
- * Adds `@AkordRuleInfo(nullable, alwaysSucceeds)` to the rule functions of this module.
+ * Adds `@AkordRuleInfo(nullable, alwaysSucceeds, leftCalls)` to the rule functions of this module.
  *
  * When another module uses these rules, the consumer's compiler cannot see the function bodies. Only the properties the consumer's
- * analysis needs are kept in the class files as an annotation (read by `GrammarExtractor` in the consumer's FIR).
+ * analysis needs are kept in the class files as an annotation (read by `GrammarExtractor` in the consumer's FIR). The same happens
+ * inside one module in an incremental build: the files that are not compiled again come as class files.
  *
  * The properties are computed with the same `grammar/` analysis as the FIR checker. To do that, the IR rule bodies are
  * read back into [RuleExpr]. `grammar/` does not depend on FIR, so IR can use it as is.
@@ -55,6 +58,7 @@ internal class RuleInfoAnnotator(private val context: IrPluginContext, private v
             val annotation = builder.compatAnnotation(ruleInfo.owner.constructors.single().symbol).apply {
                 arguments[0] = builder.irBoolean(analysis.isNullable(call))
                 arguments[1] = builder.irBoolean(analysis.alwaysSucceeds(call))
+                arguments[2] = builder.irString(encodeLeftCalls(analysis.leftCallsOf(rule.ruleId())))
             }
             // Just adding it to `rule.annotations` puts it in the class file, but the "has annotations" flag in the Kotlin metadata
             // is not set, so the consumer's FIR does not read it. Register it as an annotation visible from the metadata
@@ -95,12 +99,13 @@ internal class RuleInfoAnnotator(private val context: IrPluginContext, private v
         }
     }
 
-    /** The `@AkordRuleInfo` of a rule from another module. FIR has already checked that it is present. */
+    /** The `@AkordRuleInfo` of a rule that comes compiled. FIR has already checked that it is present. */
     private fun IrSimpleFunction.libraryRuleBody(): LibraryRuleBody {
         val annotation = getAnnotation(AkordNames.RULE_INFO.asSingleFqName())
             ?: error("aKord: library rule $name has no @AkordRuleInfo")
         fun flag(i: Int) = (annotation.arguments[i] as IrConst).value as Boolean
-        return LibraryRuleBody(flag(0), flag(1), null)
+        // What it calls is left out: FIR has already looked for left recursion, and nothing computed here follows those calls
+        return LibraryRuleBody(flag(0), flag(1), leftCalls = emptyList(), null)
     }
 }
 

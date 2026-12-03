@@ -20,8 +20,9 @@ environment with their secrets, which the owner has set up.
    - `CHANGELOG.md`: rename `[Unreleased]` to `[<version>] - <date>` and add an empty `[Unreleased]` above it. The release notes are
      taken from this section
    - `gradle.properties`: set `akord.version`
-   - `README.md` and `README.ja.md`: the version badge, the note that aKord is not published yet (first release only), and the
-     version in the setup example
+   - `README.md` and `README.ja.md`: the version badge, the version in the setup example, and the Status section. First
+     release only: remove the note that aKord is not published yet
+   - `SECURITY.md`: "Supported versions" (first release only: it says that aKord has not been released yet)
 2. Push it and wait for CI to pass.
 3. Tag and push the tag:
 
@@ -33,7 +34,15 @@ environment with their secrets, which the owner has set up.
    The workflow fails early if the tag does not match `akord.version` or `CHANGELOG.md` has no section for it.
 4. Approve the Maven Central jobs. When they finish, the deployments appear as published on <https://central.sonatype.com>
    (Deployments). They can take a while to show up on Maven Central itself.
-5. Approve the Plugin Portal job. Then the workflow creates the GitHub release.
+5. Approve the Plugin Portal job. The workflow creates the GitHub release once the plugin is visible on the Plugin Portal.
+
+The first version of a new plugin is reviewed by the Plugin Portal before it becomes visible, which can take days. The GitHub
+release job waits 15 minutes and then fails: re-run that job once the plugin is visible on <https://plugins.gradle.org>.
 
 If a Maven Central job fails, re-run only the failed jobs: each Kotlin version is a separate deployment, and versions already
 released cannot be published again.
+
+A Maven Central job waits up to an hour for its deployment to be published. If it times out, the deployment itself goes on: check it
+on <https://central.sonatype.com> (Deployments). Once it is published, re-running the job would fail (the version is taken), so
+publish what is left by hand from the tag, with the same credentials as the workflow: the Gradle plugin with
+`./gradlew :akord-gradle-plugin:publishPlugins`, and the GitHub release with `gh release create`.

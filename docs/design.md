@@ -109,6 +109,14 @@ The decisions behind the spec, and the alternatives that were rejected. For usag
 - **The implementation of a library grammar's `Match` is created on the consumer side.** Publishing the library's implementation class
   would put the class and its constructor into the library's ABI. `Match` is a public interface and property name = rule name, so the
   consumer side knows the record keys too
+- **That implementation is a nested class of the grammar that nests the `Match`.** Rejected: one class per module, placed in whichever
+  grammar comes first. An incremental build that compiles only that grammar's file does not see the grammar that needs the class,
+  writes the file's classes again without it, and the program then fails with `NoClassDefFoundError`. Several grammars that nest the
+  same library `Match` each get their own class
+- **A nested `Match` is told apart by which records were pushed inside its match, not by positions in the input.** Each record
+  remembers where the records of its rule begin, so the records form a tree. Rejected: giving a nested `Match` the records whose
+  positions lie inside the range its rule matched. An empty match lies on the border of two neighbors (the empty `text` of the
+  second field in `a;;` starts where the first field ends), so it showed up in both
 
 ## Memoization
 
@@ -122,9 +130,32 @@ The decisions behind the spec, and the alternatives that were rejected. For usag
 
 ## Other modules
 
-- **Rule properties are passed through a hidden annotation.** When a library is compiled, `@AkordRuleInfo(nullable, alwaysSucceeds)` is
-  added. Module dependencies have no cycles, so a left-recursion cycle never spans modules, and these two are enough for the analysis.
-  Without it (compiled without aKord) it is `RULE_FROM_LIBRARY`
+- **Rule properties are passed through a hidden annotation.** When a library is compiled, `@AkordRuleInfo(nullable, alwaysSucceeds,
+  leftCalls)` is added. Module dependencies have no cycles, so a left-recursion cycle never spans modules, and the first two are
+  enough for the analysis across modules. Without it (compiled without aKord) it is `RULE_FROM_LIBRARY`
+- **The annotation also lists the rules a rule can call before consuming input (`leftCalls`).** In an incremental build, the files of
+  the same module that are not compiled again are seen as class files, exactly like a library, but their rules can call back into the
+  rules being compiled. Without the calls, left recursion across files went unreported after an incremental build and overflowed the
+  stack at runtime. Only the direct calls are kept; the checker follows them from rule to rule. It is one string because the plugin
+  is the only reader, and a string is read the same way in every supported compiler
+- **For JVM compilations with a language version below 2.4, the Gradle plugin adds `-Xannotations-in-metadata`.** An incremental
+  build compiles the callers of a rule again when the Kotlin metadata of the rule changes. On JVM, annotations are in the metadata
+  only from language version 2.4, so before that a change in `@AkordRuleInfo` alone went unnoticed, in the same module and across
+  modules, and errors in the callers (left recursion, empty repetitions) were not reported. The flag turns on, early, what
+  language version 2.4 does by default, and it can be dropped again without touching the ABI. It affects the whole compilation and
+  is experimental on those versions, so `akord.annotationsInMetadata=false` leaves it out. Rejected: for every rule, a hidden
+  overload of the rule function whose parameter name changes with the rule's properties (callers look the rule's name up, so old
+  compilers notice it too; tried, and it works without any flag). It would stay in the ABI of every grammar for good, to work around
+  something that newer language versions do not need
+- **What an incremental build still gets wrong is left to a clean build, and documented** (README, Troubleshooting). Two things
+  differ. What is not in the rule
+  info is not checked across files (the shape a rule matches, for dead alternatives; what a rule calls, for capture counts). And the
+  rule info of a file is computed from other files too, so when two files change together, one can be checked against the other's
+  info from before the change, and report an error that is not there until the other is compiled again. Rejected: writing the whole
+  rule body into `@AkordRuleInfo` instead of computed properties. Nothing would be out of date or left out, but an error that
+  belongs to a file that is not compiled still goes unreported; the format of the body would become part of the ABI; and the
+  computed properties are what tells the build (their change is what makes the callers compile again), so they would have
+  to stay anyway
 - **The library's matcher functions are called directly.** They are put into metadata and hidden from users with both
   `@Deprecated(HIDDEN)` and `@AkordInternalApi`. Their signatures become part of the library's ABI, so when one is missing or its
   signature differs, only that rule falls back to the interpreter. It can break at runtime only when, after compiling, the library alone

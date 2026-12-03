@@ -24,16 +24,19 @@ public annotation class AkordInternalApi
 public fun ruleRef(name: String, body: () -> Rule): Rule = RuleRef(name, body)
 
 /**
- * Properties of a rule. The compiler plugin adds this to rule functions when compiling a library, and reads it when compiling the consumer.
+ * Properties of a rule. The compiler plugin adds this to rule functions when it compiles them, and reads it wherever a compiled rule
+ * is called.
  *
- * Function bodies of a compiled library cannot be read, so this passes only the properties that the consumer's analysis
- * (left recursion, empty repetitions, dead alternatives) needs. Module dependencies have no cycles, so a library rule never calls a
- * consumer rule, and this is enough.
+ * The body of a compiled function cannot be read, so this passes only the properties that the caller's analysis (left recursion,
+ * empty repetitions, dead alternatives) needs. A compiled rule is a rule of a library or, in an incremental build, a rule in a
+ * file of the same module that is not compiled again.
  *
  * @param nullable whether it can succeed without consuming input
  * @param alwaysSucceeds whether it can never fail
+ * @param leftCalls the rules it can call before consuming any input, in a format of the compiler plugin. A library rule never
+ * calls a rule of the module that uses it, but a compiled rule of the same module can, and left recursion can go through it
  */
 @AkordInternalApi
 @Retention(AnnotationRetention.BINARY)
 @Target(AnnotationTarget.FUNCTION)
-public annotation class AkordRuleInfo(val nullable: Boolean, val alwaysSucceeds: Boolean)
+public annotation class AkordRuleInfo(val nullable: Boolean, val alwaysSucceeds: Boolean, val leftCalls: String)

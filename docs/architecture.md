@@ -47,6 +47,7 @@ compiler-plugin/
       LazyRuleCallTransformer.kt Rule calls inside rule bodies → ruleRef { ... }
   compat/<first version>/      Code for the compiler API that differs between Kotlin versions (see "Kotlin versions" below)
   testData/                    Test data (see below)
+  test/                        Unit tests written by hand (the generated test classes go to build/test-gen)
   test-fixtures/               Test infrastructure
   compat-test-fixtures/<first version>/  The same for the test infrastructure
 gradle-plugin/                 The plugin applied from Gradle
@@ -61,7 +62,7 @@ Some parts differ from a usual Gradle layout.
   `explicitApi()` is enabled, so public declarations need an explicit `public`.
   It is a separate build (`runtime/settings.gradle.kts`) included by the root build, because it uses another Kotlin version: the first
   of `akord.kotlinVersions` in `gradle.properties`. Its tasks are still `:akord-runtime:…`
-- `compiler-plugin` uses `src/` (main), `test-fixtures/`, and `testData/` (test resources) directly as source directories.
+- `compiler-plugin` uses `src/` (main), `test/`, `test-fixtures/`, and `testData/` (test resources) directly as source directories.
   There is no `src/main/kotlin`
 - Test classes are generated into `build/test-gen` before `compileTestKotlin` by the `generateTests` task (`GenerateTests.kt` scans
   `testData/`). When you add a test infrastructure class, register it in `testGroup` in `GenerateTests.kt`
@@ -78,7 +79,8 @@ from IR (keeping rule properties for when the module is used as a library).
    Converts the call tree of each rule body into the `grammar/` model (`RuleExpr`), analyzes it, and reports diagnostics.
    It also follows the bodies of rules in other objects into the same model (left recursion can span objects).
 3. **IR: generation and rewriting** (`ir/AkordIrGenerationExtension.kt` decides the order)
-   1. `RuleInfoAnnotator`: adds `@AkordRuleInfo(nullable, alwaysSucceeds)` to rules (for use from other modules)
+   1. `RuleInfoAnnotator`: adds `@AkordRuleInfo(nullable, alwaysSucceeds, leftCalls)` to rules (for callers that see the rule
+      compiled: other modules, and other files in an incremental build)
    2. `RuleMatcherGenerator`: adds a matcher function `ruleName$match` per rule
    3. `MatchesBodyGenerator`: fills in the body of `matches`
    4. `MatchEntireGenerator`: fills in the body of `matchEntire` and adds the implementation class of `Match`
@@ -108,7 +110,9 @@ Every matcher function receives a `MatchState` and passes it on to the rules it 
 
 - **Capture records**: each time a capturing rule matches, "key, start, end" is pushed.
   Records are rolled back when an earlier alternative of a choice fails, when the last iteration of a repetition fails, and after a
-  lookahead (whether it succeeded or not)
+  lookahead (whether it succeeded or not).
+  A rule is pushed after the rules it called, and its record also holds the number of records there were when it began. So the
+  records form a tree: the records pushed inside the match of record `i` are those from that number up to `i`
 - **Memo**: for `@Memoize` rules, "the result of trying from this position". It is looked up on entry; on a hit, the result is returned
   without matching. The records pushed in the meantime are memoized together and pushed again on a hit
 
@@ -118,11 +122,14 @@ mixed in do not collide.
 ### Capture
 
 `matchEntire(input)` matches with a `MatchState` set to record, and returns a `Match$Impl` on success.
-`Match$Impl` is a view of the records in the range `from`–`to`; each property getter reads the records when it is called.
-The getter of a nested `Match` (`val uri: Uri.Match`) creates an implementation of `Uri`'s `Match` for each range that rule matched.
+`Match$Impl` is a view of the records `from` until `to` (a range of records, not of positions in the input); each property getter
+reads the records when it is called. The getter of a nested `Match` (`val uri: Uri.Match`) creates an implementation of `Uri`'s
+`Match` for each match of that rule, over the records pushed inside that match.
 
-The implementation classes of `Match` are generated in IR. When a library grammar's `Match` is nested, the implementation is also
-created on the consumer side (`Match` is a public interface and property name = rule name, so the consumer side knows the record keys).
+The implementation classes of `Match` are generated in IR, each as a nested class of its grammar. When the nested `Match` belongs to
+a grammar that is not compiled in the same run (a library grammar, or in an incremental build a grammar in a file that is not
+compiled again), its implementation is created as a nested class of the grammar that nests it, named after the other grammar
+(`lib_Uri$Match$Impl`). `Match` is a public interface and property name = rule name, so the record keys are known there too.
 
 ### The interpreter and lazy references
 
@@ -135,13 +142,28 @@ The interpreter does not memoize. It stays naive and is used to check the genera
 
 The bodies of library rules cannot be read. So when a library is compiled, the following are kept.
 
-- `@AkordRuleInfo(nullable, alwaysSucceeds)`: used by the consumer's FIR for analysis. Module dependencies have no cycles, so library
-  rules never call consumer rules, and these two are enough
+- `@AkordRuleInfo(nullable, alwaysSucceeds, leftCalls)`: used by the consumer's FIR for analysis. `leftCalls` lists the rules the
+  rule can call before consuming input. Module dependencies have no cycles, so library rules never call consumer rules, and the
+  first two are enough across modules; `leftCalls` is for incremental builds (below)
 - The matcher functions `$match` are put into metadata (`registerFunctionAsMetadataVisible`) and hidden from users with
   `@Deprecated(HIDDEN)` and `@AkordInternalApi`. The consumer's generated code calls them directly
 
 An annotation added in IR must be registered with `IrPluginContext.metadataDeclarationRegistrar.addMetadataVisibleAnnotationsToElement`;
 otherwise the "has annotations" flag in Kotlin metadata is not set and the consumer's FIR does not read it.
+
+### Incremental builds
+
+An incremental build compiles only the files that changed (and the files that depend on what changed). The other files of the same
+module come as class files, so their rules look like library rules: FIR cannot read the bodies, and IR does not see the classes.
+
+- Analysis uses their `@AkordRuleInfo`, like for a library. Unlike library rules, these can call back into the rules being compiled,
+  so the extractor follows their `leftCalls` and left recursion through them is still found
+- Generated code for a grammar goes only into classes of that grammar, because the class files of a file are written again only when
+  that file is compiled. This is why the implementation of another grammar's `Match` lives in the grammar that nests it
+- The files that call a rule are compiled again when the rule's `@AkordRuleInfo` changes, which is how an error that a change
+  causes in another file gets reported. The build notices the change through the Kotlin metadata, so for JVM compilations with a
+  language version below 2.4 the Gradle plugin adds `-Xannotations-in-metadata`
+  (see [compiler-notes.md](compiler-notes.md#incremental-compilation))
 
 When a `$match` is not found (compiled with another version of aKord), only that rule falls back to the interpreter with
 `Lib.rule().matchAt(input, pos)`.
@@ -159,7 +181,9 @@ build itself uses (`gradle/libs.versions.toml`).
   (`CompatNamedFunction`, `SymbolFinder`, `compatAnnotation`, `CompatFirExtensionRegistrar`, …). What differs is listed in
   [compiler-notes.md](compiler-notes.md#differences-between-kotlin-versions)
 - **gradle-plugin** reads the project's Kotlin version from the Kotlin Gradle plugin and asks for the compiler plugin artifact of that
-  version. The list of versions is compiled into it (`BuildConfig.KOTLIN_VERSIONS`)
+  version. The list of versions is compiled into it (`BuildConfig.KOTLIN_VERSIONS`). It also adds two compiler flags where they
+  are needed: `-Xcompiler-plugin-order` (from Kotlin 2.3.0) and `-Xannotations-in-metadata` (JVM, language version below 2.4; see
+  "Incremental builds")
 - **runtime** is built with the oldest version, so that every supported compiler can read it and it never raises a project's stdlib
 
 To support a new Kotlin version: add it to `akord.kotlinVersions` (and bump `kotlin` in `gradle/libs.versions.toml` if it becomes the
@@ -182,13 +206,15 @@ version) and check the diff by eye.
 ```
 
 The plugin tests use the Kotlin compiler's test infrastructure. Test classes are generated by scanning `testData/`
-(`GenerateTests.kt`), so adding a file under `testData/` is enough to add a test.
+(`GenerateTests.kt`), so adding a file under `testData/` is enough to add a test. The unit tests in `test/` are ordinary test
+classes and run in the same `test` task, on every Kotlin version.
 
 | Kind | Location | What it checks |
 |---|---|---|
 | Diagnostic | `testData/diagnostics/` | `<!LEFT_RECURSION!>...<!>` marks where a diagnostic is reported. The full messages are in the `*.diag.txt` next to it |
 | Box | `testData/box/` | Compiles and runs with the plugin, and checks that `box()` returns `"OK"`. The `*.fir.txt` / `*.ir.txt` next to it are FIR and IR dumps that pin the generated declarations and rewrites |
 | Differential | `testData/differential/` | Matches the same grammar with generated code (`Grammar.matches`) and the interpreter (`Grammar.start().matches`), and checks that the results agree. Inputs are all short strings over a small alphabet, plus longer strings added by hand |
+| Unit | `test/` | Tests `grammar/` directly, for what test data cannot express: an incremental build, where rules of the same module come compiled (`CompiledRuleTest`). Written by hand, with JUnit and `kotlin.test` |
 
 Writing test data:
 

@@ -75,6 +75,11 @@ interface Match {
 aKord がまだ対応していないバージョンなら、Gradle プラグインがエラーでビルドを止める。自分の責任で試すとき（新しいパッチリリースなど）は、
 `gradle.properties` に `akord.kotlinVersionCheck=false` を書く。いちばん近い古いバージョン向けのコンパイラプラグインを使う。
 
+言語バージョンが 2.4 より前の JVM のコンパイルには、Gradle プラグインがコンパイラのフラグ `-Xannotations-in-metadata` を足す
+（そこでは実験的な機能。言語バージョン 2.4 からは既定）。そのコンパイル全体のアノテーションが Kotlin のメタデータにも書かれる。
+規則が、それを呼ぶ規則に関わる形で変わったことにインクリメンタルビルドが気づくために要る
+（[トラブルシューティング](#インクリメンタルビルドとクリーンビルドで診断が違う)を参照）。フラグを足さないようにするには、`gradle.properties` に `akord.annotationsInMetadata=false` を書く。
+
 Kotlin/JVM と Kotlin Multiplatform で使える。Gradle と JDK は、使う Kotlin が対応しているものならどれでもよい（Gradle 7.6.3 以降）。
 JVM の runtime は Java 8 以降で動く。runtime は JVM、JS、Wasm（`wasmJs`、`wasmWasi`）、
 Native（`linuxX64`、`linuxArm64`、`mingwX64`、`macosArm64`、`iosArm64`、`iosSimulatorArm64`）向けに公開する。
@@ -236,6 +241,18 @@ object Doc { ... }
 ただし、ライブラリも aKord でコンパイルされている必要がある。左再帰、止まらない繰り返し、失敗しない選択肢の後ろの
 選択肢は、モジュールをまたいでも見つかる。ライブラリの文法の `Match` も入れ子にできる。
 
+ライブラリを圧縮や難読化（R8、ProGuard）してから配るときは、ほかの Kotlin のライブラリと同じく公開 API と Kotlin の
+メタデータを残し、さらに実行時に見えないアノテーションも残す。aKord のアノテーションは実行時に見えないもので、
+ライブラリを使う側のコンパイラがクラスファイルから読む。
+
+```
+-keepattributes *Annotation*
+```
+
+`RuntimeVisibleAnnotations` だけを残すと、ライブラリの文法が文法として認識されなくなり、使う側で
+`UNSUPPORTED_GRAMMAR_EXPRESSION` が出る。アプリ全体を圧縮する場合は、aKord のためのルールは要らない。実行時に
+アノテーションを読んだり、名前で探したりするものはない。
+
 ## 診断
 
 | 診断 | 出るとき |
@@ -248,7 +265,7 @@ object Doc { ... }
 | `MISSING_START_RULE` / `MULTIPLE_START_RULES` / `START_IN_RULESET` | 入口の数がおかしい |
 | `NOT_AN_OBJECT` / `GRAMMAR_AND_RULESET` | アノテーションを付けた宣言の種類がおかしい |
 | `UNSUPPORTED_GRAMMAR_EXPRESSION` | 規則の本体に、DSL と規則の呼び出し以外のものがある |
-| `INVALID_RULE_DECLARATION` | 規則が引数を取る、本体が単一の式でない、`@Start` の関数が `Rule` を返さない |
+| `INVALID_RULE_DECLARATION` | 規則が引数を取る、`suspend` 関数である、本体が単一の式でない、`@Start` の関数が `Rule` を返さない |
 | `NON_LITERAL_ARGUMENT` / `INVALID_REPEAT_COUNT` | `lit` / `charIn` / 回数の引数がリテラルでない、値がおかしい |
 | `EMPTY_CHAR_RANGE` | `charIn('9'..'0')` のように範囲が逆向きで、何にもマッチしない |
 | `CAPTURE_TYPE_TOO_NARROW` / `CAPTURE_TYPE_TOO_WIDE`（警告） | `Match` のプロパティの型が、規則のマッチする回数と合わない |
@@ -276,6 +293,33 @@ K2 モードの IntelliJ IDEA は、IDE に同梱されたコンパイラプラ�
 `@Start` の規則を呼ぶのは生成された `matches` と `matchEntire` だけで、IDE の「使われない宣言」の検査からは見えない。
 警告の上で Alt+Enter（macOS では Option+Enter）を押し、`io.github.amplextro.akord.Start` が付いた関数では警告しない設定を選ぶ。
 このアノテーションが検査のエントリポイントに追加される。
+
+### インクリメンタルビルドとクリーンビルドで診断が違う
+
+インクリメンタルビルドは、変更のあったファイルだけをコンパイルする。それ以外のファイルの規則については、前にコンパイルしたときに
+書き残したことしか分からない。空文字列にマッチしうるか、失敗しうるか、最初にどの規則を呼ぶか、の 3 つである。
+ソースに書いてあることより少なく、古くなっていることもある。そのため、インクリメンタルビルドの診断はクリーンビルドと 2 通りに食い違う。
+
+出るはずの診断が出ないことがある。
+
+- **`-Xannotations-in-metadata` を外しているときの、変更が別のファイルやモジュールに引き起こしたエラー**（[使い方](#使い方)を参照）。
+  たとえば `B.b` を空文字列にマッチできる形に変えると、別のファイルの `fun a(): Rule = B.b() + C.c()` は入力を消費せずに
+  `C.c()` まで届くようになり、`a` が左再帰になることがある。`a` のファイルがコンパイルし直されるのは、ビルドが `B.b` の性質の変化に
+  気づいたときだけで、JVM ではこのフラグか言語バージョン 2.4 が要る。見逃された左再帰は判定のときにスタックがあふれる（`StackOverflowError`）
+- **ファイルをまたぐ `UNREACHABLE_ALTERNATIVE`。** 前の選択肢がコンパイルし直されないファイルの規則のときは、
+  別モジュールの規則と同じく「前の選択肢が失敗しない」場合だけを報告する
+- **別のファイルを通る `CAPTURE_TYPE_TOO_NARROW`。** コンパイルし直されないファイルの規則が文法の `@Start` の規則を
+  呼んでいるとき、その呼び出しの中でのマッチは回数に数えられない。型が許すより多くマッチしたキャプチャを読むと、
+  `capture … matched N times` で失敗する
+
+間違った診断が出ることがある。
+
+- **同じ理由で、`CAPTURE_TYPE_TOO_WIDE` が狭すぎる型をすすめることがある。**
+- **2 つのファイルを一緒に変えたとき、片方が、もう片方について変更の前に書き残したことをもとに検査されることがある。**
+  たとえば、同じ変更で問題のなくなった呼び出しに `LEFT_RECURSION` が出る。もう片方のファイルがコンパイルし直されるまで、出続ける
+
+クリーンビルド（`./gradlew clean build`、CI でのビルド）の診断は、いつも正しい。診断が片方のビルドでだけ出るときや、
+コンパイルの通った文法でスタックがあふれたりキャプチャの読み取りに失敗したりするときは、クリーンビルドを試す。
 
 ## 現状
 

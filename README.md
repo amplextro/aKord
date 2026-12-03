@@ -78,6 +78,12 @@ compiler plugin is built for each Kotlin version, and the Gradle plugin picks th
 does not support yet, the Gradle plugin stops the build with an error. To try it anyway (such as a new patch release) at your own
 risk, set `akord.kotlinVersionCheck=false` in `gradle.properties`; the compiler plugin for the nearest older version is used.
 
+For JVM compilations with a language version below 2.4, the Gradle plugin adds the compiler flag `-Xannotations-in-metadata`
+(experimental there; the default from language version 2.4). It writes the annotations of the whole compilation into the Kotlin
+metadata too, and incremental builds need that to notice when a rule changes in a way that matters to the rules calling it
+(see [Troubleshooting](#diagnostics-differ-between-an-incremental-build-and-a-clean-build)).
+To leave the flag out, set `akord.annotationsInMetadata=false` in `gradle.properties`.
+
 It works with Kotlin/JVM and Kotlin Multiplatform, on any Gradle and JDK your Kotlin version supports (Gradle 7.6.3 and later);
 the JVM runtime needs Java 8 or later. The runtime is published for JVM, JS, Wasm (`wasmJs`, `wasmWasi`),
 and Native (`linuxX64`, `linuxArm64`, `mingwX64`, `macosArm64`, `iosArm64`, `iosSimulatorArm64`).
@@ -245,6 +251,18 @@ your own module, as long as the library was compiled with aKord. Left recursion,
 alternatives shadowed by one that never fails are still detected across modules, and library grammars can be
 nested in captures.
 
+A library that is shrunk or obfuscated (R8, ProGuard) before it is published has to keep its public API and
+its Kotlin metadata, like any Kotlin library, and also the annotations that are not visible at run time:
+aKord's annotations are, and the compiler of the library's users reads them from the class files.
+
+```
+-keepattributes *Annotation*
+```
+
+With only `RuntimeVisibleAnnotations` kept, the library's grammars are no longer recognized and its users get
+`UNSUPPORTED_GRAMMAR_EXPRESSION`. An application that is shrunk as a whole needs no rules for aKord: nothing is read
+from annotations or looked up by name at run time.
+
 ## Diagnostics
 
 | Diagnostic | Reported when |
@@ -257,7 +275,7 @@ nested in captures.
 | `MISSING_START_RULE` / `MULTIPLE_START_RULES` / `START_IN_RULESET` | The number of entry points is wrong |
 | `NOT_AN_OBJECT` / `GRAMMAR_AND_RULESET` | The annotations are on the wrong kind of declaration |
 | `UNSUPPORTED_GRAMMAR_EXPRESSION` | A rule body contains something other than the DSL and calls to rules |
-| `INVALID_RULE_DECLARATION` | A rule takes parameters, its body is not a single expression, or a `@Start` function does not return `Rule` |
+| `INVALID_RULE_DECLARATION` | A rule takes parameters, is a `suspend` function, its body is not a single expression, or a `@Start` function does not return `Rule` |
 | `NON_LITERAL_ARGUMENT` / `INVALID_REPEAT_COUNT` | An argument of `lit`, `charIn`, or a repeat count is not a literal, or has an invalid value |
 | `EMPTY_CHAR_RANGE` | A range like `charIn('9'..'0')` is reversed and matches nothing |
 | `CAPTURE_TYPE_TOO_NARROW` / `CAPTURE_TYPE_TOO_WIDE` (warning) | The type of a `Match` property does not fit how many times the rule matches |
@@ -286,6 +304,35 @@ To load aKord:
 A `@Start` rule is called only by the generated `matches` and `matchEntire`, which the IDE's unused-declaration
 inspection cannot see. Press Alt+Enter (Option+Enter on macOS) on the warning and choose to suppress it for functions annotated with
 `io.github.amplextro.akord.Start`. This adds the annotation to the inspection's entry points.
+
+### Diagnostics differ between an incremental build and a clean build
+
+An incremental build compiles only the files that changed. About the rules in the other files it knows only what was noted when
+they were last compiled: whether a rule can match the empty string, whether it can fail, and which rules it calls first. That is
+less than their source says, and it can be out of date. So an incremental build can differ from a clean build in two ways.
+
+A diagnostic can be missing:
+
+- **An error that a change causes in another file or module, if `-Xannotations-in-metadata` was turned off** (see
+  [Getting started](#getting-started)). For example, when `B.b` is changed so that it can match the empty string,
+  `fun a(): Rule = B.b() + C.c()` in another file now reaches `C.c()` without consuming input, which can make `a` left-recursive.
+  The file of `a` is compiled again only when the build sees the properties of `B.b` change, which on JVM needs that flag or
+  language version 2.4. Left recursion that goes unreported overflows the stack when matching (`StackOverflowError`).
+- **`UNREACHABLE_ALTERNATIVE` across files.** When the earlier alternative is a rule in a file that is
+  not compiled again, only the case where it never fails is reported, as for rules from other modules.
+- **`CAPTURE_TYPE_TOO_NARROW` through other files.** When a rule in a file that is not compiled again
+  calls the grammar's `@Start` rule, the matches that happen inside that call are not counted. Reading a capture that matched more
+  often than its type allows then fails with `capture … matched N times`.
+
+A diagnostic can be wrong:
+
+- **For the same reason, `CAPTURE_TYPE_TOO_WIDE` can suggest a type that is too narrow.**
+- **When two files change together, the first one may be checked against what was noted about the second before the change.**
+  For example, `LEFT_RECURSION` is reported for a call that became safe in the same change. It stays until the other file is
+  compiled again.
+
+A clean build (`./gradlew clean build`, or a build on CI) is always right. If a diagnostic shows up in only one of
+the two, or a grammar that compiled overflows the stack or fails to read a capture, run a clean build.
 
 ## Status
 

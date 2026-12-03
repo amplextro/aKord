@@ -16,6 +16,9 @@ permissions:
 
 env:
   GRADLE_OPTS: "-Dorg.gradle.jvmargs='-Xmx4g -XX:MaxMetaspaceSize=1g' -Dorg.gradle.daemon=false -Dkotlin.incremental=false"
+  # How long a job waits for its deployment to be published on Maven Central. The default of the publishing plugin is 15 minutes,
+  # and a job that gives up fails although its deployment goes on. Such a job cannot be re-run: the version is already taken
+  MAVEN_CENTRAL_TIMEOUT_SECONDS: 3600
 
 jobs:
   prepare:
@@ -74,6 +77,7 @@ jobs:
           ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
           ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
           ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_KEY_PASSWORD }}
+          ORG_GRADLE_PROJECT_SONATYPE_CLOSE_TIMEOUT_SECONDS: ${{ env.MAVEN_CENTRAL_TIMEOUT_SECONDS }}
 
   runtime:
     name: runtime to Maven Central
@@ -96,6 +100,7 @@ jobs:
           ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
           ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
           ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_KEY_PASSWORD }}
+          ORG_GRADLE_PROJECT_SONATYPE_CLOSE_TIMEOUT_SECONDS: ${{ env.MAVEN_CENTRAL_TIMEOUT_SECONDS }}
 
   gradle-plugin:
     name: gradle-plugin to the Gradle Plugin Portal
@@ -124,6 +129,23 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v7
+      # The first version of a new plugin is reviewed by the Plugin Portal before it becomes visible, which can take days, and
+      # publishPlugins succeeds as soon as it is uploaded. A GitHub release must not announce a plugin nobody can resolve yet, so
+      # wait until the Plugin Portal serves it. When this gives up, re-run this job once the plugin is visible
+      - name: Wait for the plugin on the Plugin Portal
+        run: |
+          marker="io.github.amplextro.akord.gradle.plugin"
+          url="https://plugins.gradle.org/m2/io/github/amplextro/akord/$marker/$VERSION/$marker-$VERSION.pom"
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail --location --output /dev/null "$url"; then
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "::error::The Gradle plugin $VERSION is not visible on the Plugin Portal yet. Re-run this job once it is"
+          exit 1
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
       # The release notes are the CHANGELOG.md section of this version
       - run: |
           awk -v version="$VERSION" '

@@ -402,7 +402,7 @@ FILE fqName:<root> fileName:/recursion.kt
     FUN name:item visibility:public modality:FINAL returnType:io.github.amplextro.akord.Rule
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Nested
       annotations:
-        AkordRuleInfo(nullable = true, alwaysSucceeds = true)
+        AkordRuleInfo(nullable = true, alwaysSucceeds = true, leftCalls = "Parens`balanced`Nested`list")
       BLOCK_BODY
         RETURN type=kotlin.Nothing from='public final fun item (): io.github.amplextro.akord.Rule declared in <root>.Nested'
           CALL 'public final fun plus (<this>: io.github.amplextro.akord.Rule, other: io.github.amplextro.akord.Rule): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=PLUS
@@ -427,7 +427,7 @@ FILE fqName:<root> fileName:/recursion.kt
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Nested
       annotations:
         Start
-        AkordRuleInfo(nullable = false, alwaysSucceeds = false)
+        AkordRuleInfo(nullable = false, alwaysSucceeds = false, leftCalls = "")
       BLOCK_BODY
         RETURN type=kotlin.Nothing from='public final fun list (): io.github.amplextro.akord.Rule declared in <root>.Nested'
           CALL 'public final fun plus (<this>: io.github.amplextro.akord.Rule, other: io.github.amplextro.akord.Rule): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=PLUS
@@ -663,7 +663,7 @@ FILE fqName:<root> fileName:/recursion.kt
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Parens
       annotations:
         Start
-        AkordRuleInfo(nullable = true, alwaysSucceeds = true)
+        AkordRuleInfo(nullable = true, alwaysSucceeds = true, leftCalls = "Parens`group")
       BLOCK_BODY
         RETURN type=kotlin.Nothing from='public final fun balanced (): io.github.amplextro.akord.Rule declared in <root>.Parens'
           CALL 'public final fun many (body: io.github.amplextro.akord.Rule): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
@@ -678,7 +678,7 @@ FILE fqName:<root> fileName:/recursion.kt
     FUN name:group visibility:public modality:FINAL returnType:io.github.amplextro.akord.Rule
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Parens
       annotations:
-        AkordRuleInfo(nullable = false, alwaysSucceeds = false)
+        AkordRuleInfo(nullable = false, alwaysSucceeds = false, leftCalls = "")
       BLOCK_BODY
         RETURN type=kotlin.Nothing from='public final fun group (): io.github.amplextro.akord.Rule declared in <root>.Parens'
           CALL 'public final fun plus (<this>: io.github.amplextro.akord.Rule, other: io.github.amplextro.akord.Rule): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=PLUS

@@ -66,6 +66,31 @@ object Query {
     }
 }
 
+@Grammar
+object Field {
+    @Start
+    fun field(): Rule = text() + lit(';')
+
+    fun text(): Rule = many(Chars.alpha())
+
+    interface Match {
+        val text: String
+    }
+}
+
+// An empty text starts where the field before it ends. Each cell still gets only its own text
+@Grammar
+object Row {
+    @Start
+    fun row(): Rule = some(cell())
+
+    fun cell(): Rule = Field.field()
+
+    interface Match {
+        val cell: List<Field.Match>
+    }
+}
+
 private fun expect(name: String, actual: Any?, expected: Any?): String? =
     if (actual == expected) null else "$name: expected $expected but was $actual"
 
@@ -82,6 +107,9 @@ fun box(): String {
         expect("values", query.item.map { it.value }, listOf("1", "", "x2")),
         expect("fragment", query.fragment?.let { it.key to it.value }, "f" to "9"),
         expect("no fragment", noFragment.fragment, null),
+        expect("empty after", Row.matchEntire("a;;")?.cell?.map { it.text }, listOf("a", "")),
+        expect("empty before", Row.matchEntire(";a;")?.cell?.map { it.text }, listOf("", "a")),
+        expect("all empty", Row.matchEntire(";;;")?.cell?.map { it.text }, listOf("", "", "")),
     )
     return problems.joinToString("\n").ifEmpty { "OK" }
 }

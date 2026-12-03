@@ -2,6 +2,8 @@ package io.github.amplextro.akord.compiler.grammar
 
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.name.CallableId
+import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.name.Name
 
 /**
  * Parsing expression read from a rule body.
@@ -43,15 +45,47 @@ internal data class Repetition(
 internal data class Lookahead(val body: RuleExpr, val negated: Boolean, override val source: KtSourceElement?) : RuleExpr
 
 /**
- * Body of a rule from another module (compiled library). Its contents cannot be read, so it only holds the
- * `@AkordRuleInfo` properties that the plugin attached when the library was compiled.
- * Library rules do not call consumer-side rules (module dependencies are acyclic), so this is enough for analysis.
+ * Body of a rule that comes compiled: a rule of a library, or, in an incremental build, a rule of this module in a file that is
+ * not compiled again. Its contents cannot be read, so it only holds the `@AkordRuleInfo` properties that the plugin attached
+ * when the rule was compiled.
+ *
+ * A library rule never calls a rule of the module that uses it (module dependencies are acyclic), but a compiled rule of this
+ * module can. [leftCalls] keeps left recursion through such a rule visible.
+ *
+ * @param leftCalls the rules it can call at the position where it started, before consuming any input
  */
 internal data class LibraryRuleBody(
     val nullable: Boolean,
     val alwaysSucceeds: Boolean,
+    val leftCalls: List<CallableId>,
     override val source: KtSourceElement?,
 ) : RuleExpr
+
+/**
+ * How [LibraryRuleBody.leftCalls] is written into `@AkordRuleInfo`: the class id and the name of each rule, all separated by a
+ * backtick. A backtick cannot occur in a Kotlin name, not even in a quoted one.
+ */
+internal fun encodeLeftCalls(calls: List<CallableId>): String =
+    calls.joinToString(LEFT_CALL_SEPARATOR) { it.classId!!.asString() + LEFT_CALL_SEPARATOR + it.callableName.asString() }
+
+/** Reads what [encodeLeftCalls] wrote. Entries that cannot be read are left out: the info may come from another version of aKord. */
+internal fun decodeLeftCalls(text: String): List<CallableId> {
+    if (text.isEmpty()) return emptyList()
+    return text.split(LEFT_CALL_SEPARATOR).chunked(2).mapNotNull { parts ->
+        val (classId, name) = parts.takeIf { it.size == 2 } ?: return@mapNotNull null
+        if (name.isEmpty() || !isClassIdText(classId)) return@mapNotNull null
+        CallableId(ClassId.fromString(classId), Name.identifier(name))
+    }
+}
+
+/**
+ * Whether [text] has the shape of `a/b/Outer.Inner`: package names separated by `/`, then class names separated by `.`, none
+ * of them empty. `ClassId.fromString` does not check this itself and would build an id without a class name.
+ */
+private fun isClassIdText(text: String): Boolean =
+    text.split('/').none(String::isEmpty) && text.substringAfterLast('/').split('.').none(String::isEmpty)
+
+private const val LEFT_CALL_SEPARATOR = "`"
 
 /**
  * @param isOwn whether this is a rule of the object currently being checked. false for rules of other objects loaded by
