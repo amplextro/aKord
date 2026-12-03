@@ -13,7 +13,7 @@ from that time, kept in `docs/compatibility/`.
 
 | aKord | Kotlin | Gradle | Java (runtime) | Details |
 |---|---|---|---|---|
-| 0.9.0 | 2.2.0 – 2.4.21 | 7.6.3 and later | 8 and later | this document |
+| 0.9.0-beta.1 | 2.2.0 – 2.4.21 | 7.6.3 and later | 8 and later | this document |
 
 "Checked by hand" means it was tried once when it was added and is not run in CI.
 

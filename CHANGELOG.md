@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.0-beta.1] - 2026-12-04
+
+The first release. A beta: the DSL, the diagnostics and binary compatibility can still change before 1.0.
+
 ### Added
 
 - Grammars written as Kotlin functions in `@Grammar` / `@Ruleset` objects, with the DSL `lit`, `charIn`, `anyChar`, `eof`,

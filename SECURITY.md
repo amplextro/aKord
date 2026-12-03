@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-aKord has not been released yet. Once it is, security fixes will be made for the latest release only.
+Security fixes are made for the latest release only. While there is no stable release, that is the latest pre-release.
 
 ## Reporting a vulnerability
 

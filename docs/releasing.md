@@ -19,7 +19,8 @@ environment with their secrets, which the owner has set up.
 1. On `master`, prepare the release in one commit:
    - `CHANGELOG.md`: rename `[Unreleased]` to `[<version>] - <date>` and add an empty `[Unreleased]` above it. The release notes are
      taken from this section
-   - `gradle.properties`: set `akord.version`
+   - `gradle.properties`: set `akord.version`. A pre-release is `<version>-beta.<n>` (the compiler plugins become
+     `<Kotlin version>-<version>-beta.<n>`, and the GitHub release is marked as a pre-release)
    - `README.md` and `README.ja.md`: the version badge, the version in the setup example, and the Status section. First
      release only: the note that aKord is not published yet stays for now (see below)
    - `COMPATIBILITY.md` and `COMPATIBILITY.ja.md`, when the release changes what is supported: first copy both files as they

@@ -10,7 +10,7 @@ Write grammars. Kotlin keeps them in aKord.
 ![badge-linux](https://img.shields.io/badge/platform-linux-2D3F6C.svg?style=flat)
 ![badge-windows](https://img.shields.io/badge/platform-windows-4D76CD.svg?style=flat)
 ![badge-apple](https://img.shields.io/badge/platform-macos%20%7C%20ios-111111.svg?style=flat)
-[![Version](https://img.shields.io/badge/version-unreleased-lightgrey)](#現状)
+[![Version](https://img.shields.io/badge/version-0.9.0--beta.1-orange)](#現状)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE.txt)
 
 [English](README.md) | 日本語
@@ -70,6 +70,10 @@ interface Match {
 > [!NOTE]
 > aKord はまだ公開していない。下の Gradle プラグインは、公開したときの使い方。
 
+> [!WARNING]
+> aKord はベータ版。1.0 までは、DSL、診断、バイナリ互換性がリリースの間で変わることがある。aKord でコンパイルしたライブラリは、
+> aKord を更新したらコンパイルし直す必要が出るかもしれない。
+
 対象の Kotlin は **2.2.0 以降**（aKord 0.9.0 では 2.4.21 までの全リリース）。コンパイラプラグインの API は安定していないので、
 コンパイラプラグインを Kotlin のバージョンごとにビルドしてあり、Gradle プラグインがプロジェクトに合うものを選ぶ。
 aKord がまだ対応していないバージョンなら、Gradle プラグインがエラーでビルドを止める。自分の責任で試すとき（新しいパッチリリースなど）は、
@@ -97,7 +101,7 @@ Kotlin のバージョンを混ぜる場合や、何をどう確かめたかな�
 // build.gradle.kts
 plugins {
     kotlin("jvm") version "2.4.21"
-    id("io.github.amplextro.akord") version "0.9.0"
+    id("io.github.amplextro.akord") version "0.9.0-beta.1"
 }
 ```
 
@@ -376,9 +380,8 @@ K2 モードの IntelliJ IDEA は、IDE に同梱されたコンパイラプラ�
 
 ## 現状
 
-aKord はまだリリースしていない。足りないと分かっているもの:
+aKord はベータ版（0.9.0-beta.1）。正式リリースではなく、1.0 までに破壊的変更が入ることがある。足りないと分かっているもの:
 
-- Maven Central と Gradle Plugin Portal への公開
 - コンパイラプラグイン自体のテストは JVM だけで動かしている。ほかのターゲットは、Gradle プラグイン経由で aKord を使う `sample/` のビルドとテストで確かめている
 
 ## コントリビュート

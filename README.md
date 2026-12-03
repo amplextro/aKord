@@ -10,7 +10,7 @@ Write grammars. Kotlin keeps them in aKord.
 ![badge-linux](https://img.shields.io/badge/platform-linux-2D3F6C.svg?style=flat)
 ![badge-windows](https://img.shields.io/badge/platform-windows-4D76CD.svg?style=flat)
 ![badge-apple](https://img.shields.io/badge/platform-macos%20%7C%20ios-111111.svg?style=flat)
-[![Version](https://img.shields.io/badge/version-unreleased-lightgrey)](#status)
+[![Version](https://img.shields.io/badge/version-0.9.0--beta.1-orange)](#status)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE.txt)
 
 English | [日本語](README.ja.md)
@@ -73,6 +73,10 @@ interface Match {
 > [!NOTE]
 > aKord is not published yet. The Gradle plugin below is what it will look like once it is.
 
+> [!WARNING]
+> aKord is in beta. Until 1.0, the DSL, the diagnostics and binary compatibility can change between releases: a library compiled
+> with aKord may have to be compiled again after aKord is updated.
+
 aKord supports **Kotlin 2.2.0 and later** (every release up to 2.4.21 for aKord 0.9.0). Compiler plugin APIs are not stable, so a
 compiler plugin is built for each Kotlin version, and the Gradle plugin picks the one for your project. With a Kotlin version aKord
 does not support yet, the Gradle plugin stops the build with an error. To try it anyway (such as a new patch release) at your own
@@ -95,7 +99,7 @@ The details, including mixing Kotlin versions and what was tested, are in [Compa
 // build.gradle.kts
 plugins {
     kotlin("jvm") version "2.4.21"
-    id("io.github.amplextro.akord") version "0.9.0"
+    id("io.github.amplextro.akord") version "0.9.0-beta.1"
 }
 ```
 
@@ -384,9 +388,9 @@ the two, or a grammar that compiled overflows the stack or fails to read a captu
 
 ## Status
 
-aKord is not released yet. Things that are known to be missing:
+aKord is in beta (0.9.0-beta.1): it is not a stable release, and breaking changes can still come before 1.0. Things that are
+known to be missing:
 
-- Publishing to Maven Central and the Gradle Plugin Portal
 - The compiler plugin's own tests run on JVM only. Other targets are checked by building and testing `sample/`, a project that uses
   aKord through the Gradle plugin
 
