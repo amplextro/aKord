@@ -275,7 +275,7 @@ FILE fqName:<root> fileName:/nestedCapture.kt
             ARG input: GET_VAR 'input: kotlin.CharSequence declared in <root>.Field.matchEntire' type=kotlin.CharSequence origin=null
             ARG state: GET_VAR 'val tmp_6: io.github.amplextro.akord.MatchState declared in <root>.Field.matchEntire' type=io.github.amplextro.akord.MatchState origin=null
             ARG from: CONST Int type=kotlin.Int value=0
-            ARG to: CALL 'public final fun mark (): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
+            ARG to: CALL 'public final fun finish (): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
               ARG <this>: GET_VAR 'val tmp_6: io.github.amplextro.akord.MatchState declared in <root>.Field.matchEntire' type=io.github.amplextro.akord.MatchState origin=null
     FUN GENERATED[io.github.amplextro.akord.compiler.ir.RuleMatcherGenerator.Key] name:field$match visibility:public modality:FINAL returnType:kotlin.Int
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Field
@@ -617,7 +617,7 @@ FILE fqName:<root> fileName:/nestedCapture.kt
             ARG input: GET_VAR 'input: kotlin.CharSequence declared in <root>.HttpsUrl.matchEntire' type=kotlin.CharSequence origin=null
             ARG state: GET_VAR 'val tmp_19: io.github.amplextro.akord.MatchState declared in <root>.HttpsUrl.matchEntire' type=io.github.amplextro.akord.MatchState origin=null
             ARG from: CONST Int type=kotlin.Int value=0
-            ARG to: CALL 'public final fun mark (): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
+            ARG to: CALL 'public final fun finish (): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
               ARG <this>: GET_VAR 'val tmp_19: io.github.amplextro.akord.MatchState declared in <root>.HttpsUrl.matchEntire' type=io.github.amplextro.akord.MatchState origin=null
     FUN GENERATED[io.github.amplextro.akord.compiler.ir.RuleMatcherGenerator.Key] name:uri$match visibility:public modality:FINAL returnType:kotlin.Int
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.HttpsUrl
@@ -1018,7 +1018,7 @@ FILE fqName:<root> fileName:/nestedCapture.kt
             ARG input: GET_VAR 'input: kotlin.CharSequence declared in <root>.Param.matchEntire' type=kotlin.CharSequence origin=null
             ARG state: GET_VAR 'val tmp_29: io.github.amplextro.akord.MatchState declared in <root>.Param.matchEntire' type=io.github.amplextro.akord.MatchState origin=null
             ARG from: CONST Int type=kotlin.Int value=0
-            ARG to: CALL 'public final fun mark (): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
+            ARG to: CALL 'public final fun finish (): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
               ARG <this>: GET_VAR 'val tmp_29: io.github.amplextro.akord.MatchState declared in <root>.Param.matchEntire' type=io.github.amplextro.akord.MatchState origin=null
     FUN GENERATED[io.github.amplextro.akord.compiler.ir.RuleMatcherGenerator.Key] name:key$match visibility:public modality:FINAL returnType:kotlin.Int
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Param
@@ -1570,7 +1570,7 @@ FILE fqName:<root> fileName:/nestedCapture.kt
             ARG input: GET_VAR 'input: kotlin.CharSequence declared in <root>.Query.matchEntire' type=kotlin.CharSequence origin=null
             ARG state: GET_VAR 'val tmp_53: io.github.amplextro.akord.MatchState declared in <root>.Query.matchEntire' type=io.github.amplextro.akord.MatchState origin=null
             ARG from: CONST Int type=kotlin.Int value=0
-            ARG to: CALL 'public final fun mark (): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
+            ARG to: CALL 'public final fun finish (): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
               ARG <this>: GET_VAR 'val tmp_53: io.github.amplextro.akord.MatchState declared in <root>.Query.matchEntire' type=io.github.amplextro.akord.MatchState origin=null
     FUN GENERATED[io.github.amplextro.akord.compiler.ir.RuleMatcherGenerator.Key] name:fragment$match visibility:public modality:FINAL returnType:kotlin.Int
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Query
@@ -2119,7 +2119,7 @@ FILE fqName:<root> fileName:/nestedCapture.kt
             ARG input: GET_VAR 'input: kotlin.CharSequence declared in <root>.Row.matchEntire' type=kotlin.CharSequence origin=null
             ARG state: GET_VAR 'val tmp_77: io.github.amplextro.akord.MatchState declared in <root>.Row.matchEntire' type=io.github.amplextro.akord.MatchState origin=null
             ARG from: CONST Int type=kotlin.Int value=0
-            ARG to: CALL 'public final fun mark (): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
+            ARG to: CALL 'public final fun finish (): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
               ARG <this>: GET_VAR 'val tmp_77: io.github.amplextro.akord.MatchState declared in <root>.Row.matchEntire' type=io.github.amplextro.akord.MatchState origin=null
     FUN GENERATED[io.github.amplextro.akord.compiler.ir.RuleMatcherGenerator.Key] name:cell$match visibility:public modality:FINAL returnType:kotlin.Int
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Row
@@ -2462,7 +2462,7 @@ FILE fqName:<root> fileName:/nestedCapture.kt
             ARG input: GET_VAR 'input: kotlin.CharSequence declared in <root>.Uri.matchEntire' type=kotlin.CharSequence origin=null
             ARG state: GET_VAR 'val tmp_89: io.github.amplextro.akord.MatchState declared in <root>.Uri.matchEntire' type=io.github.amplextro.akord.MatchState origin=null
             ARG from: CONST Int type=kotlin.Int value=0
-            ARG to: CALL 'public final fun mark (): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
+            ARG to: CALL 'public final fun finish (): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
               ARG <this>: GET_VAR 'val tmp_89: io.github.amplextro.akord.MatchState declared in <root>.Uri.matchEntire' type=io.github.amplextro.akord.MatchState origin=null
     FUN GENERATED[io.github.amplextro.akord.compiler.ir.RuleMatcherGenerator.Key] name:authority$match visibility:public modality:FINAL returnType:kotlin.Int
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Uri

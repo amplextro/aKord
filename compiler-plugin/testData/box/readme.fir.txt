@@ -51,6 +51,62 @@ FILE: readme.kt
         public final fun matchEntire(input: R|kotlin/CharSequence|): R|Version.Match?|
 
     }
+    @R|io/github/amplextro/akord/Grammar|(memoize = Boolean(true) [evaluated = Boolean(true)]) public final object Repeated : R|kotlin/Any| {
+        private constructor(): R|Repeated| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|io/github/amplextro/akord/Start|() public final fun all(): R|io/github/amplextro/akord/Rule| {
+            ^all R|io/github/amplextro/akord/many|(R|io/github/amplextro/akord/ahead|(this@R|/Repeated|.R|/Repeated.run|()).R|io/github/amplextro/akord/plus|(this@R|/Repeated|.R|/Repeated.item|()))
+        }
+
+        public final fun run(): R|io/github/amplextro/akord/Rule| {
+            ^run R|io/github/amplextro/akord/some|(this@R|/Repeated|.R|/Repeated.item|())
+        }
+
+        public final fun item(): R|io/github/amplextro/akord/Rule| {
+            ^item R|io/github/amplextro/akord/charIn|(Char(a).R|kotlin/Char.rangeTo|(Char(z)))
+        }
+
+        public abstract interface Match : R|kotlin/Any| {
+            public abstract val item: R|kotlin/collections/List<kotlin/String>|
+                public get(): R|kotlin/collections/List<kotlin/String>|
+
+        }
+
+        public final fun matches(input: R|kotlin/CharSequence|): R|kotlin/Boolean|
+
+        public final fun matchEntire(input: R|kotlin/CharSequence|): R|Repeated.Match?|
+
+    }
+    @R|io/github/amplextro/akord/Grammar|(memoize = Boolean(true) [evaluated = Boolean(true)]) public final object Recursive : R|kotlin/Any| {
+        private constructor(): R|Recursive| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|io/github/amplextro/akord/Start|() public final fun all(): R|io/github/amplextro/akord/Rule| {
+            ^all R|io/github/amplextro/akord/many|(R|io/github/amplextro/akord/ahead|(this@R|/Recursive|.R|/Recursive.run|()).R|io/github/amplextro/akord/plus|(this@R|/Recursive|.R|/Recursive.item|()))
+        }
+
+        public final fun run(): R|io/github/amplextro/akord/Rule| {
+            ^run this@R|/Recursive|.R|/Recursive.item|().R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/opt|(this@R|/Recursive|.R|/Recursive.run|()))
+        }
+
+        public final fun item(): R|io/github/amplextro/akord/Rule| {
+            ^item R|io/github/amplextro/akord/charIn|(Char(a).R|kotlin/Char.rangeTo|(Char(z)))
+        }
+
+        public abstract interface Match : R|kotlin/Any| {
+            public abstract val item: R|kotlin/collections/List<kotlin/String>|
+                public get(): R|kotlin/collections/List<kotlin/String>|
+
+        }
+
+        public final fun matches(input: R|kotlin/CharSequence|): R|kotlin/Boolean|
+
+        public final fun matchEntire(input: R|kotlin/CharSequence|): R|Recursive.Match?|
+
+    }
     public final fun box(): R|kotlin/String| {
         when () {
             Q|Version|.R|/Version.matches|(String(1.20)).R|kotlin/Boolean.not|() ->  {
@@ -67,6 +123,29 @@ FILE: readme.kt
         when () {
             Q|Version|.R|/Version.matches|(String(01.2)) ->  {
                 ^box String(01.2 should not match)
+            }
+        }
+
+        lval letters: R|kotlin/String| = String(abcdefghij).R|kotlin/text/repeat|(Int(20))
+        lval expected: R|kotlin/collections/List<kotlin/String>| = R|<local>/letters|.R|kotlin/text/map|<R|kotlin/String|>(<L> = map@fun <anonymous>(it: R|kotlin/Char|): R|kotlin/String| <inline=Inline, kind=UNKNOWN>  {
+            ^ R|<local>/it|.R|kotlin/Char.toString|()
+        }
+        )
+        when () {
+            !=(Q|Repeated|.R|/Repeated.matchEntire|(R|<local>/letters|)?.{ $subj$.R|/Repeated.Match.item| }, R|<local>/expected|) ->  {
+                ^box String(Repeated should capture every item once)
+            }
+        }
+
+        when () {
+            !=(Q|Recursive|.R|/Recursive.matchEntire|(R|<local>/letters|)?.{ $subj$.R|/Recursive.Match.item| }, R|<local>/expected|) ->  {
+                ^box String(Recursive should capture every item once)
+            }
+        }
+
+        when () {
+            Q|Repeated|.R|/Repeated.matches|(String(ab1)) || Q|Recursive|.R|/Recursive.matches|(String(ab1)) ->  {
+                ^box String(ab1 should not match)
             }
         }
 

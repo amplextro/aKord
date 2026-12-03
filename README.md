@@ -274,6 +274,15 @@ It works with captures, and `@Ruleset(memoize = true)` works the same way. Wheth
 memoized is up to the library; to memoize it on your side, wrap it in a rule of your own:
 `@Memoize fun inline(): Rule = Markdown.inline()`.
 
+A memoized rule keeps the captures of its result, for every position where it was tried, until `matchEntire` returns.
+Results share what they contain: the result of a recursive rule refers to the result of the inner call instead of
+copying it. A rule that is a long repetition has nothing to share. Tried from every position of a run
+(`many(ahead(run()) + item())` with `fun run(): Rule = some(item())`), it keeps as many captures as the square of the
+length of the run. Such a grammar takes that many steps to match whether `run` is memoized or not, so leave that rule
+out: instead of `memoize = true`, put `@Memoize` on the rules that are tried again at the same position. Written as
+recursion (`fun run(): Rule = item() + opt(run())`), `run` takes time and memory in proportion to the length, but a
+level of the call stack for every item, so a very long run can overflow the stack.
+
 ### Rules from other modules
 
 Rules of `@Ruleset` objects and `@Start` rules of grammars from compiled libraries can be used like rules of

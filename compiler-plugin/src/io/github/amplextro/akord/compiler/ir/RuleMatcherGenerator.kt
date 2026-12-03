@@ -154,7 +154,7 @@ internal class RuleMatcherGenerator(
         val memoKey = if (rule.isMemoized()) rule.qualifiedName() else null
         matcher.body = DeclarationIrBuilder(context, matcher.symbol, rule.startOffset, rule.endOffset).irBlockBody {
             if (memoKey != null) {
-                // If memoized, re-push the records pushed when the result was memoized (done inside recall) and return the result
+                // If memoized, push the records pushed when the result was memoized (done inside recall) and return the result
                 val recalled = irTemporary(callState(symbols.recall, state, irString(memoKey), irGet(pos)), "recalled")
                 +irIfThen(unitType, irNotEquals(irGet(recalled), irInt(NOT_MEMOIZED)), irReturn(irGet(recalled)))
             }
@@ -170,7 +170,8 @@ internal class RuleMatcherGenerator(
                 +irIfThen(unitType, not(less(irGet(end), irInt(0))), record)
             }
             if (memoKey != null && mark != null) {
-                // Memoize failures (-1) too. Memoize all records pushed since mark, including this rule's own
+                // Memoize failures (-1) too. A success keeps everything pushed since mark, including this rule's own record.
+                // A failure keeps nothing: what the rule pushed before it failed is rolled back by whatever goes on (see Emitter)
                 +callState(symbols.memoize, state, irString(memoKey), irGet(pos), irGet(end), irGet(mark))
             }
             +irReturn(irGet(end))
@@ -197,6 +198,12 @@ internal class RuleMatcherGenerator(
      *
      * Original IR nodes are not reused (the rule body is rewritten into lazy references afterwards); only constant values
      * are read, and new code is built.
+     *
+     * An expression that fails can leave behind the records pushed before it failed. Everything that goes on after a failure
+     * (the next alternative of a choice, the end of a repetition, a lookahead) first resets the state to a mark taken before
+     * the expression that failed; everything else passes the failure up. `MatchState.memoize` relies on this: a memoized
+     * failure keeps no records, so a rule that fails from the memo leaves nothing where its first try left something. Code
+     * that went on after a failure without resetting would capture differently depending on whether the memo was hit.
      */
     private inner class Emitter(
         private val input: IrValueParameter,

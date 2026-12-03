@@ -151,6 +151,12 @@ The decisions behind the spec, and the alternatives that were rejected. For usag
   it", but then the granularity is limited to a whole grammar. Sometimes only some rules of a `@Ruleset` should be memoized, so it is
   per rule. Whether a library's rule is memoized is up to the library's author; a caller can memoize it by wrapping it in its own rule
 - **The name is `memoize`.** It makes sense to people who do not know PEG. The grammar-wide setting is `memoize = true` to match
+- **A memoized result is shared, not copied.** The records of a memoized result count as one entry until the matching is
+  finished, and the result of an enclosing rule refers to it, the way a packrat parser keeps the node of a syntax tree in
+  its memo. A copy of the records in every result was simpler (the records stayed one flat list all along), but a recursive
+  rule then copied the records of the inner levels at every level: memory, and the time to push them again, grew with the
+  square of the depth. Rejected: sharing only inside the memo and keeping the flat list while matching, which needs no extra
+  step at the end. Using a result would still push all of its records again, and the `Match` would keep the memo alive
 - **No mechanism for left recursion (seed growing).** Left recursion is rejected by the checker
 
 ## Other modules

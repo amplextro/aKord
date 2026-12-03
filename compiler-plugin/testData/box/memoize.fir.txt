@@ -112,6 +112,37 @@ FILE: memoize.kt
         public final fun matchEntire(input: R|kotlin/CharSequence|): R|ReplayNested.Match?|
 
     }
+    @R|io/github/amplextro/akord/Grammar|(memoize = Boolean(true) [evaluated = Boolean(true)]) public final object Chain : R|kotlin/Any| {
+        private constructor(): R|Chain| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|io/github/amplextro/akord/Start|() public final fun start(): R|io/github/amplextro/akord/Rule| {
+            ^start this@R|/Chain|.R|/Chain.list|().R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/lit|(Char(!))).R|io/github/amplextro/akord/or|(this@R|/Chain|.R|/Chain.list|().R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/lit|(Char(?))))
+        }
+
+        public final fun list(): R|io/github/amplextro/akord/Rule| {
+            ^list this@R|/Chain|.R|/Chain.item|().R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/opt|(R|io/github/amplextro/akord/lit|(Char(,)).R|io/github/amplextro/akord/plus|(this@R|/Chain|.R|/Chain.list|())))
+        }
+
+        public final fun item(): R|io/github/amplextro/akord/Rule| {
+            ^item R|io/github/amplextro/akord/some|(R|io/github/amplextro/akord/charIn|(Char(a).R|kotlin/Char.rangeTo|(Char(z))))
+        }
+
+        public abstract interface Match : R|kotlin/Any| {
+            public abstract val list: R|kotlin/collections/List<kotlin/String>|
+                public get(): R|kotlin/collections/List<kotlin/String>|
+
+            public abstract val item: R|kotlin/collections/List<kotlin/String>|
+                public get(): R|kotlin/collections/List<kotlin/String>|
+
+        }
+
+        public final fun matches(input: R|kotlin/CharSequence|): R|kotlin/Boolean|
+
+        public final fun matchEntire(input: R|kotlin/CharSequence|): R|Chain.Match?|
+
+    }
     private final fun expect(name: R|kotlin/String|, actual: R|kotlin/Any?|, expected: R|kotlin/Any?|): R|kotlin/String?| {
         ^expect when () {
             ==(R|<local>/actual|, R|<local>/expected|) ->  {
@@ -127,13 +158,21 @@ FILE: memoize.kt
         lval depth: R|kotlin/Int| = Int(200)
         lval deep: R|kotlin/String| = String(().R|kotlin/text/repeat|(R|<local>/depth|).R|kotlin/String.plus|(String(x)).R|kotlin/String.plus|(String()b).R|kotlin/text/repeat|(R|<local>/depth|))
         lval replay: R|Replay.Match| = Q|Replay|.R|/Replay.matchEntire|(String(ab,cd?)) ?: ^box String(Replay should match)
+        lval items: R|kotlin/collections/List<kotlin/String>| = Int(1).R|kotlin/Int.rangeTo|(Int(500)).R|kotlin/collections/map|<R|kotlin/Int|, R|kotlin/String|>(<L> = map@fun <anonymous>(it: R|kotlin/Int|): R|kotlin/String| <inline=Inline, kind=UNKNOWN>  {
+            ^ String(item).R|kotlin/text/take|(Int(1).R|kotlin/Int.plus|(R|<local>/it|.R|kotlin/Int.rem|(Int(4))))
+        }
+        )
+        lval chain: R|Chain.Match| = Q|Chain|.R|/Chain.matchEntire|(R|<local>/items|.R|kotlin/collections/joinToString|<R|kotlin/String|>(String(,)).R|kotlin/String.plus|(String(?))) ?: ^box String(Chain should match)
         lval problems: R|kotlin/collections/List<kotlin/String>| = R|kotlin/collections/listOfNotNull|<R|kotlin/String|>(vararg(R|/expect|(String(deep), Q|Nested|.R|/Nested.matches|(R|<local>/deep|), Boolean(true)), R|/expect|(String(deep mismatch), Q|Nested|.R|/Nested.matches|(R|<local>/deep|.R|kotlin/text/dropLast|(Int(1)).R|kotlin/String.plus|(String(c))), Boolean(false)), R|/expect|(String(item), R|<local>/replay|.R|/Replay.Match.item|, String(ab,cd)), R|/expect|(String(word), R|<local>/replay|.R|/Replay.Match.word|, R|kotlin/collections/listOf|<R|kotlin/String|>(vararg(String(ab), String(cd)))), R|/expect|(String(first alternative), Q|Replay|.R|/Replay.matchEntire|(String(ab!))?.{ $subj$.R|/Replay.Match.word| }, R|kotlin/collections/listOf|<R|kotlin/String|>(String(ab))), R|/expect|(String(nested), Q|ReplayNested|.R|/ReplayNested.matchEntire|(String(a=,b=c?))?.{ $subj$.R|/ReplayNested.Match.entry| }?.{ $subj$.R|kotlin/collections/map|<R|Pair.Match|, R|kotlin/Pair<kotlin/String, kotlin/String>|>(<L> = map@fun <anonymous>(it: R|Pair.Match|): R|kotlin/Pair<kotlin/String, kotlin/String>| <inline=Inline, kind=UNKNOWN>  {
             ^ R|<local>/it|.R|/Pair.Match.key|.R|kotlin/to|<R|kotlin/String|, R|kotlin/String|>(R|<local>/it|.R|/Pair.Match.value|)
         }
         ) }, R|kotlin/collections/listOf|<R|kotlin/Pair<kotlin/String, kotlin/String>|>(vararg(String(a).R|kotlin/to|<R|kotlin/String|, R|kotlin/String|>(String()), String(b).R|kotlin/to|<R|kotlin/String|, R|kotlin/String|>(String(c))))), R|/expect|(String(nested mark), Q|ReplayNested|.R|/ReplayNested.matchEntire|(String(a=,b=c?))?.{ $subj$.R|/ReplayNested.Match.mark| }, String()), R|/expect|(String(nested first alternative), Q|ReplayNested|.R|/ReplayNested.matchEntire|(String(a=b!))?.{ $subj$.R|/ReplayNested.Match.entry| }?.{ $subj$.R|kotlin/collections/map|<R|Pair.Match|, R|kotlin/Pair<kotlin/String, kotlin/String>|>(<L> = map@fun <anonymous>(it: R|Pair.Match|): R|kotlin/Pair<kotlin/String, kotlin/String>| <inline=Inline, kind=UNKNOWN>  {
             ^ R|<local>/it|.R|/Pair.Match.key|.R|kotlin/to|<R|kotlin/String|, R|kotlin/String|>(R|<local>/it|.R|/Pair.Match.value|)
         }
-        ) }, R|kotlin/collections/listOf|<R|kotlin/Pair<kotlin/String, kotlin/String>|>(String(a).R|kotlin/to|<R|kotlin/String|, R|kotlin/String|>(String(b))))))
+        ) }, R|kotlin/collections/listOf|<R|kotlin/Pair<kotlin/String, kotlin/String>|>(String(a).R|kotlin/to|<R|kotlin/String|, R|kotlin/String|>(String(b)))), R|/expect|(String(chain items), R|<local>/chain|.R|/Chain.Match.item|, R|<local>/items|), R|/expect|(String(chain lists), R|<local>/chain|.R|/Chain.Match.list|, R|<local>/items|.R|kotlin/collections/indices|.R|kotlin/collections/map|<R|kotlin/Int|, R|kotlin/String|>(<L> = map@fun <anonymous>(it: R|kotlin/Int|): R|kotlin/String| <inline=Inline, kind=UNKNOWN>  {
+            ^ R|<local>/items|.R|kotlin/collections/drop|<R|kotlin/String|>(R|<local>/it|).R|kotlin/collections/joinToString|<R|kotlin/String|>(String(,))
+        }
+        )), R|/expect|(String(chain first alternative), Q|Chain|.R|/Chain.matchEntire|(String(a,b!))?.{ $subj$.R|/Chain.Match.list| }, R|kotlin/collections/listOf|<R|kotlin/String|>(vararg(String(a,b), String(b))))))
         ^box R|<local>/problems|.R|kotlin/collections/joinToString|<R|kotlin/String|>(String(
 )).R|kotlin/text/ifEmpty|<R|kotlin/String|, R|kotlin/String|>(<L> = ifEmpty@fun <anonymous>(): R|kotlin/String| <inline=Inline, kind=AT_MOST_ONCE>  {
             ^ String(OK)

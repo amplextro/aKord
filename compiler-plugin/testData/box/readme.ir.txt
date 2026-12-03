@@ -77,6 +77,1082 @@ FILE fqName:<root> fileName:/readme.kt
             ARG range: CALL 'public final fun rangeTo (other: kotlin.Char): kotlin.ranges.CharRange declared in kotlin.Char' type=kotlin.ranges.CharRange origin=RANGE
               ARG <this>: CONST Char type=kotlin.Char value='0'
               ARG other: CONST Char type=kotlin.Char value='9'
+  CLASS OBJECT name:Recursive modality:FINAL visibility:public superTypes:[kotlin.Any]
+    annotations:
+      Grammar(memoize = true)
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Recursive
+    CLASS GENERATED[io.github.amplextro.akord.compiler.fir.MatchesGenerator.MatchEntireKey] CLASS name:Match$Impl modality:FINAL visibility:public superTypes:[<root>.Recursive.Match]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Recursive.Match$Impl
+      FIELD name:input type:kotlin.CharSequence visibility:private
+      FIELD name:state type:io.github.amplextro.akord.MatchState visibility:private
+      FIELD name:from type:kotlin.Int visibility:private
+      FIELD name:to type:kotlin.Int visibility:private
+      CONSTRUCTOR visibility:public returnType:<root>.Recursive.Match$Impl [primary]
+        VALUE_PARAMETER kind:Regular name:input index:0 type:kotlin.CharSequence
+        VALUE_PARAMETER kind:Regular name:state index:1 type:io.github.amplextro.akord.MatchState
+        VALUE_PARAMETER kind:Regular name:from index:2 type:kotlin.Int
+        VALUE_PARAMETER kind:Regular name:to index:3 type:kotlin.Int
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[io.github.amplextro.akord.compiler.fir.MatchesGenerator.MatchEntireKey] CLASS name:Match$Impl modality:FINAL visibility:public superTypes:[<root>.Recursive.Match]' type=kotlin.Unit
+          SET_FIELD 'FIELD name:input type:kotlin.CharSequence visibility:private declared in <root>.Recursive.Match$Impl' type=kotlin.Unit origin=null
+            receiver: GET_VAR '<this>: <root>.Recursive.Match$Impl declared in <root>.Recursive.Match$Impl' type=<root>.Recursive.Match$Impl origin=null
+            value: GET_VAR 'input: kotlin.CharSequence declared in <root>.Recursive.Match$Impl.<init>' type=kotlin.CharSequence origin=null
+          SET_FIELD 'FIELD name:state type:io.github.amplextro.akord.MatchState visibility:private declared in <root>.Recursive.Match$Impl' type=kotlin.Unit origin=null
+            receiver: GET_VAR '<this>: <root>.Recursive.Match$Impl declared in <root>.Recursive.Match$Impl' type=<root>.Recursive.Match$Impl origin=null
+            value: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Recursive.Match$Impl.<init>' type=io.github.amplextro.akord.MatchState origin=null
+          SET_FIELD 'FIELD name:from type:kotlin.Int visibility:private declared in <root>.Recursive.Match$Impl' type=kotlin.Unit origin=null
+            receiver: GET_VAR '<this>: <root>.Recursive.Match$Impl declared in <root>.Recursive.Match$Impl' type=<root>.Recursive.Match$Impl origin=null
+            value: GET_VAR 'from: kotlin.Int declared in <root>.Recursive.Match$Impl.<init>' type=kotlin.Int origin=null
+          SET_FIELD 'FIELD name:to type:kotlin.Int visibility:private declared in <root>.Recursive.Match$Impl' type=kotlin.Unit origin=null
+            receiver: GET_VAR '<this>: <root>.Recursive.Match$Impl declared in <root>.Recursive.Match$Impl' type=<root>.Recursive.Match$Impl origin=null
+            value: GET_VAR 'to: kotlin.Int declared in <root>.Recursive.Match$Impl.<init>' type=kotlin.Int origin=null
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in <root>.Recursive.Match
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in <root>.Recursive.Match
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in <root>.Recursive.Match
+      PROPERTY GENERATED[io.github.amplextro.akord.compiler.fir.MatchesGenerator.MatchEntireKey] name:item visibility:public modality:FINAL [val]
+        overridden:
+          public abstract item: kotlin.collections.List<kotlin.String> declared in <root>.Recursive.Match
+        FUN GENERATED[io.github.amplextro.akord.compiler.fir.MatchesGenerator.MatchEntireKey] name:<get-item> visibility:public modality:FINAL returnType:kotlin.collections.List<kotlin.String>
+          VALUE_PARAMETER GENERATED[io.github.amplextro.akord.compiler.fir.MatchesGenerator.MatchEntireKey] kind:DispatchReceiver name:<this> index:0 type:<root>.Recursive.Match$Impl
+          correspondingProperty: PROPERTY GENERATED[io.github.amplextro.akord.compiler.fir.MatchesGenerator.MatchEntireKey] name:item visibility:public modality:FINAL [val]
+          overridden:
+            public abstract fun <get-item> (): kotlin.collections.List<kotlin.String> declared in <root>.Recursive.Match
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-item> (): kotlin.collections.List<kotlin.String> declared in <root>.Recursive.Match$Impl'
+              CALL 'public final fun all (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int, vararg nested: kotlin.String): kotlin.collections.List<kotlin.String> declared in io.github.amplextro.akord.MatchState' type=kotlin.collections.List<kotlin.String> origin=null
+                ARG <this>: GET_FIELD 'FIELD name:state type:io.github.amplextro.akord.MatchState visibility:private declared in <root>.Recursive.Match$Impl' type=io.github.amplextro.akord.MatchState origin=null
+                  receiver: GET_VAR '<this>: <root>.Recursive.Match$Impl declared in <root>.Recursive.Match$Impl.<get-item>' type=<root>.Recursive.Match$Impl origin=null
+                ARG key: CONST String type=kotlin.String value="Recursive.item"
+                ARG input: GET_FIELD 'FIELD name:input type:kotlin.CharSequence visibility:private declared in <root>.Recursive.Match$Impl' type=kotlin.CharSequence origin=null
+                  receiver: GET_VAR '<this>: <root>.Recursive.Match$Impl declared in <root>.Recursive.Match$Impl.<get-item>' type=<root>.Recursive.Match$Impl origin=null
+                ARG from: GET_FIELD 'FIELD name:from type:kotlin.Int visibility:private declared in <root>.Recursive.Match$Impl' type=kotlin.Int origin=null
+                  receiver: GET_VAR '<this>: <root>.Recursive.Match$Impl declared in <root>.Recursive.Match$Impl.<get-item>' type=<root>.Recursive.Match$Impl origin=null
+                ARG to: GET_FIELD 'FIELD name:to type:kotlin.Int visibility:private declared in <root>.Recursive.Match$Impl' type=kotlin.Int origin=null
+                  receiver: GET_VAR '<this>: <root>.Recursive.Match$Impl declared in <root>.Recursive.Match$Impl.<get-item>' type=<root>.Recursive.Match$Impl origin=null
+                ARG nested: VARARG type=kotlin.Array<kotlin.String> varargElementType=kotlin.String
+    CLASS INTERFACE name:Match modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Recursive.Match
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in kotlin.Any
+      PROPERTY name:item visibility:public modality:ABSTRACT [val]
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-item> visibility:public modality:ABSTRACT returnType:kotlin.collections.List<kotlin.String>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Recursive.Match
+          correspondingProperty: PROPERTY name:item visibility:public modality:ABSTRACT [val]
+    CONSTRUCTOR visibility:private returnType:<root>.Recursive [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS OBJECT name:Recursive modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+    FUN GENERATED[io.github.amplextro.akord.compiler.fir.MatchesGenerator.Key] name:matches visibility:public modality:FINAL returnType:kotlin.Boolean
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Recursive
+      VALUE_PARAMETER GENERATED[io.github.amplextro.akord.compiler.fir.MatchesGenerator.Key] kind:Regular name:input index:1 type:kotlin.CharSequence
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun matches (input: kotlin.CharSequence): kotlin.Boolean declared in <root>.Recursive'
+          CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+            ARG arg0: CALL 'public final fun all$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.Recursive' type=kotlin.Int origin=null
+              ARG <this>: GET_VAR '<this>: <root>.Recursive declared in <root>.Recursive.matches' type=<root>.Recursive origin=null
+              ARG input: GET_VAR 'input: kotlin.CharSequence declared in <root>.Recursive.matches' type=kotlin.CharSequence origin=null
+              ARG pos: CONST Int type=kotlin.Int value=0
+              ARG state: CONSTRUCTOR_CALL 'public constructor <init> (recording: kotlin.Boolean) declared in io.github.amplextro.akord.MatchState' type=io.github.amplextro.akord.MatchState origin=null
+                ARG recording: CONST Boolean type=kotlin.Boolean value=false
+            ARG arg1: CALL 'public abstract fun <get-length> (): kotlin.Int declared in kotlin.CharSequence' type=kotlin.Int origin=null
+              ARG <this>: GET_VAR 'input: kotlin.CharSequence declared in <root>.Recursive.matches' type=kotlin.CharSequence origin=null
+    FUN GENERATED[io.github.amplextro.akord.compiler.fir.MatchesGenerator.MatchEntireKey] name:matchEntire visibility:public modality:FINAL returnType:<root>.Recursive.Match?
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Recursive
+      VALUE_PARAMETER GENERATED[io.github.amplextro.akord.compiler.fir.MatchesGenerator.MatchEntireKey] kind:Regular name:input index:1 type:kotlin.CharSequence
+      BLOCK_BODY
+        VAR IR_TEMPORARY_VARIABLE name:tmp_3 type:io.github.amplextro.akord.MatchState [val]
+          CONSTRUCTOR_CALL 'public constructor <init> (recording: kotlin.Boolean) declared in io.github.amplextro.akord.MatchState' type=io.github.amplextro.akord.MatchState origin=null
+            ARG recording: CONST Boolean type=kotlin.Boolean value=true
+        VAR IR_TEMPORARY_VARIABLE name:tmp_4 type:kotlin.Int [val]
+          CALL 'public abstract fun <get-length> (): kotlin.Int declared in kotlin.CharSequence' type=kotlin.Int origin=null
+            ARG <this>: GET_VAR 'input: kotlin.CharSequence declared in <root>.Recursive.matchEntire' type=kotlin.CharSequence origin=null
+        WHEN type=kotlin.Unit origin=null
+          BRANCH
+            if: CALL 'public final fun not (): kotlin.Boolean declared in kotlin.Boolean' type=kotlin.Boolean origin=EXCLEQ
+              ARG <this>: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EXCLEQ
+                ARG arg0: CALL 'public final fun all$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.Recursive' type=kotlin.Int origin=null
+                  ARG <this>: GET_VAR '<this>: <root>.Recursive declared in <root>.Recursive.matchEntire' type=<root>.Recursive origin=null
+                  ARG input: GET_VAR 'input: kotlin.CharSequence declared in <root>.Recursive.matchEntire' type=kotlin.CharSequence origin=null
+                  ARG pos: CONST Int type=kotlin.Int value=0
+                  ARG state: GET_VAR 'val tmp_3: io.github.amplextro.akord.MatchState declared in <root>.Recursive.matchEntire' type=io.github.amplextro.akord.MatchState origin=null
+                ARG arg1: GET_VAR 'val tmp_4: kotlin.Int declared in <root>.Recursive.matchEntire' type=kotlin.Int origin=null
+            then: RETURN type=kotlin.Nothing from='public final fun matchEntire (input: kotlin.CharSequence): <root>.Recursive.Match? declared in <root>.Recursive'
+              CONST Null type=kotlin.Nothing? value=null
+        RETURN type=kotlin.Nothing from='public final fun matchEntire (input: kotlin.CharSequence): <root>.Recursive.Match? declared in <root>.Recursive'
+          CONSTRUCTOR_CALL 'public constructor <init> (input: kotlin.CharSequence, state: io.github.amplextro.akord.MatchState, from: kotlin.Int, to: kotlin.Int) declared in <root>.Recursive.Match$Impl' type=<root>.Recursive.Match$Impl origin=null
+            ARG input: GET_VAR 'input: kotlin.CharSequence declared in <root>.Recursive.matchEntire' type=kotlin.CharSequence origin=null
+            ARG state: GET_VAR 'val tmp_3: io.github.amplextro.akord.MatchState declared in <root>.Recursive.matchEntire' type=io.github.amplextro.akord.MatchState origin=null
+            ARG from: CONST Int type=kotlin.Int value=0
+            ARG to: CALL 'public final fun finish (): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
+              ARG <this>: GET_VAR 'val tmp_3: io.github.amplextro.akord.MatchState declared in <root>.Recursive.matchEntire' type=io.github.amplextro.akord.MatchState origin=null
+    FUN GENERATED[io.github.amplextro.akord.compiler.ir.RuleMatcherGenerator.Key] name:all$match visibility:public modality:FINAL returnType:kotlin.Int
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Recursive
+      VALUE_PARAMETER kind:Regular name:input index:1 type:kotlin.CharSequence
+      VALUE_PARAMETER kind:Regular name:pos index:2 type:kotlin.Int
+      VALUE_PARAMETER kind:Regular name:state index:3 type:io.github.amplextro.akord.MatchState
+      annotations:
+        Deprecated(message = "Generated by the aKord compiler plugin for code generated in other modules.", replaceWith = <null>, level = DeprecationLevel.HIDDEN)
+        AkordInternalApi
+      BLOCK_BODY
+        VAR IR_TEMPORARY_VARIABLE name:tmp_5 type:kotlin.Int [val]
+          CALL 'public final fun recall (key: kotlin.String, pos: kotlin.Int): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
+            ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Recursive.all$match' type=io.github.amplextro.akord.MatchState origin=null
+            ARG key: CONST String type=kotlin.String value="Recursive.all"
+            ARG pos: GET_VAR 'pos: kotlin.Int declared in <root>.Recursive.all$match' type=kotlin.Int origin=null
+        WHEN type=kotlin.Unit origin=null
+          BRANCH
+            if: CALL 'public final fun not (): kotlin.Boolean declared in kotlin.Boolean' type=kotlin.Boolean origin=EXCLEQ
+              ARG <this>: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EXCLEQ
+                ARG arg0: GET_VAR 'val tmp_5: kotlin.Int declared in <root>.Recursive.all$match' type=kotlin.Int origin=null
+                ARG arg1: CONST Int type=kotlin.Int value=-2
+            then: RETURN type=kotlin.Nothing from='public final fun all$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.Recursive'
+              GET_VAR 'val tmp_5: kotlin.Int declared in <root>.Recursive.all$match' type=kotlin.Int origin=null
+        VAR IR_TEMPORARY_VARIABLE name:tmp_6 type:kotlin.Int [val]
+          CALL 'public final fun mark (): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
+            ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Recursive.all$match' type=io.github.amplextro.akord.MatchState origin=null
+        VAR IR_TEMPORARY_VARIABLE name:tmp_7 type:kotlin.Int [val]
+          CALL 'public abstract fun <get-length> (): kotlin.Int declared in kotlin.CharSequence' type=kotlin.Int origin=null
+            ARG <this>: GET_VAR 'input: kotlin.CharSequence declared in <root>.Recursive.all$match' type=kotlin.CharSequence origin=null
+        VAR IR_TEMPORARY_VARIABLE name:tmp_8 type:kotlin.Int [val]
+          BLOCK type=kotlin.Int origin=null
+            VAR IR_TEMPORARY_VARIABLE name:tmp_9 type:kotlin.Int [var]
+              GET_VAR 'pos: kotlin.Int declared in <root>.Recursive.all$match' type=kotlin.Int origin=null
+            VAR IR_TEMPORARY_VARIABLE name:tmp_10 type:kotlin.Int [var]
+              CONST Int type=kotlin.Int value=0
+            VAR IR_TEMPORARY_VARIABLE name:tmp_11 type:kotlin.Boolean [var]
+              CONST Boolean type=kotlin.Boolean value=true
+            WHILE label=null origin=null
+              condition: GET_VAR 'var tmp_11: kotlin.Boolean declared in <root>.Recursive.all$match' type=kotlin.Boolean origin=null
+              body: BLOCK type=kotlin.Unit origin=null
+                VAR IR_TEMPORARY_VARIABLE name:tmp_12 type:kotlin.Int [val]
+                  CALL 'public final fun mark (): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
+                    ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Recursive.all$match' type=io.github.amplextro.akord.MatchState origin=null
+                VAR IR_TEMPORARY_VARIABLE name:tmp_13 type:kotlin.Int [val]
+                  BLOCK type=kotlin.Int origin=null
+                    VAR IR_TEMPORARY_VARIABLE name:tmp_14 type:kotlin.Int [val]
+                      BLOCK type=kotlin.Int origin=null
+                        VAR IR_TEMPORARY_VARIABLE name:tmp_15 type:kotlin.Int [val]
+                          CALL 'public final fun mark (): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
+                            ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Recursive.all$match' type=io.github.amplextro.akord.MatchState origin=null
+                        VAR IR_TEMPORARY_VARIABLE name:tmp_16 type:kotlin.Int [val]
+                          CALL 'public final fun run$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.Recursive' type=kotlin.Int origin=null
+                            ARG <this>: GET_OBJECT 'CLASS OBJECT name:Recursive modality:FINAL visibility:public superTypes:[kotlin.Any]' type=<root>.Recursive
+                            ARG input: GET_VAR 'input: kotlin.CharSequence declared in <root>.Recursive.all$match' type=kotlin.CharSequence origin=null
+                            ARG pos: GET_VAR 'var tmp_9: kotlin.Int declared in <root>.Recursive.all$match' type=kotlin.Int origin=null
+                            ARG state: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Recursive.all$match' type=io.github.amplextro.akord.MatchState origin=null
+                        CALL 'public final fun reset (mark: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord.MatchState' type=kotlin.Unit origin=null
+                          ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Recursive.all$match' type=io.github.amplextro.akord.MatchState origin=null
+                          ARG mark: GET_VAR 'val tmp_15: kotlin.Int declared in <root>.Recursive.all$match' type=kotlin.Int origin=null
+                        WHEN type=kotlin.Int origin=null
+                          BRANCH
+                            if: WHEN type=kotlin.Boolean origin=null
+                              BRANCH
+                                if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
+                                  ARG arg0: GET_VAR 'val tmp_16: kotlin.Int declared in <root>.Recursive.all$match' type=kotlin.Int origin=null
+                                  ARG arg1: CONST Int type=kotlin.Int value=0
+                                then: CONST Boolean type=kotlin.Boolean value=false
+                              BRANCH
+                                if: CONST Boolean type=kotlin.Boolean value=true
+                                then: CONST Boolean type=kotlin.Boolean value=true
+                            then: GET_VAR 'var tmp_9: kotlin.Int declared in <root>.Recursive.all$match' type=kotlin.Int origin=null
+                          BRANCH
+                            if: CONST Boolean type=kotlin.Boolean value=true
+                            then: CONST Int type=kotlin.Int value=-1
+                    WHEN type=kotlin.Int origin=null
+                      BRANCH
+                        if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
+                          ARG arg0: GET_VAR 'val tmp_14: kotlin.Int declared in <root>.Recursive.all$match' type=kotlin.Int origin=null
+                          ARG arg1: CONST Int type=kotlin.Int value=0
+                        then: CONST Int type=kotlin.Int value=-1
+                      BRANCH
+                        if: CONST Boolean type=kotlin.Boolean value=true
+                        then: CALL 'public final fun item$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.Recursive' type=kotlin.Int origin=null
+                          ARG <this>: GET_OBJECT 'CLASS OBJECT name:Recursive modality:FINAL visibility:public superTypes:[kotlin.Any]' type=<root>.Recursive
+                          ARG input: GET_VAR 'input: kotlin.CharSequence declared in <root>.Recursive.all$match' type=kotlin.CharSequence origin=null
+                          ARG pos: GET_VAR 'val tmp_14: kotlin.Int declared in <root>.Recursive.all$match' type=kotlin.Int origin=null
+                          ARG state: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Recursive.all$match' type=io.github.amplextro.akord.MatchState origin=null
+                WHEN type=kotlin.Unit origin=null
+                  BRANCH
+                    if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
+                      ARG arg0: GET_VAR 'val tmp_13: kotlin.Int declared in <root>.Recursive.all$match' type=kotlin.Int origin=null
+                      ARG arg1: CONST Int type=kotlin.Int value=0
+                    then: BLOCK type=kotlin.Unit origin=null
+                      CALL 'public final fun reset (mark: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord.MatchState' type=kotlin.Unit origin=null
+                        ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Recursive.all$match' type=io.github.amplextro.akord.MatchState origin=null
+                        ARG mark: GET_VAR 'val tmp_12: kotlin.Int declared in <root>.Recursive.all$match' type=kotlin.Int origin=null
+                      SET_VAR 'var tmp_11: kotlin.Boolean declared in <root>.Recursive.all$match' type=kotlin.Unit origin=EQ
+                        CONST Boolean type=kotlin.Boolean value=false
+                  BRANCH
+                    if: CONST Boolean type=kotlin.Boolean value=true
+                    then: WHEN type=kotlin.Unit origin=null
+                      BRANCH
+                        if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+                          ARG arg0: GET_VAR 'val tmp_13: kotlin.Int declared in <root>.Recursive.all$match' type=kotlin.Int origin=null
+                          ARG arg1: GET_VAR 'var tmp_9: kotlin.Int declared in <root>.Recursive.all$match' type=kotlin.Int origin=null
+                        then: BLOCK type=kotlin.Unit origin=null
+                          WHEN type=kotlin.Unit origin=null
+                            BRANCH
+                              if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
+                                ARG arg0: GET_VAR 'var tmp_10: kotlin.Int declared in <root>.Recursive.all$match' type=kotlin.Int origin=null
+                                ARG arg1: CONST Int type=kotlin.Int value=0
+                              then: SET_VAR 'var tmp_10: kotlin.Int declared in <root>.Recursive.all$match' type=kotlin.Unit origin=EQ
+                                CONST Int type=kotlin.Int value=0
+                          SET_VAR 'var tmp_11: kotlin.Boolean declared in <root>.Recursive.all$match' type=kotlin.Unit origin=EQ
+                            CONST Boolean type=kotlin.Boolean value=false
+                      BRANCH
+                        if: CONST Boolean type=kotlin.Boolean value=true
+                        then: BLOCK type=kotlin.Unit origin=null
+                          SET_VAR 'var tmp_9: kotlin.Int declared in <root>.Recursive.all$match' type=kotlin.Unit origin=EQ
+                            GET_VAR 'val tmp_13: kotlin.Int declared in <root>.Recursive.all$match' type=kotlin.Int origin=null
+                          SET_VAR 'var tmp_10: kotlin.Int declared in <root>.Recursive.all$match' type=kotlin.Unit origin=EQ
+                            CALL 'public final fun plus (other: kotlin.Int): kotlin.Int declared in kotlin.Int' type=kotlin.Int origin=null
+                              ARG <this>: GET_VAR 'var tmp_10: kotlin.Int declared in <root>.Recursive.all$match' type=kotlin.Int origin=null
+                              ARG other: CONST Int type=kotlin.Int value=1
+            WHEN type=kotlin.Int origin=null
+              BRANCH
+                if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
+                  ARG arg0: GET_VAR 'var tmp_10: kotlin.Int declared in <root>.Recursive.all$match' type=kotlin.Int origin=null
+                  ARG arg1: CONST Int type=kotlin.Int value=0
+                then: CONST Int type=kotlin.Int value=-1
+              BRANCH
+                if: CONST Boolean type=kotlin.Boolean value=true
+                then: GET_VAR 'var tmp_9: kotlin.Int declared in <root>.Recursive.all$match' type=kotlin.Int origin=null
+        CALL 'public final fun memoize (key: kotlin.String, pos: kotlin.Int, end: kotlin.Int, mark: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord.MatchState' type=kotlin.Unit origin=null
+          ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Recursive.all$match' type=io.github.amplextro.akord.MatchState origin=null
+          ARG key: CONST String type=kotlin.String value="Recursive.all"
+          ARG pos: GET_VAR 'pos: kotlin.Int declared in <root>.Recursive.all$match' type=kotlin.Int origin=null
+          ARG end: GET_VAR 'val tmp_8: kotlin.Int declared in <root>.Recursive.all$match' type=kotlin.Int origin=null
+          ARG mark: GET_VAR 'val tmp_6: kotlin.Int declared in <root>.Recursive.all$match' type=kotlin.Int origin=null
+        RETURN type=kotlin.Nothing from='public final fun all$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.Recursive'
+          GET_VAR 'val tmp_8: kotlin.Int declared in <root>.Recursive.all$match' type=kotlin.Int origin=null
+    FUN GENERATED[io.github.amplextro.akord.compiler.ir.RuleMatcherGenerator.Key] name:item$match visibility:public modality:FINAL returnType:kotlin.Int
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Recursive
+      VALUE_PARAMETER kind:Regular name:input index:1 type:kotlin.CharSequence
+      VALUE_PARAMETER kind:Regular name:pos index:2 type:kotlin.Int
+      VALUE_PARAMETER kind:Regular name:state index:3 type:io.github.amplextro.akord.MatchState
+      annotations:
+        Deprecated(message = "Generated by the aKord compiler plugin for code generated in other modules.", replaceWith = <null>, level = DeprecationLevel.HIDDEN)
+        AkordInternalApi
+      BLOCK_BODY
+        VAR IR_TEMPORARY_VARIABLE name:tmp_17 type:kotlin.Int [val]
+          CALL 'public final fun recall (key: kotlin.String, pos: kotlin.Int): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
+            ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Recursive.item$match' type=io.github.amplextro.akord.MatchState origin=null
+            ARG key: CONST String type=kotlin.String value="Recursive.item"
+            ARG pos: GET_VAR 'pos: kotlin.Int declared in <root>.Recursive.item$match' type=kotlin.Int origin=null
+        WHEN type=kotlin.Unit origin=null
+          BRANCH
+            if: CALL 'public final fun not (): kotlin.Boolean declared in kotlin.Boolean' type=kotlin.Boolean origin=EXCLEQ
+              ARG <this>: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EXCLEQ
+                ARG arg0: GET_VAR 'val tmp_17: kotlin.Int declared in <root>.Recursive.item$match' type=kotlin.Int origin=null
+                ARG arg1: CONST Int type=kotlin.Int value=-2
+            then: RETURN type=kotlin.Nothing from='public final fun item$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.Recursive'
+              GET_VAR 'val tmp_17: kotlin.Int declared in <root>.Recursive.item$match' type=kotlin.Int origin=null
+        VAR IR_TEMPORARY_VARIABLE name:tmp_18 type:kotlin.Int [val]
+          CALL 'public final fun mark (): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
+            ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Recursive.item$match' type=io.github.amplextro.akord.MatchState origin=null
+        VAR IR_TEMPORARY_VARIABLE name:tmp_19 type:kotlin.Int [val]
+          CALL 'public abstract fun <get-length> (): kotlin.Int declared in kotlin.CharSequence' type=kotlin.Int origin=null
+            ARG <this>: GET_VAR 'input: kotlin.CharSequence declared in <root>.Recursive.item$match' type=kotlin.CharSequence origin=null
+        VAR IR_TEMPORARY_VARIABLE name:tmp_20 type:kotlin.Int [val]
+          WHEN type=kotlin.Int origin=null
+            BRANCH
+              if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
+                ARG arg0: GET_VAR 'pos: kotlin.Int declared in <root>.Recursive.item$match' type=kotlin.Int origin=null
+                ARG arg1: GET_VAR 'val tmp_19: kotlin.Int declared in <root>.Recursive.item$match' type=kotlin.Int origin=null
+              then: BLOCK type=kotlin.Int origin=null
+                VAR IR_TEMPORARY_VARIABLE name:tmp_21 type:kotlin.Char [val]
+                  CALL 'public abstract fun get (index: kotlin.Int): kotlin.Char declared in kotlin.CharSequence' type=kotlin.Char origin=null
+                    ARG <this>: GET_VAR 'input: kotlin.CharSequence declared in <root>.Recursive.item$match' type=kotlin.CharSequence origin=null
+                    ARG index: GET_VAR 'pos: kotlin.Int declared in <root>.Recursive.item$match' type=kotlin.Int origin=null
+                WHEN type=kotlin.Int origin=null
+                  BRANCH
+                    if: WHEN type=kotlin.Boolean origin=null
+                      BRANCH
+                        if: CALL 'public final fun lessOrEqual (arg0: kotlin.Char, arg1: kotlin.Char): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
+                          ARG arg0: CONST Char type=kotlin.Char value='a'
+                          ARG arg1: GET_VAR 'val tmp_21: kotlin.Char declared in <root>.Recursive.item$match' type=kotlin.Char origin=null
+                        then: CALL 'public final fun lessOrEqual (arg0: kotlin.Char, arg1: kotlin.Char): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
+                          ARG arg0: GET_VAR 'val tmp_21: kotlin.Char declared in <root>.Recursive.item$match' type=kotlin.Char origin=null
+                          ARG arg1: CONST Char type=kotlin.Char value='z'
+                      BRANCH
+                        if: CONST Boolean type=kotlin.Boolean value=true
+                        then: CONST Boolean type=kotlin.Boolean value=false
+                    then: CALL 'public final fun plus (other: kotlin.Int): kotlin.Int declared in kotlin.Int' type=kotlin.Int origin=null
+                      ARG <this>: GET_VAR 'pos: kotlin.Int declared in <root>.Recursive.item$match' type=kotlin.Int origin=null
+                      ARG other: CONST Int type=kotlin.Int value=1
+                  BRANCH
+                    if: CONST Boolean type=kotlin.Boolean value=true
+                    then: CONST Int type=kotlin.Int value=-1
+            BRANCH
+              if: CONST Boolean type=kotlin.Boolean value=true
+              then: CONST Int type=kotlin.Int value=-1
+        WHEN type=kotlin.Unit origin=null
+          BRANCH
+            if: WHEN type=kotlin.Boolean origin=null
+              BRANCH
+                if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
+                  ARG arg0: GET_VAR 'val tmp_20: kotlin.Int declared in <root>.Recursive.item$match' type=kotlin.Int origin=null
+                  ARG arg1: CONST Int type=kotlin.Int value=0
+                then: CONST Boolean type=kotlin.Boolean value=false
+              BRANCH
+                if: CONST Boolean type=kotlin.Boolean value=true
+                then: CONST Boolean type=kotlin.Boolean value=true
+            then: CALL 'public final fun record (key: kotlin.String, start: kotlin.Int, end: kotlin.Int, mark: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord.MatchState' type=kotlin.Unit origin=null
+              ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Recursive.item$match' type=io.github.amplextro.akord.MatchState origin=null
+              ARG key: CONST String type=kotlin.String value="Recursive.item"
+              ARG start: GET_VAR 'pos: kotlin.Int declared in <root>.Recursive.item$match' type=kotlin.Int origin=null
+              ARG end: GET_VAR 'val tmp_20: kotlin.Int declared in <root>.Recursive.item$match' type=kotlin.Int origin=null
+              ARG mark: GET_VAR 'val tmp_18: kotlin.Int declared in <root>.Recursive.item$match' type=kotlin.Int origin=null
+        CALL 'public final fun memoize (key: kotlin.String, pos: kotlin.Int, end: kotlin.Int, mark: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord.MatchState' type=kotlin.Unit origin=null
+          ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Recursive.item$match' type=io.github.amplextro.akord.MatchState origin=null
+          ARG key: CONST String type=kotlin.String value="Recursive.item"
+          ARG pos: GET_VAR 'pos: kotlin.Int declared in <root>.Recursive.item$match' type=kotlin.Int origin=null
+          ARG end: GET_VAR 'val tmp_20: kotlin.Int declared in <root>.Recursive.item$match' type=kotlin.Int origin=null
+          ARG mark: GET_VAR 'val tmp_18: kotlin.Int declared in <root>.Recursive.item$match' type=kotlin.Int origin=null
+        RETURN type=kotlin.Nothing from='public final fun item$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.Recursive'
+          GET_VAR 'val tmp_20: kotlin.Int declared in <root>.Recursive.item$match' type=kotlin.Int origin=null
+    FUN GENERATED[io.github.amplextro.akord.compiler.ir.RuleMatcherGenerator.Key] name:run$match visibility:public modality:FINAL returnType:kotlin.Int
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Recursive
+      VALUE_PARAMETER kind:Regular name:input index:1 type:kotlin.CharSequence
+      VALUE_PARAMETER kind:Regular name:pos index:2 type:kotlin.Int
+      VALUE_PARAMETER kind:Regular name:state index:3 type:io.github.amplextro.akord.MatchState
+      annotations:
+        Deprecated(message = "Generated by the aKord compiler plugin for code generated in other modules.", replaceWith = <null>, level = DeprecationLevel.HIDDEN)
+        AkordInternalApi
+      BLOCK_BODY
+        VAR IR_TEMPORARY_VARIABLE name:tmp_22 type:kotlin.Int [val]
+          CALL 'public final fun recall (key: kotlin.String, pos: kotlin.Int): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
+            ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Recursive.run$match' type=io.github.amplextro.akord.MatchState origin=null
+            ARG key: CONST String type=kotlin.String value="Recursive.run"
+            ARG pos: GET_VAR 'pos: kotlin.Int declared in <root>.Recursive.run$match' type=kotlin.Int origin=null
+        WHEN type=kotlin.Unit origin=null
+          BRANCH
+            if: CALL 'public final fun not (): kotlin.Boolean declared in kotlin.Boolean' type=kotlin.Boolean origin=EXCLEQ
+              ARG <this>: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EXCLEQ
+                ARG arg0: GET_VAR 'val tmp_22: kotlin.Int declared in <root>.Recursive.run$match' type=kotlin.Int origin=null
+                ARG arg1: CONST Int type=kotlin.Int value=-2
+            then: RETURN type=kotlin.Nothing from='public final fun run$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.Recursive'
+              GET_VAR 'val tmp_22: kotlin.Int declared in <root>.Recursive.run$match' type=kotlin.Int origin=null
+        VAR IR_TEMPORARY_VARIABLE name:tmp_23 type:kotlin.Int [val]
+          CALL 'public final fun mark (): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
+            ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Recursive.run$match' type=io.github.amplextro.akord.MatchState origin=null
+        VAR IR_TEMPORARY_VARIABLE name:tmp_24 type:kotlin.Int [val]
+          CALL 'public abstract fun <get-length> (): kotlin.Int declared in kotlin.CharSequence' type=kotlin.Int origin=null
+            ARG <this>: GET_VAR 'input: kotlin.CharSequence declared in <root>.Recursive.run$match' type=kotlin.CharSequence origin=null
+        VAR IR_TEMPORARY_VARIABLE name:tmp_25 type:kotlin.Int [val]
+          BLOCK type=kotlin.Int origin=null
+            VAR IR_TEMPORARY_VARIABLE name:tmp_26 type:kotlin.Int [val]
+              CALL 'public final fun item$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.Recursive' type=kotlin.Int origin=null
+                ARG <this>: GET_OBJECT 'CLASS OBJECT name:Recursive modality:FINAL visibility:public superTypes:[kotlin.Any]' type=<root>.Recursive
+                ARG input: GET_VAR 'input: kotlin.CharSequence declared in <root>.Recursive.run$match' type=kotlin.CharSequence origin=null
+                ARG pos: GET_VAR 'pos: kotlin.Int declared in <root>.Recursive.run$match' type=kotlin.Int origin=null
+                ARG state: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Recursive.run$match' type=io.github.amplextro.akord.MatchState origin=null
+            WHEN type=kotlin.Int origin=null
+              BRANCH
+                if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
+                  ARG arg0: GET_VAR 'val tmp_26: kotlin.Int declared in <root>.Recursive.run$match' type=kotlin.Int origin=null
+                  ARG arg1: CONST Int type=kotlin.Int value=0
+                then: CONST Int type=kotlin.Int value=-1
+              BRANCH
+                if: CONST Boolean type=kotlin.Boolean value=true
+                then: BLOCK type=kotlin.Int origin=null
+                  VAR IR_TEMPORARY_VARIABLE name:tmp_27 type:kotlin.Int [var]
+                    GET_VAR 'val tmp_26: kotlin.Int declared in <root>.Recursive.run$match' type=kotlin.Int origin=null
+                  VAR IR_TEMPORARY_VARIABLE name:tmp_28 type:kotlin.Int [var]
+                    CONST Int type=kotlin.Int value=0
+                  VAR IR_TEMPORARY_VARIABLE name:tmp_29 type:kotlin.Boolean [var]
+                    CONST Boolean type=kotlin.Boolean value=true
+                  WHILE label=null origin=null
+                    condition: WHEN type=kotlin.Boolean origin=null
+                      BRANCH
+                        if: GET_VAR 'var tmp_29: kotlin.Boolean declared in <root>.Recursive.run$match' type=kotlin.Boolean origin=null
+                        then: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
+                          ARG arg0: GET_VAR 'var tmp_28: kotlin.Int declared in <root>.Recursive.run$match' type=kotlin.Int origin=null
+                          ARG arg1: CONST Int type=kotlin.Int value=1
+                      BRANCH
+                        if: CONST Boolean type=kotlin.Boolean value=true
+                        then: CONST Boolean type=kotlin.Boolean value=false
+                    body: BLOCK type=kotlin.Unit origin=null
+                      VAR IR_TEMPORARY_VARIABLE name:tmp_30 type:kotlin.Int [val]
+                        CALL 'public final fun mark (): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
+                          ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Recursive.run$match' type=io.github.amplextro.akord.MatchState origin=null
+                      VAR IR_TEMPORARY_VARIABLE name:tmp_31 type:kotlin.Int [val]
+                        CALL 'public final fun run$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.Recursive' type=kotlin.Int origin=null
+                          ARG <this>: GET_OBJECT 'CLASS OBJECT name:Recursive modality:FINAL visibility:public superTypes:[kotlin.Any]' type=<root>.Recursive
+                          ARG input: GET_VAR 'input: kotlin.CharSequence declared in <root>.Recursive.run$match' type=kotlin.CharSequence origin=null
+                          ARG pos: GET_VAR 'var tmp_27: kotlin.Int declared in <root>.Recursive.run$match' type=kotlin.Int origin=null
+                          ARG state: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Recursive.run$match' type=io.github.amplextro.akord.MatchState origin=null
+                      WHEN type=kotlin.Unit origin=null
+                        BRANCH
+                          if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
+                            ARG arg0: GET_VAR 'val tmp_31: kotlin.Int declared in <root>.Recursive.run$match' type=kotlin.Int origin=null
+                            ARG arg1: CONST Int type=kotlin.Int value=0
+                          then: BLOCK type=kotlin.Unit origin=null
+                            CALL 'public final fun reset (mark: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord.MatchState' type=kotlin.Unit origin=null
+                              ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Recursive.run$match' type=io.github.amplextro.akord.MatchState origin=null
+                              ARG mark: GET_VAR 'val tmp_30: kotlin.Int declared in <root>.Recursive.run$match' type=kotlin.Int origin=null
+                            SET_VAR 'var tmp_29: kotlin.Boolean declared in <root>.Recursive.run$match' type=kotlin.Unit origin=EQ
+                              CONST Boolean type=kotlin.Boolean value=false
+                        BRANCH
+                          if: CONST Boolean type=kotlin.Boolean value=true
+                          then: WHEN type=kotlin.Unit origin=null
+                            BRANCH
+                              if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+                                ARG arg0: GET_VAR 'val tmp_31: kotlin.Int declared in <root>.Recursive.run$match' type=kotlin.Int origin=null
+                                ARG arg1: GET_VAR 'var tmp_27: kotlin.Int declared in <root>.Recursive.run$match' type=kotlin.Int origin=null
+                              then: BLOCK type=kotlin.Unit origin=null
+                                WHEN type=kotlin.Unit origin=null
+                                  BRANCH
+                                    if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
+                                      ARG arg0: GET_VAR 'var tmp_28: kotlin.Int declared in <root>.Recursive.run$match' type=kotlin.Int origin=null
+                                      ARG arg1: CONST Int type=kotlin.Int value=0
+                                    then: SET_VAR 'var tmp_28: kotlin.Int declared in <root>.Recursive.run$match' type=kotlin.Unit origin=EQ
+                                      CONST Int type=kotlin.Int value=0
+                                SET_VAR 'var tmp_29: kotlin.Boolean declared in <root>.Recursive.run$match' type=kotlin.Unit origin=EQ
+                                  CONST Boolean type=kotlin.Boolean value=false
+                            BRANCH
+                              if: CONST Boolean type=kotlin.Boolean value=true
+                              then: BLOCK type=kotlin.Unit origin=null
+                                SET_VAR 'var tmp_27: kotlin.Int declared in <root>.Recursive.run$match' type=kotlin.Unit origin=EQ
+                                  GET_VAR 'val tmp_31: kotlin.Int declared in <root>.Recursive.run$match' type=kotlin.Int origin=null
+                                SET_VAR 'var tmp_28: kotlin.Int declared in <root>.Recursive.run$match' type=kotlin.Unit origin=EQ
+                                  CALL 'public final fun plus (other: kotlin.Int): kotlin.Int declared in kotlin.Int' type=kotlin.Int origin=null
+                                    ARG <this>: GET_VAR 'var tmp_28: kotlin.Int declared in <root>.Recursive.run$match' type=kotlin.Int origin=null
+                                    ARG other: CONST Int type=kotlin.Int value=1
+                  WHEN type=kotlin.Int origin=null
+                    BRANCH
+                      if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
+                        ARG arg0: GET_VAR 'var tmp_28: kotlin.Int declared in <root>.Recursive.run$match' type=kotlin.Int origin=null
+                        ARG arg1: CONST Int type=kotlin.Int value=0
+                      then: CONST Int type=kotlin.Int value=-1
+                    BRANCH
+                      if: CONST Boolean type=kotlin.Boolean value=true
+                      then: GET_VAR 'var tmp_27: kotlin.Int declared in <root>.Recursive.run$match' type=kotlin.Int origin=null
+        CALL 'public final fun memoize (key: kotlin.String, pos: kotlin.Int, end: kotlin.Int, mark: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord.MatchState' type=kotlin.Unit origin=null
+          ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Recursive.run$match' type=io.github.amplextro.akord.MatchState origin=null
+          ARG key: CONST String type=kotlin.String value="Recursive.run"
+          ARG pos: GET_VAR 'pos: kotlin.Int declared in <root>.Recursive.run$match' type=kotlin.Int origin=null
+          ARG end: GET_VAR 'val tmp_25: kotlin.Int declared in <root>.Recursive.run$match' type=kotlin.Int origin=null
+          ARG mark: GET_VAR 'val tmp_23: kotlin.Int declared in <root>.Recursive.run$match' type=kotlin.Int origin=null
+        RETURN type=kotlin.Nothing from='public final fun run$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.Recursive'
+          GET_VAR 'val tmp_25: kotlin.Int declared in <root>.Recursive.run$match' type=kotlin.Int origin=null
+    FUN name:all visibility:public modality:FINAL returnType:io.github.amplextro.akord.Rule
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Recursive
+      annotations:
+        Start
+        AkordRuleInfo(nullable = true, alwaysSucceeds = true, leftCalls = "Recursive`run`Recursive`item")
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun all (): io.github.amplextro.akord.Rule declared in <root>.Recursive'
+          CALL 'public final fun many (body: io.github.amplextro.akord.Rule): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
+            ARG body: CALL 'public final fun plus (<this>: io.github.amplextro.akord.Rule, other: io.github.amplextro.akord.Rule): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=PLUS
+              ARG <this>: CALL 'public final fun ahead (body: io.github.amplextro.akord.Rule): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
+                ARG body: CALL 'public final fun ruleRef (name: kotlin.String, body: kotlin.Function0<io.github.amplextro.akord.Rule>): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
+                  ARG name: CONST String type=kotlin.String value="Recursive.run"
+                  ARG body: FUN_EXPR type=kotlin.Function0<io.github.amplextro.akord.Rule> origin=LAMBDA
+                    FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:io.github.amplextro.akord.Rule
+                      BLOCK_BODY
+                        RETURN type=kotlin.Nothing from='local final fun <anonymous> (): io.github.amplextro.akord.Rule declared in <root>.Recursive.all'
+                          CALL 'public final fun run (): io.github.amplextro.akord.Rule declared in <root>.Recursive' type=io.github.amplextro.akord.Rule origin=null
+                            ARG <this>: GET_VAR '<this>: <root>.Recursive declared in <root>.Recursive.all' type=<root>.Recursive origin=IMPLICIT_ARGUMENT
+              ARG other: CALL 'public final fun ruleRef (name: kotlin.String, body: kotlin.Function0<io.github.amplextro.akord.Rule>): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
+                ARG name: CONST String type=kotlin.String value="Recursive.item"
+                ARG body: FUN_EXPR type=kotlin.Function0<io.github.amplextro.akord.Rule> origin=LAMBDA
+                  FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:io.github.amplextro.akord.Rule
+                    BLOCK_BODY
+                      RETURN type=kotlin.Nothing from='local final fun <anonymous> (): io.github.amplextro.akord.Rule declared in <root>.Recursive.all'
+                        CALL 'public final fun item (): io.github.amplextro.akord.Rule declared in <root>.Recursive' type=io.github.amplextro.akord.Rule origin=null
+                          ARG <this>: GET_VAR '<this>: <root>.Recursive declared in <root>.Recursive.all' type=<root>.Recursive origin=IMPLICIT_ARGUMENT
+    FUN name:item visibility:public modality:FINAL returnType:io.github.amplextro.akord.Rule
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Recursive
+      annotations:
+        AkordRuleInfo(nullable = false, alwaysSucceeds = false, leftCalls = "")
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun item (): io.github.amplextro.akord.Rule declared in <root>.Recursive'
+          CALL 'public final fun charIn (range: kotlin.ranges.CharRange): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
+            ARG range: CALL 'public final fun rangeTo (other: kotlin.Char): kotlin.ranges.CharRange declared in kotlin.Char' type=kotlin.ranges.CharRange origin=RANGE
+              ARG <this>: CONST Char type=kotlin.Char value='a'
+              ARG other: CONST Char type=kotlin.Char value='z'
+    FUN name:run visibility:public modality:FINAL returnType:io.github.amplextro.akord.Rule
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Recursive
+      annotations:
+        AkordRuleInfo(nullable = false, alwaysSucceeds = false, leftCalls = "Recursive`item")
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun run (): io.github.amplextro.akord.Rule declared in <root>.Recursive'
+          CALL 'public final fun plus (<this>: io.github.amplextro.akord.Rule, other: io.github.amplextro.akord.Rule): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=PLUS
+            ARG <this>: CALL 'public final fun ruleRef (name: kotlin.String, body: kotlin.Function0<io.github.amplextro.akord.Rule>): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
+              ARG name: CONST String type=kotlin.String value="Recursive.item"
+              ARG body: FUN_EXPR type=kotlin.Function0<io.github.amplextro.akord.Rule> origin=LAMBDA
+                FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:io.github.amplextro.akord.Rule
+                  BLOCK_BODY
+                    RETURN type=kotlin.Nothing from='local final fun <anonymous> (): io.github.amplextro.akord.Rule declared in <root>.Recursive.run'
+                      CALL 'public final fun item (): io.github.amplextro.akord.Rule declared in <root>.Recursive' type=io.github.amplextro.akord.Rule origin=null
+                        ARG <this>: GET_VAR '<this>: <root>.Recursive declared in <root>.Recursive.run' type=<root>.Recursive origin=IMPLICIT_ARGUMENT
+            ARG other: CALL 'public final fun opt (body: io.github.amplextro.akord.Rule): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
+              ARG body: CALL 'public final fun ruleRef (name: kotlin.String, body: kotlin.Function0<io.github.amplextro.akord.Rule>): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
+                ARG name: CONST String type=kotlin.String value="Recursive.run"
+                ARG body: FUN_EXPR type=kotlin.Function0<io.github.amplextro.akord.Rule> origin=LAMBDA
+                  FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:io.github.amplextro.akord.Rule
+                    BLOCK_BODY
+                      RETURN type=kotlin.Nothing from='local final fun <anonymous> (): io.github.amplextro.akord.Rule declared in <root>.Recursive.run'
+                        CALL 'public final fun run (): io.github.amplextro.akord.Rule declared in <root>.Recursive' type=io.github.amplextro.akord.Rule origin=null
+                          ARG <this>: GET_VAR '<this>: <root>.Recursive declared in <root>.Recursive.run' type=<root>.Recursive origin=IMPLICIT_ARGUMENT
+  CLASS OBJECT name:Repeated modality:FINAL visibility:public superTypes:[kotlin.Any]
+    annotations:
+      Grammar(memoize = true)
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Repeated
+    CLASS GENERATED[io.github.amplextro.akord.compiler.fir.MatchesGenerator.MatchEntireKey] CLASS name:Match$Impl modality:FINAL visibility:public superTypes:[<root>.Repeated.Match]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Repeated.Match$Impl
+      FIELD name:input type:kotlin.CharSequence visibility:private
+      FIELD name:state type:io.github.amplextro.akord.MatchState visibility:private
+      FIELD name:from type:kotlin.Int visibility:private
+      FIELD name:to type:kotlin.Int visibility:private
+      CONSTRUCTOR visibility:public returnType:<root>.Repeated.Match$Impl [primary]
+        VALUE_PARAMETER kind:Regular name:input index:0 type:kotlin.CharSequence
+        VALUE_PARAMETER kind:Regular name:state index:1 type:io.github.amplextro.akord.MatchState
+        VALUE_PARAMETER kind:Regular name:from index:2 type:kotlin.Int
+        VALUE_PARAMETER kind:Regular name:to index:3 type:kotlin.Int
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[io.github.amplextro.akord.compiler.fir.MatchesGenerator.MatchEntireKey] CLASS name:Match$Impl modality:FINAL visibility:public superTypes:[<root>.Repeated.Match]' type=kotlin.Unit
+          SET_FIELD 'FIELD name:input type:kotlin.CharSequence visibility:private declared in <root>.Repeated.Match$Impl' type=kotlin.Unit origin=null
+            receiver: GET_VAR '<this>: <root>.Repeated.Match$Impl declared in <root>.Repeated.Match$Impl' type=<root>.Repeated.Match$Impl origin=null
+            value: GET_VAR 'input: kotlin.CharSequence declared in <root>.Repeated.Match$Impl.<init>' type=kotlin.CharSequence origin=null
+          SET_FIELD 'FIELD name:state type:io.github.amplextro.akord.MatchState visibility:private declared in <root>.Repeated.Match$Impl' type=kotlin.Unit origin=null
+            receiver: GET_VAR '<this>: <root>.Repeated.Match$Impl declared in <root>.Repeated.Match$Impl' type=<root>.Repeated.Match$Impl origin=null
+            value: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Repeated.Match$Impl.<init>' type=io.github.amplextro.akord.MatchState origin=null
+          SET_FIELD 'FIELD name:from type:kotlin.Int visibility:private declared in <root>.Repeated.Match$Impl' type=kotlin.Unit origin=null
+            receiver: GET_VAR '<this>: <root>.Repeated.Match$Impl declared in <root>.Repeated.Match$Impl' type=<root>.Repeated.Match$Impl origin=null
+            value: GET_VAR 'from: kotlin.Int declared in <root>.Repeated.Match$Impl.<init>' type=kotlin.Int origin=null
+          SET_FIELD 'FIELD name:to type:kotlin.Int visibility:private declared in <root>.Repeated.Match$Impl' type=kotlin.Unit origin=null
+            receiver: GET_VAR '<this>: <root>.Repeated.Match$Impl declared in <root>.Repeated.Match$Impl' type=<root>.Repeated.Match$Impl origin=null
+            value: GET_VAR 'to: kotlin.Int declared in <root>.Repeated.Match$Impl.<init>' type=kotlin.Int origin=null
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in <root>.Repeated.Match
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in <root>.Repeated.Match
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in <root>.Repeated.Match
+      PROPERTY GENERATED[io.github.amplextro.akord.compiler.fir.MatchesGenerator.MatchEntireKey] name:item visibility:public modality:FINAL [val]
+        overridden:
+          public abstract item: kotlin.collections.List<kotlin.String> declared in <root>.Repeated.Match
+        FUN GENERATED[io.github.amplextro.akord.compiler.fir.MatchesGenerator.MatchEntireKey] name:<get-item> visibility:public modality:FINAL returnType:kotlin.collections.List<kotlin.String>
+          VALUE_PARAMETER GENERATED[io.github.amplextro.akord.compiler.fir.MatchesGenerator.MatchEntireKey] kind:DispatchReceiver name:<this> index:0 type:<root>.Repeated.Match$Impl
+          correspondingProperty: PROPERTY GENERATED[io.github.amplextro.akord.compiler.fir.MatchesGenerator.MatchEntireKey] name:item visibility:public modality:FINAL [val]
+          overridden:
+            public abstract fun <get-item> (): kotlin.collections.List<kotlin.String> declared in <root>.Repeated.Match
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-item> (): kotlin.collections.List<kotlin.String> declared in <root>.Repeated.Match$Impl'
+              CALL 'public final fun all (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int, vararg nested: kotlin.String): kotlin.collections.List<kotlin.String> declared in io.github.amplextro.akord.MatchState' type=kotlin.collections.List<kotlin.String> origin=null
+                ARG <this>: GET_FIELD 'FIELD name:state type:io.github.amplextro.akord.MatchState visibility:private declared in <root>.Repeated.Match$Impl' type=io.github.amplextro.akord.MatchState origin=null
+                  receiver: GET_VAR '<this>: <root>.Repeated.Match$Impl declared in <root>.Repeated.Match$Impl.<get-item>' type=<root>.Repeated.Match$Impl origin=null
+                ARG key: CONST String type=kotlin.String value="Repeated.item"
+                ARG input: GET_FIELD 'FIELD name:input type:kotlin.CharSequence visibility:private declared in <root>.Repeated.Match$Impl' type=kotlin.CharSequence origin=null
+                  receiver: GET_VAR '<this>: <root>.Repeated.Match$Impl declared in <root>.Repeated.Match$Impl.<get-item>' type=<root>.Repeated.Match$Impl origin=null
+                ARG from: GET_FIELD 'FIELD name:from type:kotlin.Int visibility:private declared in <root>.Repeated.Match$Impl' type=kotlin.Int origin=null
+                  receiver: GET_VAR '<this>: <root>.Repeated.Match$Impl declared in <root>.Repeated.Match$Impl.<get-item>' type=<root>.Repeated.Match$Impl origin=null
+                ARG to: GET_FIELD 'FIELD name:to type:kotlin.Int visibility:private declared in <root>.Repeated.Match$Impl' type=kotlin.Int origin=null
+                  receiver: GET_VAR '<this>: <root>.Repeated.Match$Impl declared in <root>.Repeated.Match$Impl.<get-item>' type=<root>.Repeated.Match$Impl origin=null
+                ARG nested: VARARG type=kotlin.Array<kotlin.String> varargElementType=kotlin.String
+    CLASS INTERFACE name:Match modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Repeated.Match
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in kotlin.Any
+      PROPERTY name:item visibility:public modality:ABSTRACT [val]
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-item> visibility:public modality:ABSTRACT returnType:kotlin.collections.List<kotlin.String>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Repeated.Match
+          correspondingProperty: PROPERTY name:item visibility:public modality:ABSTRACT [val]
+    CONSTRUCTOR visibility:private returnType:<root>.Repeated [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS OBJECT name:Repeated modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+    FUN GENERATED[io.github.amplextro.akord.compiler.fir.MatchesGenerator.Key] name:matches visibility:public modality:FINAL returnType:kotlin.Boolean
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Repeated
+      VALUE_PARAMETER GENERATED[io.github.amplextro.akord.compiler.fir.MatchesGenerator.Key] kind:Regular name:input index:1 type:kotlin.CharSequence
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun matches (input: kotlin.CharSequence): kotlin.Boolean declared in <root>.Repeated'
+          CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+            ARG arg0: CALL 'public final fun all$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.Repeated' type=kotlin.Int origin=null
+              ARG <this>: GET_VAR '<this>: <root>.Repeated declared in <root>.Repeated.matches' type=<root>.Repeated origin=null
+              ARG input: GET_VAR 'input: kotlin.CharSequence declared in <root>.Repeated.matches' type=kotlin.CharSequence origin=null
+              ARG pos: CONST Int type=kotlin.Int value=0
+              ARG state: CONSTRUCTOR_CALL 'public constructor <init> (recording: kotlin.Boolean) declared in io.github.amplextro.akord.MatchState' type=io.github.amplextro.akord.MatchState origin=null
+                ARG recording: CONST Boolean type=kotlin.Boolean value=false
+            ARG arg1: CALL 'public abstract fun <get-length> (): kotlin.Int declared in kotlin.CharSequence' type=kotlin.Int origin=null
+              ARG <this>: GET_VAR 'input: kotlin.CharSequence declared in <root>.Repeated.matches' type=kotlin.CharSequence origin=null
+    FUN GENERATED[io.github.amplextro.akord.compiler.fir.MatchesGenerator.MatchEntireKey] name:matchEntire visibility:public modality:FINAL returnType:<root>.Repeated.Match?
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Repeated
+      VALUE_PARAMETER GENERATED[io.github.amplextro.akord.compiler.fir.MatchesGenerator.MatchEntireKey] kind:Regular name:input index:1 type:kotlin.CharSequence
+      BLOCK_BODY
+        VAR IR_TEMPORARY_VARIABLE name:tmp_32 type:io.github.amplextro.akord.MatchState [val]
+          CONSTRUCTOR_CALL 'public constructor <init> (recording: kotlin.Boolean) declared in io.github.amplextro.akord.MatchState' type=io.github.amplextro.akord.MatchState origin=null
+            ARG recording: CONST Boolean type=kotlin.Boolean value=true
+        VAR IR_TEMPORARY_VARIABLE name:tmp_33 type:kotlin.Int [val]
+          CALL 'public abstract fun <get-length> (): kotlin.Int declared in kotlin.CharSequence' type=kotlin.Int origin=null
+            ARG <this>: GET_VAR 'input: kotlin.CharSequence declared in <root>.Repeated.matchEntire' type=kotlin.CharSequence origin=null
+        WHEN type=kotlin.Unit origin=null
+          BRANCH
+            if: CALL 'public final fun not (): kotlin.Boolean declared in kotlin.Boolean' type=kotlin.Boolean origin=EXCLEQ
+              ARG <this>: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EXCLEQ
+                ARG arg0: CALL 'public final fun all$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.Repeated' type=kotlin.Int origin=null
+                  ARG <this>: GET_VAR '<this>: <root>.Repeated declared in <root>.Repeated.matchEntire' type=<root>.Repeated origin=null
+                  ARG input: GET_VAR 'input: kotlin.CharSequence declared in <root>.Repeated.matchEntire' type=kotlin.CharSequence origin=null
+                  ARG pos: CONST Int type=kotlin.Int value=0
+                  ARG state: GET_VAR 'val tmp_32: io.github.amplextro.akord.MatchState declared in <root>.Repeated.matchEntire' type=io.github.amplextro.akord.MatchState origin=null
+                ARG arg1: GET_VAR 'val tmp_33: kotlin.Int declared in <root>.Repeated.matchEntire' type=kotlin.Int origin=null
+            then: RETURN type=kotlin.Nothing from='public final fun matchEntire (input: kotlin.CharSequence): <root>.Repeated.Match? declared in <root>.Repeated'
+              CONST Null type=kotlin.Nothing? value=null
+        RETURN type=kotlin.Nothing from='public final fun matchEntire (input: kotlin.CharSequence): <root>.Repeated.Match? declared in <root>.Repeated'
+          CONSTRUCTOR_CALL 'public constructor <init> (input: kotlin.CharSequence, state: io.github.amplextro.akord.MatchState, from: kotlin.Int, to: kotlin.Int) declared in <root>.Repeated.Match$Impl' type=<root>.Repeated.Match$Impl origin=null
+            ARG input: GET_VAR 'input: kotlin.CharSequence declared in <root>.Repeated.matchEntire' type=kotlin.CharSequence origin=null
+            ARG state: GET_VAR 'val tmp_32: io.github.amplextro.akord.MatchState declared in <root>.Repeated.matchEntire' type=io.github.amplextro.akord.MatchState origin=null
+            ARG from: CONST Int type=kotlin.Int value=0
+            ARG to: CALL 'public final fun finish (): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
+              ARG <this>: GET_VAR 'val tmp_32: io.github.amplextro.akord.MatchState declared in <root>.Repeated.matchEntire' type=io.github.amplextro.akord.MatchState origin=null
+    FUN GENERATED[io.github.amplextro.akord.compiler.ir.RuleMatcherGenerator.Key] name:all$match visibility:public modality:FINAL returnType:kotlin.Int
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Repeated
+      VALUE_PARAMETER kind:Regular name:input index:1 type:kotlin.CharSequence
+      VALUE_PARAMETER kind:Regular name:pos index:2 type:kotlin.Int
+      VALUE_PARAMETER kind:Regular name:state index:3 type:io.github.amplextro.akord.MatchState
+      annotations:
+        Deprecated(message = "Generated by the aKord compiler plugin for code generated in other modules.", replaceWith = <null>, level = DeprecationLevel.HIDDEN)
+        AkordInternalApi
+      BLOCK_BODY
+        VAR IR_TEMPORARY_VARIABLE name:tmp_34 type:kotlin.Int [val]
+          CALL 'public final fun recall (key: kotlin.String, pos: kotlin.Int): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
+            ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Repeated.all$match' type=io.github.amplextro.akord.MatchState origin=null
+            ARG key: CONST String type=kotlin.String value="Repeated.all"
+            ARG pos: GET_VAR 'pos: kotlin.Int declared in <root>.Repeated.all$match' type=kotlin.Int origin=null
+        WHEN type=kotlin.Unit origin=null
+          BRANCH
+            if: CALL 'public final fun not (): kotlin.Boolean declared in kotlin.Boolean' type=kotlin.Boolean origin=EXCLEQ
+              ARG <this>: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EXCLEQ
+                ARG arg0: GET_VAR 'val tmp_34: kotlin.Int declared in <root>.Repeated.all$match' type=kotlin.Int origin=null
+                ARG arg1: CONST Int type=kotlin.Int value=-2
+            then: RETURN type=kotlin.Nothing from='public final fun all$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.Repeated'
+              GET_VAR 'val tmp_34: kotlin.Int declared in <root>.Repeated.all$match' type=kotlin.Int origin=null
+        VAR IR_TEMPORARY_VARIABLE name:tmp_35 type:kotlin.Int [val]
+          CALL 'public final fun mark (): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
+            ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Repeated.all$match' type=io.github.amplextro.akord.MatchState origin=null
+        VAR IR_TEMPORARY_VARIABLE name:tmp_36 type:kotlin.Int [val]
+          CALL 'public abstract fun <get-length> (): kotlin.Int declared in kotlin.CharSequence' type=kotlin.Int origin=null
+            ARG <this>: GET_VAR 'input: kotlin.CharSequence declared in <root>.Repeated.all$match' type=kotlin.CharSequence origin=null
+        VAR IR_TEMPORARY_VARIABLE name:tmp_37 type:kotlin.Int [val]
+          BLOCK type=kotlin.Int origin=null
+            VAR IR_TEMPORARY_VARIABLE name:tmp_38 type:kotlin.Int [var]
+              GET_VAR 'pos: kotlin.Int declared in <root>.Repeated.all$match' type=kotlin.Int origin=null
+            VAR IR_TEMPORARY_VARIABLE name:tmp_39 type:kotlin.Int [var]
+              CONST Int type=kotlin.Int value=0
+            VAR IR_TEMPORARY_VARIABLE name:tmp_40 type:kotlin.Boolean [var]
+              CONST Boolean type=kotlin.Boolean value=true
+            WHILE label=null origin=null
+              condition: GET_VAR 'var tmp_40: kotlin.Boolean declared in <root>.Repeated.all$match' type=kotlin.Boolean origin=null
+              body: BLOCK type=kotlin.Unit origin=null
+                VAR IR_TEMPORARY_VARIABLE name:tmp_41 type:kotlin.Int [val]
+                  CALL 'public final fun mark (): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
+                    ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Repeated.all$match' type=io.github.amplextro.akord.MatchState origin=null
+                VAR IR_TEMPORARY_VARIABLE name:tmp_42 type:kotlin.Int [val]
+                  BLOCK type=kotlin.Int origin=null
+                    VAR IR_TEMPORARY_VARIABLE name:tmp_43 type:kotlin.Int [val]
+                      BLOCK type=kotlin.Int origin=null
+                        VAR IR_TEMPORARY_VARIABLE name:tmp_44 type:kotlin.Int [val]
+                          CALL 'public final fun mark (): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
+                            ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Repeated.all$match' type=io.github.amplextro.akord.MatchState origin=null
+                        VAR IR_TEMPORARY_VARIABLE name:tmp_45 type:kotlin.Int [val]
+                          CALL 'public final fun run$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.Repeated' type=kotlin.Int origin=null
+                            ARG <this>: GET_OBJECT 'CLASS OBJECT name:Repeated modality:FINAL visibility:public superTypes:[kotlin.Any]' type=<root>.Repeated
+                            ARG input: GET_VAR 'input: kotlin.CharSequence declared in <root>.Repeated.all$match' type=kotlin.CharSequence origin=null
+                            ARG pos: GET_VAR 'var tmp_38: kotlin.Int declared in <root>.Repeated.all$match' type=kotlin.Int origin=null
+                            ARG state: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Repeated.all$match' type=io.github.amplextro.akord.MatchState origin=null
+                        CALL 'public final fun reset (mark: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord.MatchState' type=kotlin.Unit origin=null
+                          ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Repeated.all$match' type=io.github.amplextro.akord.MatchState origin=null
+                          ARG mark: GET_VAR 'val tmp_44: kotlin.Int declared in <root>.Repeated.all$match' type=kotlin.Int origin=null
+                        WHEN type=kotlin.Int origin=null
+                          BRANCH
+                            if: WHEN type=kotlin.Boolean origin=null
+                              BRANCH
+                                if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
+                                  ARG arg0: GET_VAR 'val tmp_45: kotlin.Int declared in <root>.Repeated.all$match' type=kotlin.Int origin=null
+                                  ARG arg1: CONST Int type=kotlin.Int value=0
+                                then: CONST Boolean type=kotlin.Boolean value=false
+                              BRANCH
+                                if: CONST Boolean type=kotlin.Boolean value=true
+                                then: CONST Boolean type=kotlin.Boolean value=true
+                            then: GET_VAR 'var tmp_38: kotlin.Int declared in <root>.Repeated.all$match' type=kotlin.Int origin=null
+                          BRANCH
+                            if: CONST Boolean type=kotlin.Boolean value=true
+                            then: CONST Int type=kotlin.Int value=-1
+                    WHEN type=kotlin.Int origin=null
+                      BRANCH
+                        if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
+                          ARG arg0: GET_VAR 'val tmp_43: kotlin.Int declared in <root>.Repeated.all$match' type=kotlin.Int origin=null
+                          ARG arg1: CONST Int type=kotlin.Int value=0
+                        then: CONST Int type=kotlin.Int value=-1
+                      BRANCH
+                        if: CONST Boolean type=kotlin.Boolean value=true
+                        then: CALL 'public final fun item$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.Repeated' type=kotlin.Int origin=null
+                          ARG <this>: GET_OBJECT 'CLASS OBJECT name:Repeated modality:FINAL visibility:public superTypes:[kotlin.Any]' type=<root>.Repeated
+                          ARG input: GET_VAR 'input: kotlin.CharSequence declared in <root>.Repeated.all$match' type=kotlin.CharSequence origin=null
+                          ARG pos: GET_VAR 'val tmp_43: kotlin.Int declared in <root>.Repeated.all$match' type=kotlin.Int origin=null
+                          ARG state: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Repeated.all$match' type=io.github.amplextro.akord.MatchState origin=null
+                WHEN type=kotlin.Unit origin=null
+                  BRANCH
+                    if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
+                      ARG arg0: GET_VAR 'val tmp_42: kotlin.Int declared in <root>.Repeated.all$match' type=kotlin.Int origin=null
+                      ARG arg1: CONST Int type=kotlin.Int value=0
+                    then: BLOCK type=kotlin.Unit origin=null
+                      CALL 'public final fun reset (mark: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord.MatchState' type=kotlin.Unit origin=null
+                        ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Repeated.all$match' type=io.github.amplextro.akord.MatchState origin=null
+                        ARG mark: GET_VAR 'val tmp_41: kotlin.Int declared in <root>.Repeated.all$match' type=kotlin.Int origin=null
+                      SET_VAR 'var tmp_40: kotlin.Boolean declared in <root>.Repeated.all$match' type=kotlin.Unit origin=EQ
+                        CONST Boolean type=kotlin.Boolean value=false
+                  BRANCH
+                    if: CONST Boolean type=kotlin.Boolean value=true
+                    then: WHEN type=kotlin.Unit origin=null
+                      BRANCH
+                        if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+                          ARG arg0: GET_VAR 'val tmp_42: kotlin.Int declared in <root>.Repeated.all$match' type=kotlin.Int origin=null
+                          ARG arg1: GET_VAR 'var tmp_38: kotlin.Int declared in <root>.Repeated.all$match' type=kotlin.Int origin=null
+                        then: BLOCK type=kotlin.Unit origin=null
+                          WHEN type=kotlin.Unit origin=null
+                            BRANCH
+                              if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
+                                ARG arg0: GET_VAR 'var tmp_39: kotlin.Int declared in <root>.Repeated.all$match' type=kotlin.Int origin=null
+                                ARG arg1: CONST Int type=kotlin.Int value=0
+                              then: SET_VAR 'var tmp_39: kotlin.Int declared in <root>.Repeated.all$match' type=kotlin.Unit origin=EQ
+                                CONST Int type=kotlin.Int value=0
+                          SET_VAR 'var tmp_40: kotlin.Boolean declared in <root>.Repeated.all$match' type=kotlin.Unit origin=EQ
+                            CONST Boolean type=kotlin.Boolean value=false
+                      BRANCH
+                        if: CONST Boolean type=kotlin.Boolean value=true
+                        then: BLOCK type=kotlin.Unit origin=null
+                          SET_VAR 'var tmp_38: kotlin.Int declared in <root>.Repeated.all$match' type=kotlin.Unit origin=EQ
+                            GET_VAR 'val tmp_42: kotlin.Int declared in <root>.Repeated.all$match' type=kotlin.Int origin=null
+                          SET_VAR 'var tmp_39: kotlin.Int declared in <root>.Repeated.all$match' type=kotlin.Unit origin=EQ
+                            CALL 'public final fun plus (other: kotlin.Int): kotlin.Int declared in kotlin.Int' type=kotlin.Int origin=null
+                              ARG <this>: GET_VAR 'var tmp_39: kotlin.Int declared in <root>.Repeated.all$match' type=kotlin.Int origin=null
+                              ARG other: CONST Int type=kotlin.Int value=1
+            WHEN type=kotlin.Int origin=null
+              BRANCH
+                if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
+                  ARG arg0: GET_VAR 'var tmp_39: kotlin.Int declared in <root>.Repeated.all$match' type=kotlin.Int origin=null
+                  ARG arg1: CONST Int type=kotlin.Int value=0
+                then: CONST Int type=kotlin.Int value=-1
+              BRANCH
+                if: CONST Boolean type=kotlin.Boolean value=true
+                then: GET_VAR 'var tmp_38: kotlin.Int declared in <root>.Repeated.all$match' type=kotlin.Int origin=null
+        CALL 'public final fun memoize (key: kotlin.String, pos: kotlin.Int, end: kotlin.Int, mark: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord.MatchState' type=kotlin.Unit origin=null
+          ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Repeated.all$match' type=io.github.amplextro.akord.MatchState origin=null
+          ARG key: CONST String type=kotlin.String value="Repeated.all"
+          ARG pos: GET_VAR 'pos: kotlin.Int declared in <root>.Repeated.all$match' type=kotlin.Int origin=null
+          ARG end: GET_VAR 'val tmp_37: kotlin.Int declared in <root>.Repeated.all$match' type=kotlin.Int origin=null
+          ARG mark: GET_VAR 'val tmp_35: kotlin.Int declared in <root>.Repeated.all$match' type=kotlin.Int origin=null
+        RETURN type=kotlin.Nothing from='public final fun all$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.Repeated'
+          GET_VAR 'val tmp_37: kotlin.Int declared in <root>.Repeated.all$match' type=kotlin.Int origin=null
+    FUN GENERATED[io.github.amplextro.akord.compiler.ir.RuleMatcherGenerator.Key] name:item$match visibility:public modality:FINAL returnType:kotlin.Int
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Repeated
+      VALUE_PARAMETER kind:Regular name:input index:1 type:kotlin.CharSequence
+      VALUE_PARAMETER kind:Regular name:pos index:2 type:kotlin.Int
+      VALUE_PARAMETER kind:Regular name:state index:3 type:io.github.amplextro.akord.MatchState
+      annotations:
+        Deprecated(message = "Generated by the aKord compiler plugin for code generated in other modules.", replaceWith = <null>, level = DeprecationLevel.HIDDEN)
+        AkordInternalApi
+      BLOCK_BODY
+        VAR IR_TEMPORARY_VARIABLE name:tmp_46 type:kotlin.Int [val]
+          CALL 'public final fun recall (key: kotlin.String, pos: kotlin.Int): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
+            ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Repeated.item$match' type=io.github.amplextro.akord.MatchState origin=null
+            ARG key: CONST String type=kotlin.String value="Repeated.item"
+            ARG pos: GET_VAR 'pos: kotlin.Int declared in <root>.Repeated.item$match' type=kotlin.Int origin=null
+        WHEN type=kotlin.Unit origin=null
+          BRANCH
+            if: CALL 'public final fun not (): kotlin.Boolean declared in kotlin.Boolean' type=kotlin.Boolean origin=EXCLEQ
+              ARG <this>: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EXCLEQ
+                ARG arg0: GET_VAR 'val tmp_46: kotlin.Int declared in <root>.Repeated.item$match' type=kotlin.Int origin=null
+                ARG arg1: CONST Int type=kotlin.Int value=-2
+            then: RETURN type=kotlin.Nothing from='public final fun item$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.Repeated'
+              GET_VAR 'val tmp_46: kotlin.Int declared in <root>.Repeated.item$match' type=kotlin.Int origin=null
+        VAR IR_TEMPORARY_VARIABLE name:tmp_47 type:kotlin.Int [val]
+          CALL 'public final fun mark (): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
+            ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Repeated.item$match' type=io.github.amplextro.akord.MatchState origin=null
+        VAR IR_TEMPORARY_VARIABLE name:tmp_48 type:kotlin.Int [val]
+          CALL 'public abstract fun <get-length> (): kotlin.Int declared in kotlin.CharSequence' type=kotlin.Int origin=null
+            ARG <this>: GET_VAR 'input: kotlin.CharSequence declared in <root>.Repeated.item$match' type=kotlin.CharSequence origin=null
+        VAR IR_TEMPORARY_VARIABLE name:tmp_49 type:kotlin.Int [val]
+          WHEN type=kotlin.Int origin=null
+            BRANCH
+              if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
+                ARG arg0: GET_VAR 'pos: kotlin.Int declared in <root>.Repeated.item$match' type=kotlin.Int origin=null
+                ARG arg1: GET_VAR 'val tmp_48: kotlin.Int declared in <root>.Repeated.item$match' type=kotlin.Int origin=null
+              then: BLOCK type=kotlin.Int origin=null
+                VAR IR_TEMPORARY_VARIABLE name:tmp_50 type:kotlin.Char [val]
+                  CALL 'public abstract fun get (index: kotlin.Int): kotlin.Char declared in kotlin.CharSequence' type=kotlin.Char origin=null
+                    ARG <this>: GET_VAR 'input: kotlin.CharSequence declared in <root>.Repeated.item$match' type=kotlin.CharSequence origin=null
+                    ARG index: GET_VAR 'pos: kotlin.Int declared in <root>.Repeated.item$match' type=kotlin.Int origin=null
+                WHEN type=kotlin.Int origin=null
+                  BRANCH
+                    if: WHEN type=kotlin.Boolean origin=null
+                      BRANCH
+                        if: CALL 'public final fun lessOrEqual (arg0: kotlin.Char, arg1: kotlin.Char): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
+                          ARG arg0: CONST Char type=kotlin.Char value='a'
+                          ARG arg1: GET_VAR 'val tmp_50: kotlin.Char declared in <root>.Repeated.item$match' type=kotlin.Char origin=null
+                        then: CALL 'public final fun lessOrEqual (arg0: kotlin.Char, arg1: kotlin.Char): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
+                          ARG arg0: GET_VAR 'val tmp_50: kotlin.Char declared in <root>.Repeated.item$match' type=kotlin.Char origin=null
+                          ARG arg1: CONST Char type=kotlin.Char value='z'
+                      BRANCH
+                        if: CONST Boolean type=kotlin.Boolean value=true
+                        then: CONST Boolean type=kotlin.Boolean value=false
+                    then: CALL 'public final fun plus (other: kotlin.Int): kotlin.Int declared in kotlin.Int' type=kotlin.Int origin=null
+                      ARG <this>: GET_VAR 'pos: kotlin.Int declared in <root>.Repeated.item$match' type=kotlin.Int origin=null
+                      ARG other: CONST Int type=kotlin.Int value=1
+                  BRANCH
+                    if: CONST Boolean type=kotlin.Boolean value=true
+                    then: CONST Int type=kotlin.Int value=-1
+            BRANCH
+              if: CONST Boolean type=kotlin.Boolean value=true
+              then: CONST Int type=kotlin.Int value=-1
+        WHEN type=kotlin.Unit origin=null
+          BRANCH
+            if: WHEN type=kotlin.Boolean origin=null
+              BRANCH
+                if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
+                  ARG arg0: GET_VAR 'val tmp_49: kotlin.Int declared in <root>.Repeated.item$match' type=kotlin.Int origin=null
+                  ARG arg1: CONST Int type=kotlin.Int value=0
+                then: CONST Boolean type=kotlin.Boolean value=false
+              BRANCH
+                if: CONST Boolean type=kotlin.Boolean value=true
+                then: CONST Boolean type=kotlin.Boolean value=true
+            then: CALL 'public final fun record (key: kotlin.String, start: kotlin.Int, end: kotlin.Int, mark: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord.MatchState' type=kotlin.Unit origin=null
+              ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Repeated.item$match' type=io.github.amplextro.akord.MatchState origin=null
+              ARG key: CONST String type=kotlin.String value="Repeated.item"
+              ARG start: GET_VAR 'pos: kotlin.Int declared in <root>.Repeated.item$match' type=kotlin.Int origin=null
+              ARG end: GET_VAR 'val tmp_49: kotlin.Int declared in <root>.Repeated.item$match' type=kotlin.Int origin=null
+              ARG mark: GET_VAR 'val tmp_47: kotlin.Int declared in <root>.Repeated.item$match' type=kotlin.Int origin=null
+        CALL 'public final fun memoize (key: kotlin.String, pos: kotlin.Int, end: kotlin.Int, mark: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord.MatchState' type=kotlin.Unit origin=null
+          ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Repeated.item$match' type=io.github.amplextro.akord.MatchState origin=null
+          ARG key: CONST String type=kotlin.String value="Repeated.item"
+          ARG pos: GET_VAR 'pos: kotlin.Int declared in <root>.Repeated.item$match' type=kotlin.Int origin=null
+          ARG end: GET_VAR 'val tmp_49: kotlin.Int declared in <root>.Repeated.item$match' type=kotlin.Int origin=null
+          ARG mark: GET_VAR 'val tmp_47: kotlin.Int declared in <root>.Repeated.item$match' type=kotlin.Int origin=null
+        RETURN type=kotlin.Nothing from='public final fun item$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.Repeated'
+          GET_VAR 'val tmp_49: kotlin.Int declared in <root>.Repeated.item$match' type=kotlin.Int origin=null
+    FUN GENERATED[io.github.amplextro.akord.compiler.ir.RuleMatcherGenerator.Key] name:run$match visibility:public modality:FINAL returnType:kotlin.Int
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Repeated
+      VALUE_PARAMETER kind:Regular name:input index:1 type:kotlin.CharSequence
+      VALUE_PARAMETER kind:Regular name:pos index:2 type:kotlin.Int
+      VALUE_PARAMETER kind:Regular name:state index:3 type:io.github.amplextro.akord.MatchState
+      annotations:
+        Deprecated(message = "Generated by the aKord compiler plugin for code generated in other modules.", replaceWith = <null>, level = DeprecationLevel.HIDDEN)
+        AkordInternalApi
+      BLOCK_BODY
+        VAR IR_TEMPORARY_VARIABLE name:tmp_51 type:kotlin.Int [val]
+          CALL 'public final fun recall (key: kotlin.String, pos: kotlin.Int): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
+            ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Repeated.run$match' type=io.github.amplextro.akord.MatchState origin=null
+            ARG key: CONST String type=kotlin.String value="Repeated.run"
+            ARG pos: GET_VAR 'pos: kotlin.Int declared in <root>.Repeated.run$match' type=kotlin.Int origin=null
+        WHEN type=kotlin.Unit origin=null
+          BRANCH
+            if: CALL 'public final fun not (): kotlin.Boolean declared in kotlin.Boolean' type=kotlin.Boolean origin=EXCLEQ
+              ARG <this>: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EXCLEQ
+                ARG arg0: GET_VAR 'val tmp_51: kotlin.Int declared in <root>.Repeated.run$match' type=kotlin.Int origin=null
+                ARG arg1: CONST Int type=kotlin.Int value=-2
+            then: RETURN type=kotlin.Nothing from='public final fun run$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.Repeated'
+              GET_VAR 'val tmp_51: kotlin.Int declared in <root>.Repeated.run$match' type=kotlin.Int origin=null
+        VAR IR_TEMPORARY_VARIABLE name:tmp_52 type:kotlin.Int [val]
+          CALL 'public final fun mark (): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
+            ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Repeated.run$match' type=io.github.amplextro.akord.MatchState origin=null
+        VAR IR_TEMPORARY_VARIABLE name:tmp_53 type:kotlin.Int [val]
+          CALL 'public abstract fun <get-length> (): kotlin.Int declared in kotlin.CharSequence' type=kotlin.Int origin=null
+            ARG <this>: GET_VAR 'input: kotlin.CharSequence declared in <root>.Repeated.run$match' type=kotlin.CharSequence origin=null
+        VAR IR_TEMPORARY_VARIABLE name:tmp_54 type:kotlin.Int [val]
+          BLOCK type=kotlin.Int origin=null
+            VAR IR_TEMPORARY_VARIABLE name:tmp_55 type:kotlin.Int [var]
+              GET_VAR 'pos: kotlin.Int declared in <root>.Repeated.run$match' type=kotlin.Int origin=null
+            VAR IR_TEMPORARY_VARIABLE name:tmp_56 type:kotlin.Int [var]
+              CONST Int type=kotlin.Int value=0
+            VAR IR_TEMPORARY_VARIABLE name:tmp_57 type:kotlin.Boolean [var]
+              CONST Boolean type=kotlin.Boolean value=true
+            WHILE label=null origin=null
+              condition: GET_VAR 'var tmp_57: kotlin.Boolean declared in <root>.Repeated.run$match' type=kotlin.Boolean origin=null
+              body: BLOCK type=kotlin.Unit origin=null
+                VAR IR_TEMPORARY_VARIABLE name:tmp_58 type:kotlin.Int [val]
+                  CALL 'public final fun mark (): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
+                    ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Repeated.run$match' type=io.github.amplextro.akord.MatchState origin=null
+                VAR IR_TEMPORARY_VARIABLE name:tmp_59 type:kotlin.Int [val]
+                  CALL 'public final fun item$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.Repeated' type=kotlin.Int origin=null
+                    ARG <this>: GET_OBJECT 'CLASS OBJECT name:Repeated modality:FINAL visibility:public superTypes:[kotlin.Any]' type=<root>.Repeated
+                    ARG input: GET_VAR 'input: kotlin.CharSequence declared in <root>.Repeated.run$match' type=kotlin.CharSequence origin=null
+                    ARG pos: GET_VAR 'var tmp_55: kotlin.Int declared in <root>.Repeated.run$match' type=kotlin.Int origin=null
+                    ARG state: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Repeated.run$match' type=io.github.amplextro.akord.MatchState origin=null
+                WHEN type=kotlin.Unit origin=null
+                  BRANCH
+                    if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
+                      ARG arg0: GET_VAR 'val tmp_59: kotlin.Int declared in <root>.Repeated.run$match' type=kotlin.Int origin=null
+                      ARG arg1: CONST Int type=kotlin.Int value=0
+                    then: BLOCK type=kotlin.Unit origin=null
+                      CALL 'public final fun reset (mark: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord.MatchState' type=kotlin.Unit origin=null
+                        ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Repeated.run$match' type=io.github.amplextro.akord.MatchState origin=null
+                        ARG mark: GET_VAR 'val tmp_58: kotlin.Int declared in <root>.Repeated.run$match' type=kotlin.Int origin=null
+                      SET_VAR 'var tmp_57: kotlin.Boolean declared in <root>.Repeated.run$match' type=kotlin.Unit origin=EQ
+                        CONST Boolean type=kotlin.Boolean value=false
+                  BRANCH
+                    if: CONST Boolean type=kotlin.Boolean value=true
+                    then: WHEN type=kotlin.Unit origin=null
+                      BRANCH
+                        if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+                          ARG arg0: GET_VAR 'val tmp_59: kotlin.Int declared in <root>.Repeated.run$match' type=kotlin.Int origin=null
+                          ARG arg1: GET_VAR 'var tmp_55: kotlin.Int declared in <root>.Repeated.run$match' type=kotlin.Int origin=null
+                        then: BLOCK type=kotlin.Unit origin=null
+                          WHEN type=kotlin.Unit origin=null
+                            BRANCH
+                              if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
+                                ARG arg0: GET_VAR 'var tmp_56: kotlin.Int declared in <root>.Repeated.run$match' type=kotlin.Int origin=null
+                                ARG arg1: CONST Int type=kotlin.Int value=1
+                              then: SET_VAR 'var tmp_56: kotlin.Int declared in <root>.Repeated.run$match' type=kotlin.Unit origin=EQ
+                                CONST Int type=kotlin.Int value=1
+                          SET_VAR 'var tmp_57: kotlin.Boolean declared in <root>.Repeated.run$match' type=kotlin.Unit origin=EQ
+                            CONST Boolean type=kotlin.Boolean value=false
+                      BRANCH
+                        if: CONST Boolean type=kotlin.Boolean value=true
+                        then: BLOCK type=kotlin.Unit origin=null
+                          SET_VAR 'var tmp_55: kotlin.Int declared in <root>.Repeated.run$match' type=kotlin.Unit origin=EQ
+                            GET_VAR 'val tmp_59: kotlin.Int declared in <root>.Repeated.run$match' type=kotlin.Int origin=null
+                          SET_VAR 'var tmp_56: kotlin.Int declared in <root>.Repeated.run$match' type=kotlin.Unit origin=EQ
+                            CALL 'public final fun plus (other: kotlin.Int): kotlin.Int declared in kotlin.Int' type=kotlin.Int origin=null
+                              ARG <this>: GET_VAR 'var tmp_56: kotlin.Int declared in <root>.Repeated.run$match' type=kotlin.Int origin=null
+                              ARG other: CONST Int type=kotlin.Int value=1
+            WHEN type=kotlin.Int origin=null
+              BRANCH
+                if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
+                  ARG arg0: GET_VAR 'var tmp_56: kotlin.Int declared in <root>.Repeated.run$match' type=kotlin.Int origin=null
+                  ARG arg1: CONST Int type=kotlin.Int value=1
+                then: CONST Int type=kotlin.Int value=-1
+              BRANCH
+                if: CONST Boolean type=kotlin.Boolean value=true
+                then: GET_VAR 'var tmp_55: kotlin.Int declared in <root>.Repeated.run$match' type=kotlin.Int origin=null
+        CALL 'public final fun memoize (key: kotlin.String, pos: kotlin.Int, end: kotlin.Int, mark: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord.MatchState' type=kotlin.Unit origin=null
+          ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Repeated.run$match' type=io.github.amplextro.akord.MatchState origin=null
+          ARG key: CONST String type=kotlin.String value="Repeated.run"
+          ARG pos: GET_VAR 'pos: kotlin.Int declared in <root>.Repeated.run$match' type=kotlin.Int origin=null
+          ARG end: GET_VAR 'val tmp_54: kotlin.Int declared in <root>.Repeated.run$match' type=kotlin.Int origin=null
+          ARG mark: GET_VAR 'val tmp_52: kotlin.Int declared in <root>.Repeated.run$match' type=kotlin.Int origin=null
+        RETURN type=kotlin.Nothing from='public final fun run$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.Repeated'
+          GET_VAR 'val tmp_54: kotlin.Int declared in <root>.Repeated.run$match' type=kotlin.Int origin=null
+    FUN name:all visibility:public modality:FINAL returnType:io.github.amplextro.akord.Rule
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Repeated
+      annotations:
+        Start
+        AkordRuleInfo(nullable = true, alwaysSucceeds = true, leftCalls = "Repeated`run`Repeated`item")
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun all (): io.github.amplextro.akord.Rule declared in <root>.Repeated'
+          CALL 'public final fun many (body: io.github.amplextro.akord.Rule): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
+            ARG body: CALL 'public final fun plus (<this>: io.github.amplextro.akord.Rule, other: io.github.amplextro.akord.Rule): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=PLUS
+              ARG <this>: CALL 'public final fun ahead (body: io.github.amplextro.akord.Rule): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
+                ARG body: CALL 'public final fun ruleRef (name: kotlin.String, body: kotlin.Function0<io.github.amplextro.akord.Rule>): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
+                  ARG name: CONST String type=kotlin.String value="Repeated.run"
+                  ARG body: FUN_EXPR type=kotlin.Function0<io.github.amplextro.akord.Rule> origin=LAMBDA
+                    FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:io.github.amplextro.akord.Rule
+                      BLOCK_BODY
+                        RETURN type=kotlin.Nothing from='local final fun <anonymous> (): io.github.amplextro.akord.Rule declared in <root>.Repeated.all'
+                          CALL 'public final fun run (): io.github.amplextro.akord.Rule declared in <root>.Repeated' type=io.github.amplextro.akord.Rule origin=null
+                            ARG <this>: GET_VAR '<this>: <root>.Repeated declared in <root>.Repeated.all' type=<root>.Repeated origin=IMPLICIT_ARGUMENT
+              ARG other: CALL 'public final fun ruleRef (name: kotlin.String, body: kotlin.Function0<io.github.amplextro.akord.Rule>): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
+                ARG name: CONST String type=kotlin.String value="Repeated.item"
+                ARG body: FUN_EXPR type=kotlin.Function0<io.github.amplextro.akord.Rule> origin=LAMBDA
+                  FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:io.github.amplextro.akord.Rule
+                    BLOCK_BODY
+                      RETURN type=kotlin.Nothing from='local final fun <anonymous> (): io.github.amplextro.akord.Rule declared in <root>.Repeated.all'
+                        CALL 'public final fun item (): io.github.amplextro.akord.Rule declared in <root>.Repeated' type=io.github.amplextro.akord.Rule origin=null
+                          ARG <this>: GET_VAR '<this>: <root>.Repeated declared in <root>.Repeated.all' type=<root>.Repeated origin=IMPLICIT_ARGUMENT
+    FUN name:item visibility:public modality:FINAL returnType:io.github.amplextro.akord.Rule
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Repeated
+      annotations:
+        AkordRuleInfo(nullable = false, alwaysSucceeds = false, leftCalls = "")
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun item (): io.github.amplextro.akord.Rule declared in <root>.Repeated'
+          CALL 'public final fun charIn (range: kotlin.ranges.CharRange): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
+            ARG range: CALL 'public final fun rangeTo (other: kotlin.Char): kotlin.ranges.CharRange declared in kotlin.Char' type=kotlin.ranges.CharRange origin=RANGE
+              ARG <this>: CONST Char type=kotlin.Char value='a'
+              ARG other: CONST Char type=kotlin.Char value='z'
+    FUN name:run visibility:public modality:FINAL returnType:io.github.amplextro.akord.Rule
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Repeated
+      annotations:
+        AkordRuleInfo(nullable = false, alwaysSucceeds = false, leftCalls = "Repeated`item")
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun run (): io.github.amplextro.akord.Rule declared in <root>.Repeated'
+          CALL 'public final fun some (body: io.github.amplextro.akord.Rule): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
+            ARG body: CALL 'public final fun ruleRef (name: kotlin.String, body: kotlin.Function0<io.github.amplextro.akord.Rule>): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
+              ARG name: CONST String type=kotlin.String value="Repeated.item"
+              ARG body: FUN_EXPR type=kotlin.Function0<io.github.amplextro.akord.Rule> origin=LAMBDA
+                FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:io.github.amplextro.akord.Rule
+                  BLOCK_BODY
+                    RETURN type=kotlin.Nothing from='local final fun <anonymous> (): io.github.amplextro.akord.Rule declared in <root>.Repeated.run'
+                      CALL 'public final fun item (): io.github.amplextro.akord.Rule declared in <root>.Repeated' type=io.github.amplextro.akord.Rule origin=null
+                        ARG <this>: GET_VAR '<this>: <root>.Repeated declared in <root>.Repeated.run' type=<root>.Repeated origin=IMPLICIT_ARGUMENT
   CLASS OBJECT name:Version modality:FINAL visibility:public superTypes:[kotlin.Any]
     annotations:
       Grammar(memoize = <null>)
@@ -245,10 +1321,10 @@ FILE fqName:<root> fileName:/readme.kt
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Version
       VALUE_PARAMETER GENERATED[io.github.amplextro.akord.compiler.fir.MatchesGenerator.MatchEntireKey] kind:Regular name:input index:1 type:kotlin.CharSequence
       BLOCK_BODY
-        VAR IR_TEMPORARY_VARIABLE name:tmp_3 type:io.github.amplextro.akord.MatchState [val]
+        VAR IR_TEMPORARY_VARIABLE name:tmp_60 type:io.github.amplextro.akord.MatchState [val]
           CONSTRUCTOR_CALL 'public constructor <init> (recording: kotlin.Boolean) declared in io.github.amplextro.akord.MatchState' type=io.github.amplextro.akord.MatchState origin=null
             ARG recording: CONST Boolean type=kotlin.Boolean value=true
-        VAR IR_TEMPORARY_VARIABLE name:tmp_4 type:kotlin.Int [val]
+        VAR IR_TEMPORARY_VARIABLE name:tmp_61 type:kotlin.Int [val]
           CALL 'public abstract fun <get-length> (): kotlin.Int declared in kotlin.CharSequence' type=kotlin.Int origin=null
             ARG <this>: GET_VAR 'input: kotlin.CharSequence declared in <root>.Version.matchEntire' type=kotlin.CharSequence origin=null
         WHEN type=kotlin.Unit origin=null
@@ -259,17 +1335,17 @@ FILE fqName:<root> fileName:/readme.kt
                   ARG <this>: GET_VAR '<this>: <root>.Version declared in <root>.Version.matchEntire' type=<root>.Version origin=null
                   ARG input: GET_VAR 'input: kotlin.CharSequence declared in <root>.Version.matchEntire' type=kotlin.CharSequence origin=null
                   ARG pos: CONST Int type=kotlin.Int value=0
-                  ARG state: GET_VAR 'val tmp_3: io.github.amplextro.akord.MatchState declared in <root>.Version.matchEntire' type=io.github.amplextro.akord.MatchState origin=null
-                ARG arg1: GET_VAR 'val tmp_4: kotlin.Int declared in <root>.Version.matchEntire' type=kotlin.Int origin=null
+                  ARG state: GET_VAR 'val tmp_60: io.github.amplextro.akord.MatchState declared in <root>.Version.matchEntire' type=io.github.amplextro.akord.MatchState origin=null
+                ARG arg1: GET_VAR 'val tmp_61: kotlin.Int declared in <root>.Version.matchEntire' type=kotlin.Int origin=null
             then: RETURN type=kotlin.Nothing from='public final fun matchEntire (input: kotlin.CharSequence): <root>.Version.Match? declared in <root>.Version'
               CONST Null type=kotlin.Nothing? value=null
         RETURN type=kotlin.Nothing from='public final fun matchEntire (input: kotlin.CharSequence): <root>.Version.Match? declared in <root>.Version'
           CONSTRUCTOR_CALL 'public constructor <init> (input: kotlin.CharSequence, state: io.github.amplextro.akord.MatchState, from: kotlin.Int, to: kotlin.Int) declared in <root>.Version.Match$Impl' type=<root>.Version.Match$Impl origin=null
             ARG input: GET_VAR 'input: kotlin.CharSequence declared in <root>.Version.matchEntire' type=kotlin.CharSequence origin=null
-            ARG state: GET_VAR 'val tmp_3: io.github.amplextro.akord.MatchState declared in <root>.Version.matchEntire' type=io.github.amplextro.akord.MatchState origin=null
+            ARG state: GET_VAR 'val tmp_60: io.github.amplextro.akord.MatchState declared in <root>.Version.matchEntire' type=io.github.amplextro.akord.MatchState origin=null
             ARG from: CONST Int type=kotlin.Int value=0
-            ARG to: CALL 'public final fun mark (): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
-              ARG <this>: GET_VAR 'val tmp_3: io.github.amplextro.akord.MatchState declared in <root>.Version.matchEntire' type=io.github.amplextro.akord.MatchState origin=null
+            ARG to: CALL 'public final fun finish (): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
+              ARG <this>: GET_VAR 'val tmp_60: io.github.amplextro.akord.MatchState declared in <root>.Version.matchEntire' type=io.github.amplextro.akord.MatchState origin=null
     FUN GENERATED[io.github.amplextro.akord.compiler.ir.RuleMatcherGenerator.Key] name:label$match visibility:public modality:FINAL returnType:kotlin.Int
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Version
       VALUE_PARAMETER kind:Regular name:input index:1 type:kotlin.CharSequence
@@ -279,57 +1355,57 @@ FILE fqName:<root> fileName:/readme.kt
         Deprecated(message = "Generated by the aKord compiler plugin for code generated in other modules.", replaceWith = <null>, level = DeprecationLevel.HIDDEN)
         AkordInternalApi
       BLOCK_BODY
-        VAR IR_TEMPORARY_VARIABLE name:tmp_5 type:kotlin.Int [val]
+        VAR IR_TEMPORARY_VARIABLE name:tmp_62 type:kotlin.Int [val]
           CALL 'public final fun mark (): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
             ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Version.label$match' type=io.github.amplextro.akord.MatchState origin=null
-        VAR IR_TEMPORARY_VARIABLE name:tmp_6 type:kotlin.Int [val]
+        VAR IR_TEMPORARY_VARIABLE name:tmp_63 type:kotlin.Int [val]
           CALL 'public abstract fun <get-length> (): kotlin.Int declared in kotlin.CharSequence' type=kotlin.Int origin=null
             ARG <this>: GET_VAR 'input: kotlin.CharSequence declared in <root>.Version.label$match' type=kotlin.CharSequence origin=null
-        VAR IR_TEMPORARY_VARIABLE name:tmp_7 type:kotlin.Int [val]
+        VAR IR_TEMPORARY_VARIABLE name:tmp_64 type:kotlin.Int [val]
           BLOCK type=kotlin.Int origin=null
-            VAR IR_TEMPORARY_VARIABLE name:tmp_8 type:kotlin.Int [var]
+            VAR IR_TEMPORARY_VARIABLE name:tmp_65 type:kotlin.Int [var]
               GET_VAR 'pos: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
-            VAR IR_TEMPORARY_VARIABLE name:tmp_9 type:kotlin.Int [var]
+            VAR IR_TEMPORARY_VARIABLE name:tmp_66 type:kotlin.Int [var]
               CONST Int type=kotlin.Int value=0
-            VAR IR_TEMPORARY_VARIABLE name:tmp_10 type:kotlin.Boolean [var]
+            VAR IR_TEMPORARY_VARIABLE name:tmp_67 type:kotlin.Boolean [var]
               CONST Boolean type=kotlin.Boolean value=true
             WHILE label=null origin=null
-              condition: GET_VAR 'var tmp_10: kotlin.Boolean declared in <root>.Version.label$match' type=kotlin.Boolean origin=null
+              condition: GET_VAR 'var tmp_67: kotlin.Boolean declared in <root>.Version.label$match' type=kotlin.Boolean origin=null
               body: BLOCK type=kotlin.Unit origin=null
-                VAR IR_TEMPORARY_VARIABLE name:tmp_11 type:kotlin.Int [val]
+                VAR IR_TEMPORARY_VARIABLE name:tmp_68 type:kotlin.Int [val]
                   CALL 'public final fun mark (): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
                     ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Version.label$match' type=io.github.amplextro.akord.MatchState origin=null
-                VAR IR_TEMPORARY_VARIABLE name:tmp_12 type:kotlin.Int [val]
+                VAR IR_TEMPORARY_VARIABLE name:tmp_69 type:kotlin.Int [val]
                   BLOCK type=kotlin.Int origin=null
-                    VAR IR_TEMPORARY_VARIABLE name:tmp_13 type:kotlin.Int [val]
+                    VAR IR_TEMPORARY_VARIABLE name:tmp_70 type:kotlin.Int [val]
                       CALL 'public final fun mark (): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
                         ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Version.label$match' type=io.github.amplextro.akord.MatchState origin=null
-                    VAR IR_TEMPORARY_VARIABLE name:tmp_14 type:kotlin.Int [val]
+                    VAR IR_TEMPORARY_VARIABLE name:tmp_71 type:kotlin.Int [val]
                       WHEN type=kotlin.Int origin=null
                         BRANCH
                           if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
-                            ARG arg0: GET_VAR 'var tmp_8: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
-                            ARG arg1: GET_VAR 'val tmp_6: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
+                            ARG arg0: GET_VAR 'var tmp_65: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
+                            ARG arg1: GET_VAR 'val tmp_63: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
                           then: BLOCK type=kotlin.Int origin=null
-                            VAR IR_TEMPORARY_VARIABLE name:tmp_15 type:kotlin.Char [val]
+                            VAR IR_TEMPORARY_VARIABLE name:tmp_72 type:kotlin.Char [val]
                               CALL 'public abstract fun get (index: kotlin.Int): kotlin.Char declared in kotlin.CharSequence' type=kotlin.Char origin=null
                                 ARG <this>: GET_VAR 'input: kotlin.CharSequence declared in <root>.Version.label$match' type=kotlin.CharSequence origin=null
-                                ARG index: GET_VAR 'var tmp_8: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
+                                ARG index: GET_VAR 'var tmp_65: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
                             WHEN type=kotlin.Int origin=null
                               BRANCH
                                 if: WHEN type=kotlin.Boolean origin=null
                                   BRANCH
                                     if: CALL 'public final fun lessOrEqual (arg0: kotlin.Char, arg1: kotlin.Char): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
                                       ARG arg0: CONST Char type=kotlin.Char value='a'
-                                      ARG arg1: GET_VAR 'val tmp_15: kotlin.Char declared in <root>.Version.label$match' type=kotlin.Char origin=null
+                                      ARG arg1: GET_VAR 'val tmp_72: kotlin.Char declared in <root>.Version.label$match' type=kotlin.Char origin=null
                                     then: CALL 'public final fun lessOrEqual (arg0: kotlin.Char, arg1: kotlin.Char): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
-                                      ARG arg0: GET_VAR 'val tmp_15: kotlin.Char declared in <root>.Version.label$match' type=kotlin.Char origin=null
+                                      ARG arg0: GET_VAR 'val tmp_72: kotlin.Char declared in <root>.Version.label$match' type=kotlin.Char origin=null
                                       ARG arg1: CONST Char type=kotlin.Char value='z'
                                   BRANCH
                                     if: CONST Boolean type=kotlin.Boolean value=true
                                     then: CONST Boolean type=kotlin.Boolean value=false
                                 then: CALL 'public final fun plus (other: kotlin.Int): kotlin.Int declared in kotlin.Int' type=kotlin.Int origin=null
-                                  ARG <this>: GET_VAR 'var tmp_8: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
+                                  ARG <this>: GET_VAR 'var tmp_65: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
                                   ARG other: CONST Int type=kotlin.Int value=1
                               BRANCH
                                 if: CONST Boolean type=kotlin.Boolean value=true
@@ -340,72 +1416,72 @@ FILE fqName:<root> fileName:/readme.kt
                     WHEN type=kotlin.Int origin=null
                       BRANCH
                         if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
-                          ARG arg0: GET_VAR 'val tmp_14: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
+                          ARG arg0: GET_VAR 'val tmp_71: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
                           ARG arg1: CONST Int type=kotlin.Int value=0
                         then: BLOCK type=kotlin.Int origin=null
                           CALL 'public final fun reset (mark: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord.MatchState' type=kotlin.Unit origin=null
                             ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Version.label$match' type=io.github.amplextro.akord.MatchState origin=null
-                            ARG mark: GET_VAR 'val tmp_13: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
+                            ARG mark: GET_VAR 'val tmp_70: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
                           CALL 'public final fun digit$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.Chars' type=kotlin.Int origin=null
                             ARG <this>: GET_OBJECT 'CLASS OBJECT name:Chars modality:FINAL visibility:public superTypes:[kotlin.Any]' type=<root>.Chars
                             ARG input: GET_VAR 'input: kotlin.CharSequence declared in <root>.Version.label$match' type=kotlin.CharSequence origin=null
-                            ARG pos: GET_VAR 'var tmp_8: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
+                            ARG pos: GET_VAR 'var tmp_65: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
                             ARG state: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Version.label$match' type=io.github.amplextro.akord.MatchState origin=null
                       BRANCH
                         if: CONST Boolean type=kotlin.Boolean value=true
-                        then: GET_VAR 'val tmp_14: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
+                        then: GET_VAR 'val tmp_71: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
                 WHEN type=kotlin.Unit origin=null
                   BRANCH
                     if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
-                      ARG arg0: GET_VAR 'val tmp_12: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
+                      ARG arg0: GET_VAR 'val tmp_69: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
                       ARG arg1: CONST Int type=kotlin.Int value=0
                     then: BLOCK type=kotlin.Unit origin=null
                       CALL 'public final fun reset (mark: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord.MatchState' type=kotlin.Unit origin=null
                         ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Version.label$match' type=io.github.amplextro.akord.MatchState origin=null
-                        ARG mark: GET_VAR 'val tmp_11: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
-                      SET_VAR 'var tmp_10: kotlin.Boolean declared in <root>.Version.label$match' type=kotlin.Unit origin=EQ
+                        ARG mark: GET_VAR 'val tmp_68: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
+                      SET_VAR 'var tmp_67: kotlin.Boolean declared in <root>.Version.label$match' type=kotlin.Unit origin=EQ
                         CONST Boolean type=kotlin.Boolean value=false
                   BRANCH
                     if: CONST Boolean type=kotlin.Boolean value=true
                     then: WHEN type=kotlin.Unit origin=null
                       BRANCH
                         if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
-                          ARG arg0: GET_VAR 'val tmp_12: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
-                          ARG arg1: GET_VAR 'var tmp_8: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
+                          ARG arg0: GET_VAR 'val tmp_69: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
+                          ARG arg1: GET_VAR 'var tmp_65: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
                         then: BLOCK type=kotlin.Unit origin=null
                           WHEN type=kotlin.Unit origin=null
                             BRANCH
                               if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
-                                ARG arg0: GET_VAR 'var tmp_9: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
+                                ARG arg0: GET_VAR 'var tmp_66: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
                                 ARG arg1: CONST Int type=kotlin.Int value=1
-                              then: SET_VAR 'var tmp_9: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Unit origin=EQ
+                              then: SET_VAR 'var tmp_66: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Unit origin=EQ
                                 CONST Int type=kotlin.Int value=1
-                          SET_VAR 'var tmp_10: kotlin.Boolean declared in <root>.Version.label$match' type=kotlin.Unit origin=EQ
+                          SET_VAR 'var tmp_67: kotlin.Boolean declared in <root>.Version.label$match' type=kotlin.Unit origin=EQ
                             CONST Boolean type=kotlin.Boolean value=false
                       BRANCH
                         if: CONST Boolean type=kotlin.Boolean value=true
                         then: BLOCK type=kotlin.Unit origin=null
-                          SET_VAR 'var tmp_8: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Unit origin=EQ
-                            GET_VAR 'val tmp_12: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
-                          SET_VAR 'var tmp_9: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Unit origin=EQ
+                          SET_VAR 'var tmp_65: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Unit origin=EQ
+                            GET_VAR 'val tmp_69: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
+                          SET_VAR 'var tmp_66: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Unit origin=EQ
                             CALL 'public final fun plus (other: kotlin.Int): kotlin.Int declared in kotlin.Int' type=kotlin.Int origin=null
-                              ARG <this>: GET_VAR 'var tmp_9: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
+                              ARG <this>: GET_VAR 'var tmp_66: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
                               ARG other: CONST Int type=kotlin.Int value=1
             WHEN type=kotlin.Int origin=null
               BRANCH
                 if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
-                  ARG arg0: GET_VAR 'var tmp_9: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
+                  ARG arg0: GET_VAR 'var tmp_66: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
                   ARG arg1: CONST Int type=kotlin.Int value=1
                 then: CONST Int type=kotlin.Int value=-1
               BRANCH
                 if: CONST Boolean type=kotlin.Boolean value=true
-                then: GET_VAR 'var tmp_8: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
+                then: GET_VAR 'var tmp_65: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
         WHEN type=kotlin.Unit origin=null
           BRANCH
             if: WHEN type=kotlin.Boolean origin=null
               BRANCH
                 if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
-                  ARG arg0: GET_VAR 'val tmp_7: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
+                  ARG arg0: GET_VAR 'val tmp_64: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
                   ARG arg1: CONST Int type=kotlin.Int value=0
                 then: CONST Boolean type=kotlin.Boolean value=false
               BRANCH
@@ -415,10 +1491,10 @@ FILE fqName:<root> fileName:/readme.kt
               ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Version.label$match' type=io.github.amplextro.akord.MatchState origin=null
               ARG key: CONST String type=kotlin.String value="Version.label"
               ARG start: GET_VAR 'pos: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
-              ARG end: GET_VAR 'val tmp_7: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
-              ARG mark: GET_VAR 'val tmp_5: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
+              ARG end: GET_VAR 'val tmp_64: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
+              ARG mark: GET_VAR 'val tmp_62: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
         RETURN type=kotlin.Nothing from='public final fun label$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.Version'
-          GET_VAR 'val tmp_7: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
+          GET_VAR 'val tmp_64: kotlin.Int declared in <root>.Version.label$match' type=kotlin.Int origin=null
     FUN GENERATED[io.github.amplextro.akord.compiler.ir.RuleMatcherGenerator.Key] name:major$match visibility:public modality:FINAL returnType:kotlin.Int
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Version
       VALUE_PARAMETER kind:Regular name:input index:1 type:kotlin.CharSequence
@@ -428,13 +1504,13 @@ FILE fqName:<root> fileName:/readme.kt
         Deprecated(message = "Generated by the aKord compiler plugin for code generated in other modules.", replaceWith = <null>, level = DeprecationLevel.HIDDEN)
         AkordInternalApi
       BLOCK_BODY
-        VAR IR_TEMPORARY_VARIABLE name:tmp_16 type:kotlin.Int [val]
+        VAR IR_TEMPORARY_VARIABLE name:tmp_73 type:kotlin.Int [val]
           CALL 'public final fun mark (): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
             ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Version.major$match' type=io.github.amplextro.akord.MatchState origin=null
-        VAR IR_TEMPORARY_VARIABLE name:tmp_17 type:kotlin.Int [val]
+        VAR IR_TEMPORARY_VARIABLE name:tmp_74 type:kotlin.Int [val]
           CALL 'public abstract fun <get-length> (): kotlin.Int declared in kotlin.CharSequence' type=kotlin.Int origin=null
             ARG <this>: GET_VAR 'input: kotlin.CharSequence declared in <root>.Version.major$match' type=kotlin.CharSequence origin=null
-        VAR IR_TEMPORARY_VARIABLE name:tmp_18 type:kotlin.Int [val]
+        VAR IR_TEMPORARY_VARIABLE name:tmp_75 type:kotlin.Int [val]
           CALL 'public final fun number$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.Version' type=kotlin.Int origin=null
             ARG <this>: GET_OBJECT 'CLASS OBJECT name:Version modality:FINAL visibility:public superTypes:[kotlin.Any]' type=<root>.Version
             ARG input: GET_VAR 'input: kotlin.CharSequence declared in <root>.Version.major$match' type=kotlin.CharSequence origin=null
@@ -445,7 +1521,7 @@ FILE fqName:<root> fileName:/readme.kt
             if: WHEN type=kotlin.Boolean origin=null
               BRANCH
                 if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
-                  ARG arg0: GET_VAR 'val tmp_18: kotlin.Int declared in <root>.Version.major$match' type=kotlin.Int origin=null
+                  ARG arg0: GET_VAR 'val tmp_75: kotlin.Int declared in <root>.Version.major$match' type=kotlin.Int origin=null
                   ARG arg1: CONST Int type=kotlin.Int value=0
                 then: CONST Boolean type=kotlin.Boolean value=false
               BRANCH
@@ -455,10 +1531,10 @@ FILE fqName:<root> fileName:/readme.kt
               ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Version.major$match' type=io.github.amplextro.akord.MatchState origin=null
               ARG key: CONST String type=kotlin.String value="Version.major"
               ARG start: GET_VAR 'pos: kotlin.Int declared in <root>.Version.major$match' type=kotlin.Int origin=null
-              ARG end: GET_VAR 'val tmp_18: kotlin.Int declared in <root>.Version.major$match' type=kotlin.Int origin=null
-              ARG mark: GET_VAR 'val tmp_16: kotlin.Int declared in <root>.Version.major$match' type=kotlin.Int origin=null
+              ARG end: GET_VAR 'val tmp_75: kotlin.Int declared in <root>.Version.major$match' type=kotlin.Int origin=null
+              ARG mark: GET_VAR 'val tmp_73: kotlin.Int declared in <root>.Version.major$match' type=kotlin.Int origin=null
         RETURN type=kotlin.Nothing from='public final fun major$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.Version'
-          GET_VAR 'val tmp_18: kotlin.Int declared in <root>.Version.major$match' type=kotlin.Int origin=null
+          GET_VAR 'val tmp_75: kotlin.Int declared in <root>.Version.major$match' type=kotlin.Int origin=null
     FUN GENERATED[io.github.amplextro.akord.compiler.ir.RuleMatcherGenerator.Key] name:minor$match visibility:public modality:FINAL returnType:kotlin.Int
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Version
       VALUE_PARAMETER kind:Regular name:input index:1 type:kotlin.CharSequence
@@ -468,13 +1544,13 @@ FILE fqName:<root> fileName:/readme.kt
         Deprecated(message = "Generated by the aKord compiler plugin for code generated in other modules.", replaceWith = <null>, level = DeprecationLevel.HIDDEN)
         AkordInternalApi
       BLOCK_BODY
-        VAR IR_TEMPORARY_VARIABLE name:tmp_19 type:kotlin.Int [val]
+        VAR IR_TEMPORARY_VARIABLE name:tmp_76 type:kotlin.Int [val]
           CALL 'public final fun mark (): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
             ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Version.minor$match' type=io.github.amplextro.akord.MatchState origin=null
-        VAR IR_TEMPORARY_VARIABLE name:tmp_20 type:kotlin.Int [val]
+        VAR IR_TEMPORARY_VARIABLE name:tmp_77 type:kotlin.Int [val]
           CALL 'public abstract fun <get-length> (): kotlin.Int declared in kotlin.CharSequence' type=kotlin.Int origin=null
             ARG <this>: GET_VAR 'input: kotlin.CharSequence declared in <root>.Version.minor$match' type=kotlin.CharSequence origin=null
-        VAR IR_TEMPORARY_VARIABLE name:tmp_21 type:kotlin.Int [val]
+        VAR IR_TEMPORARY_VARIABLE name:tmp_78 type:kotlin.Int [val]
           CALL 'public final fun number$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.Version' type=kotlin.Int origin=null
             ARG <this>: GET_OBJECT 'CLASS OBJECT name:Version modality:FINAL visibility:public superTypes:[kotlin.Any]' type=<root>.Version
             ARG input: GET_VAR 'input: kotlin.CharSequence declared in <root>.Version.minor$match' type=kotlin.CharSequence origin=null
@@ -485,7 +1561,7 @@ FILE fqName:<root> fileName:/readme.kt
             if: WHEN type=kotlin.Boolean origin=null
               BRANCH
                 if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
-                  ARG arg0: GET_VAR 'val tmp_21: kotlin.Int declared in <root>.Version.minor$match' type=kotlin.Int origin=null
+                  ARG arg0: GET_VAR 'val tmp_78: kotlin.Int declared in <root>.Version.minor$match' type=kotlin.Int origin=null
                   ARG arg1: CONST Int type=kotlin.Int value=0
                 then: CONST Boolean type=kotlin.Boolean value=false
               BRANCH
@@ -495,10 +1571,10 @@ FILE fqName:<root> fileName:/readme.kt
               ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Version.minor$match' type=io.github.amplextro.akord.MatchState origin=null
               ARG key: CONST String type=kotlin.String value="Version.minor"
               ARG start: GET_VAR 'pos: kotlin.Int declared in <root>.Version.minor$match' type=kotlin.Int origin=null
-              ARG end: GET_VAR 'val tmp_21: kotlin.Int declared in <root>.Version.minor$match' type=kotlin.Int origin=null
-              ARG mark: GET_VAR 'val tmp_19: kotlin.Int declared in <root>.Version.minor$match' type=kotlin.Int origin=null
+              ARG end: GET_VAR 'val tmp_78: kotlin.Int declared in <root>.Version.minor$match' type=kotlin.Int origin=null
+              ARG mark: GET_VAR 'val tmp_76: kotlin.Int declared in <root>.Version.minor$match' type=kotlin.Int origin=null
         RETURN type=kotlin.Nothing from='public final fun minor$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.Version'
-          GET_VAR 'val tmp_21: kotlin.Int declared in <root>.Version.minor$match' type=kotlin.Int origin=null
+          GET_VAR 'val tmp_78: kotlin.Int declared in <root>.Version.minor$match' type=kotlin.Int origin=null
     FUN GENERATED[io.github.amplextro.akord.compiler.ir.RuleMatcherGenerator.Key] name:number$match visibility:public modality:FINAL returnType:kotlin.Int
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Version
       VALUE_PARAMETER kind:Regular name:input index:1 type:kotlin.CharSequence
@@ -508,15 +1584,15 @@ FILE fqName:<root> fileName:/readme.kt
         Deprecated(message = "Generated by the aKord compiler plugin for code generated in other modules.", replaceWith = <null>, level = DeprecationLevel.HIDDEN)
         AkordInternalApi
       BLOCK_BODY
-        VAR IR_TEMPORARY_VARIABLE name:tmp_22 type:kotlin.Int [val]
+        VAR IR_TEMPORARY_VARIABLE name:tmp_79 type:kotlin.Int [val]
           CALL 'public abstract fun <get-length> (): kotlin.Int declared in kotlin.CharSequence' type=kotlin.Int origin=null
             ARG <this>: GET_VAR 'input: kotlin.CharSequence declared in <root>.Version.number$match' type=kotlin.CharSequence origin=null
-        VAR IR_TEMPORARY_VARIABLE name:tmp_23 type:kotlin.Int [val]
+        VAR IR_TEMPORARY_VARIABLE name:tmp_80 type:kotlin.Int [val]
           BLOCK type=kotlin.Int origin=null
-            VAR IR_TEMPORARY_VARIABLE name:tmp_24 type:kotlin.Int [val]
+            VAR IR_TEMPORARY_VARIABLE name:tmp_81 type:kotlin.Int [val]
               CALL 'public final fun mark (): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
                 ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Version.number$match' type=io.github.amplextro.akord.MatchState origin=null
-            VAR IR_TEMPORARY_VARIABLE name:tmp_25 type:kotlin.Int [val]
+            VAR IR_TEMPORARY_VARIABLE name:tmp_82 type:kotlin.Int [val]
               WHEN type=kotlin.Int origin=null
                 BRANCH
                   if: WHEN type=kotlin.Boolean origin=null
@@ -525,7 +1601,7 @@ FILE fqName:<root> fileName:/readme.kt
                         ARG arg0: CALL 'public final fun plus (other: kotlin.Int): kotlin.Int declared in kotlin.Int' type=kotlin.Int origin=null
                           ARG <this>: GET_VAR 'pos: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Int origin=null
                           ARG other: CONST Int type=kotlin.Int value=1
-                        ARG arg1: GET_VAR 'val tmp_22: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Int origin=null
+                        ARG arg1: GET_VAR 'val tmp_79: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Int origin=null
                       then: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
                         ARG arg0: CALL 'public abstract fun get (index: kotlin.Int): kotlin.Char declared in kotlin.CharSequence' type=kotlin.Char origin=null
                           ARG <this>: GET_VAR 'input: kotlin.CharSequence declared in <root>.Version.number$match' type=kotlin.CharSequence origin=null
@@ -543,21 +1619,21 @@ FILE fqName:<root> fileName:/readme.kt
             WHEN type=kotlin.Int origin=null
               BRANCH
                 if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
-                  ARG arg0: GET_VAR 'val tmp_25: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Int origin=null
+                  ARG arg0: GET_VAR 'val tmp_82: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Int origin=null
                   ARG arg1: CONST Int type=kotlin.Int value=0
                 then: BLOCK type=kotlin.Int origin=null
                   CALL 'public final fun reset (mark: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord.MatchState' type=kotlin.Unit origin=null
                     ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Version.number$match' type=io.github.amplextro.akord.MatchState origin=null
-                    ARG mark: GET_VAR 'val tmp_24: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Int origin=null
+                    ARG mark: GET_VAR 'val tmp_81: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Int origin=null
                   BLOCK type=kotlin.Int origin=null
-                    VAR IR_TEMPORARY_VARIABLE name:tmp_26 type:kotlin.Int [val]
+                    VAR IR_TEMPORARY_VARIABLE name:tmp_83 type:kotlin.Int [val]
                       WHEN type=kotlin.Int origin=null
                         BRANCH
                           if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
                             ARG arg0: GET_VAR 'pos: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Int origin=null
-                            ARG arg1: GET_VAR 'val tmp_22: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Int origin=null
+                            ARG arg1: GET_VAR 'val tmp_79: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Int origin=null
                           then: BLOCK type=kotlin.Int origin=null
-                            VAR IR_TEMPORARY_VARIABLE name:tmp_27 type:kotlin.Char [val]
+                            VAR IR_TEMPORARY_VARIABLE name:tmp_84 type:kotlin.Char [val]
                               CALL 'public abstract fun get (index: kotlin.Int): kotlin.Char declared in kotlin.CharSequence' type=kotlin.Char origin=null
                                 ARG <this>: GET_VAR 'input: kotlin.CharSequence declared in <root>.Version.number$match' type=kotlin.CharSequence origin=null
                                 ARG index: GET_VAR 'pos: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Int origin=null
@@ -567,9 +1643,9 @@ FILE fqName:<root> fileName:/readme.kt
                                   BRANCH
                                     if: CALL 'public final fun lessOrEqual (arg0: kotlin.Char, arg1: kotlin.Char): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
                                       ARG arg0: CONST Char type=kotlin.Char value='1'
-                                      ARG arg1: GET_VAR 'val tmp_27: kotlin.Char declared in <root>.Version.number$match' type=kotlin.Char origin=null
+                                      ARG arg1: GET_VAR 'val tmp_84: kotlin.Char declared in <root>.Version.number$match' type=kotlin.Char origin=null
                                     then: CALL 'public final fun lessOrEqual (arg0: kotlin.Char, arg1: kotlin.Char): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
-                                      ARG arg0: GET_VAR 'val tmp_27: kotlin.Char declared in <root>.Version.number$match' type=kotlin.Char origin=null
+                                      ARG arg0: GET_VAR 'val tmp_84: kotlin.Char declared in <root>.Version.number$match' type=kotlin.Char origin=null
                                       ARG arg1: CONST Char type=kotlin.Char value='9'
                                   BRANCH
                                     if: CONST Boolean type=kotlin.Boolean value=true
@@ -586,81 +1662,81 @@ FILE fqName:<root> fileName:/readme.kt
                     WHEN type=kotlin.Int origin=null
                       BRANCH
                         if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
-                          ARG arg0: GET_VAR 'val tmp_26: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Int origin=null
+                          ARG arg0: GET_VAR 'val tmp_83: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Int origin=null
                           ARG arg1: CONST Int type=kotlin.Int value=0
                         then: CONST Int type=kotlin.Int value=-1
                       BRANCH
                         if: CONST Boolean type=kotlin.Boolean value=true
                         then: BLOCK type=kotlin.Int origin=null
-                          VAR IR_TEMPORARY_VARIABLE name:tmp_28 type:kotlin.Int [var]
-                            GET_VAR 'val tmp_26: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Int origin=null
-                          VAR IR_TEMPORARY_VARIABLE name:tmp_29 type:kotlin.Int [var]
+                          VAR IR_TEMPORARY_VARIABLE name:tmp_85 type:kotlin.Int [var]
+                            GET_VAR 'val tmp_83: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Int origin=null
+                          VAR IR_TEMPORARY_VARIABLE name:tmp_86 type:kotlin.Int [var]
                             CONST Int type=kotlin.Int value=0
-                          VAR IR_TEMPORARY_VARIABLE name:tmp_30 type:kotlin.Boolean [var]
+                          VAR IR_TEMPORARY_VARIABLE name:tmp_87 type:kotlin.Boolean [var]
                             CONST Boolean type=kotlin.Boolean value=true
                           WHILE label=null origin=null
-                            condition: GET_VAR 'var tmp_30: kotlin.Boolean declared in <root>.Version.number$match' type=kotlin.Boolean origin=null
+                            condition: GET_VAR 'var tmp_87: kotlin.Boolean declared in <root>.Version.number$match' type=kotlin.Boolean origin=null
                             body: BLOCK type=kotlin.Unit origin=null
-                              VAR IR_TEMPORARY_VARIABLE name:tmp_31 type:kotlin.Int [val]
+                              VAR IR_TEMPORARY_VARIABLE name:tmp_88 type:kotlin.Int [val]
                                 CALL 'public final fun mark (): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
                                   ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Version.number$match' type=io.github.amplextro.akord.MatchState origin=null
-                              VAR IR_TEMPORARY_VARIABLE name:tmp_32 type:kotlin.Int [val]
+                              VAR IR_TEMPORARY_VARIABLE name:tmp_89 type:kotlin.Int [val]
                                 CALL 'public final fun digit$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.Chars' type=kotlin.Int origin=null
                                   ARG <this>: GET_OBJECT 'CLASS OBJECT name:Chars modality:FINAL visibility:public superTypes:[kotlin.Any]' type=<root>.Chars
                                   ARG input: GET_VAR 'input: kotlin.CharSequence declared in <root>.Version.number$match' type=kotlin.CharSequence origin=null
-                                  ARG pos: GET_VAR 'var tmp_28: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Int origin=null
+                                  ARG pos: GET_VAR 'var tmp_85: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Int origin=null
                                   ARG state: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Version.number$match' type=io.github.amplextro.akord.MatchState origin=null
                               WHEN type=kotlin.Unit origin=null
                                 BRANCH
                                   if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
-                                    ARG arg0: GET_VAR 'val tmp_32: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Int origin=null
+                                    ARG arg0: GET_VAR 'val tmp_89: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Int origin=null
                                     ARG arg1: CONST Int type=kotlin.Int value=0
                                   then: BLOCK type=kotlin.Unit origin=null
                                     CALL 'public final fun reset (mark: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord.MatchState' type=kotlin.Unit origin=null
                                       ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Version.number$match' type=io.github.amplextro.akord.MatchState origin=null
-                                      ARG mark: GET_VAR 'val tmp_31: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Int origin=null
-                                    SET_VAR 'var tmp_30: kotlin.Boolean declared in <root>.Version.number$match' type=kotlin.Unit origin=EQ
+                                      ARG mark: GET_VAR 'val tmp_88: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Int origin=null
+                                    SET_VAR 'var tmp_87: kotlin.Boolean declared in <root>.Version.number$match' type=kotlin.Unit origin=EQ
                                       CONST Boolean type=kotlin.Boolean value=false
                                 BRANCH
                                   if: CONST Boolean type=kotlin.Boolean value=true
                                   then: WHEN type=kotlin.Unit origin=null
                                     BRANCH
                                       if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
-                                        ARG arg0: GET_VAR 'val tmp_32: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Int origin=null
-                                        ARG arg1: GET_VAR 'var tmp_28: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Int origin=null
+                                        ARG arg0: GET_VAR 'val tmp_89: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Int origin=null
+                                        ARG arg1: GET_VAR 'var tmp_85: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Int origin=null
                                       then: BLOCK type=kotlin.Unit origin=null
                                         WHEN type=kotlin.Unit origin=null
                                           BRANCH
                                             if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
-                                              ARG arg0: GET_VAR 'var tmp_29: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Int origin=null
+                                              ARG arg0: GET_VAR 'var tmp_86: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Int origin=null
                                               ARG arg1: CONST Int type=kotlin.Int value=0
-                                            then: SET_VAR 'var tmp_29: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Unit origin=EQ
+                                            then: SET_VAR 'var tmp_86: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Unit origin=EQ
                                               CONST Int type=kotlin.Int value=0
-                                        SET_VAR 'var tmp_30: kotlin.Boolean declared in <root>.Version.number$match' type=kotlin.Unit origin=EQ
+                                        SET_VAR 'var tmp_87: kotlin.Boolean declared in <root>.Version.number$match' type=kotlin.Unit origin=EQ
                                           CONST Boolean type=kotlin.Boolean value=false
                                     BRANCH
                                       if: CONST Boolean type=kotlin.Boolean value=true
                                       then: BLOCK type=kotlin.Unit origin=null
-                                        SET_VAR 'var tmp_28: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Unit origin=EQ
-                                          GET_VAR 'val tmp_32: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Int origin=null
-                                        SET_VAR 'var tmp_29: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Unit origin=EQ
+                                        SET_VAR 'var tmp_85: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Unit origin=EQ
+                                          GET_VAR 'val tmp_89: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Int origin=null
+                                        SET_VAR 'var tmp_86: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Unit origin=EQ
                                           CALL 'public final fun plus (other: kotlin.Int): kotlin.Int declared in kotlin.Int' type=kotlin.Int origin=null
-                                            ARG <this>: GET_VAR 'var tmp_29: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Int origin=null
+                                            ARG <this>: GET_VAR 'var tmp_86: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Int origin=null
                                             ARG other: CONST Int type=kotlin.Int value=1
                           WHEN type=kotlin.Int origin=null
                             BRANCH
                               if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
-                                ARG arg0: GET_VAR 'var tmp_29: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Int origin=null
+                                ARG arg0: GET_VAR 'var tmp_86: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Int origin=null
                                 ARG arg1: CONST Int type=kotlin.Int value=0
                               then: CONST Int type=kotlin.Int value=-1
                             BRANCH
                               if: CONST Boolean type=kotlin.Boolean value=true
-                              then: GET_VAR 'var tmp_28: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Int origin=null
+                              then: GET_VAR 'var tmp_85: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Int origin=null
               BRANCH
                 if: CONST Boolean type=kotlin.Boolean value=true
-                then: GET_VAR 'val tmp_25: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Int origin=null
+                then: GET_VAR 'val tmp_82: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Int origin=null
         RETURN type=kotlin.Nothing from='public final fun number$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.Version'
-          GET_VAR 'val tmp_23: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Int origin=null
+          GET_VAR 'val tmp_80: kotlin.Int declared in <root>.Version.number$match' type=kotlin.Int origin=null
     FUN GENERATED[io.github.amplextro.akord.compiler.ir.RuleMatcherGenerator.Key] name:version$match visibility:public modality:FINAL returnType:kotlin.Int
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Version
       VALUE_PARAMETER kind:Regular name:input index:1 type:kotlin.CharSequence
@@ -670,16 +1746,16 @@ FILE fqName:<root> fileName:/readme.kt
         Deprecated(message = "Generated by the aKord compiler plugin for code generated in other modules.", replaceWith = <null>, level = DeprecationLevel.HIDDEN)
         AkordInternalApi
       BLOCK_BODY
-        VAR IR_TEMPORARY_VARIABLE name:tmp_33 type:kotlin.Int [val]
+        VAR IR_TEMPORARY_VARIABLE name:tmp_90 type:kotlin.Int [val]
           CALL 'public abstract fun <get-length> (): kotlin.Int declared in kotlin.CharSequence' type=kotlin.Int origin=null
             ARG <this>: GET_VAR 'input: kotlin.CharSequence declared in <root>.Version.version$match' type=kotlin.CharSequence origin=null
-        VAR IR_TEMPORARY_VARIABLE name:tmp_34 type:kotlin.Int [val]
+        VAR IR_TEMPORARY_VARIABLE name:tmp_91 type:kotlin.Int [val]
           BLOCK type=kotlin.Int origin=null
-            VAR IR_TEMPORARY_VARIABLE name:tmp_35 type:kotlin.Int [val]
+            VAR IR_TEMPORARY_VARIABLE name:tmp_92 type:kotlin.Int [val]
               BLOCK type=kotlin.Int origin=null
-                VAR IR_TEMPORARY_VARIABLE name:tmp_36 type:kotlin.Int [val]
+                VAR IR_TEMPORARY_VARIABLE name:tmp_93 type:kotlin.Int [val]
                   BLOCK type=kotlin.Int origin=null
-                    VAR IR_TEMPORARY_VARIABLE name:tmp_37 type:kotlin.Int [val]
+                    VAR IR_TEMPORARY_VARIABLE name:tmp_94 type:kotlin.Int [val]
                       CALL 'public final fun major$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.Version' type=kotlin.Int origin=null
                         ARG <this>: GET_OBJECT 'CLASS OBJECT name:Version modality:FINAL visibility:public superTypes:[kotlin.Any]' type=<root>.Version
                         ARG input: GET_VAR 'input: kotlin.CharSequence declared in <root>.Version.version$match' type=kotlin.CharSequence origin=null
@@ -688,7 +1764,7 @@ FILE fqName:<root> fileName:/readme.kt
                     WHEN type=kotlin.Int origin=null
                       BRANCH
                         if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
-                          ARG arg0: GET_VAR 'val tmp_37: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
+                          ARG arg0: GET_VAR 'val tmp_94: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
                           ARG arg1: CONST Int type=kotlin.Int value=0
                         then: CONST Int type=kotlin.Int value=-1
                       BRANCH
@@ -699,19 +1775,19 @@ FILE fqName:<root> fileName:/readme.kt
                               BRANCH
                                 if: CALL 'public final fun lessOrEqual (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
                                   ARG arg0: CALL 'public final fun plus (other: kotlin.Int): kotlin.Int declared in kotlin.Int' type=kotlin.Int origin=null
-                                    ARG <this>: GET_VAR 'val tmp_37: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
+                                    ARG <this>: GET_VAR 'val tmp_94: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
                                     ARG other: CONST Int type=kotlin.Int value=1
-                                  ARG arg1: GET_VAR 'val tmp_33: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
+                                  ARG arg1: GET_VAR 'val tmp_90: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
                                 then: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
                                   ARG arg0: CALL 'public abstract fun get (index: kotlin.Int): kotlin.Char declared in kotlin.CharSequence' type=kotlin.Char origin=null
                                     ARG <this>: GET_VAR 'input: kotlin.CharSequence declared in <root>.Version.version$match' type=kotlin.CharSequence origin=null
-                                    ARG index: GET_VAR 'val tmp_37: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
+                                    ARG index: GET_VAR 'val tmp_94: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
                                   ARG arg1: CONST Char type=kotlin.Char value='.'
                               BRANCH
                                 if: CONST Boolean type=kotlin.Boolean value=true
                                 then: CONST Boolean type=kotlin.Boolean value=false
                             then: CALL 'public final fun plus (other: kotlin.Int): kotlin.Int declared in kotlin.Int' type=kotlin.Int origin=null
-                              ARG <this>: GET_VAR 'val tmp_37: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
+                              ARG <this>: GET_VAR 'val tmp_94: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
                               ARG other: CONST Int type=kotlin.Int value=1
                           BRANCH
                             if: CONST Boolean type=kotlin.Boolean value=true
@@ -719,7 +1795,7 @@ FILE fqName:<root> fileName:/readme.kt
                 WHEN type=kotlin.Int origin=null
                   BRANCH
                     if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
-                      ARG arg0: GET_VAR 'val tmp_36: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
+                      ARG arg0: GET_VAR 'val tmp_93: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
                       ARG arg1: CONST Int type=kotlin.Int value=0
                     then: CONST Int type=kotlin.Int value=-1
                   BRANCH
@@ -727,59 +1803,59 @@ FILE fqName:<root> fileName:/readme.kt
                     then: CALL 'public final fun minor$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.Version' type=kotlin.Int origin=null
                       ARG <this>: GET_OBJECT 'CLASS OBJECT name:Version modality:FINAL visibility:public superTypes:[kotlin.Any]' type=<root>.Version
                       ARG input: GET_VAR 'input: kotlin.CharSequence declared in <root>.Version.version$match' type=kotlin.CharSequence origin=null
-                      ARG pos: GET_VAR 'val tmp_36: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
+                      ARG pos: GET_VAR 'val tmp_93: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
                       ARG state: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Version.version$match' type=io.github.amplextro.akord.MatchState origin=null
             WHEN type=kotlin.Int origin=null
               BRANCH
                 if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
-                  ARG arg0: GET_VAR 'val tmp_35: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
+                  ARG arg0: GET_VAR 'val tmp_92: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
                   ARG arg1: CONST Int type=kotlin.Int value=0
                 then: CONST Int type=kotlin.Int value=-1
               BRANCH
                 if: CONST Boolean type=kotlin.Boolean value=true
                 then: BLOCK type=kotlin.Int origin=null
-                  VAR IR_TEMPORARY_VARIABLE name:tmp_38 type:kotlin.Int [var]
-                    GET_VAR 'val tmp_35: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
-                  VAR IR_TEMPORARY_VARIABLE name:tmp_39 type:kotlin.Int [var]
+                  VAR IR_TEMPORARY_VARIABLE name:tmp_95 type:kotlin.Int [var]
+                    GET_VAR 'val tmp_92: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
+                  VAR IR_TEMPORARY_VARIABLE name:tmp_96 type:kotlin.Int [var]
                     CONST Int type=kotlin.Int value=0
-                  VAR IR_TEMPORARY_VARIABLE name:tmp_40 type:kotlin.Boolean [var]
+                  VAR IR_TEMPORARY_VARIABLE name:tmp_97 type:kotlin.Boolean [var]
                     CONST Boolean type=kotlin.Boolean value=true
                   WHILE label=null origin=null
                     condition: WHEN type=kotlin.Boolean origin=null
                       BRANCH
-                        if: GET_VAR 'var tmp_40: kotlin.Boolean declared in <root>.Version.version$match' type=kotlin.Boolean origin=null
+                        if: GET_VAR 'var tmp_97: kotlin.Boolean declared in <root>.Version.version$match' type=kotlin.Boolean origin=null
                         then: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
-                          ARG arg0: GET_VAR 'var tmp_39: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
+                          ARG arg0: GET_VAR 'var tmp_96: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
                           ARG arg1: CONST Int type=kotlin.Int value=1
                       BRANCH
                         if: CONST Boolean type=kotlin.Boolean value=true
                         then: CONST Boolean type=kotlin.Boolean value=false
                     body: BLOCK type=kotlin.Unit origin=null
-                      VAR IR_TEMPORARY_VARIABLE name:tmp_41 type:kotlin.Int [val]
+                      VAR IR_TEMPORARY_VARIABLE name:tmp_98 type:kotlin.Int [val]
                         CALL 'public final fun mark (): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
                           ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Version.version$match' type=io.github.amplextro.akord.MatchState origin=null
-                      VAR IR_TEMPORARY_VARIABLE name:tmp_42 type:kotlin.Int [val]
+                      VAR IR_TEMPORARY_VARIABLE name:tmp_99 type:kotlin.Int [val]
                         BLOCK type=kotlin.Int origin=null
-                          VAR IR_TEMPORARY_VARIABLE name:tmp_43 type:kotlin.Int [val]
+                          VAR IR_TEMPORARY_VARIABLE name:tmp_100 type:kotlin.Int [val]
                             WHEN type=kotlin.Int origin=null
                               BRANCH
                                 if: WHEN type=kotlin.Boolean origin=null
                                   BRANCH
                                     if: CALL 'public final fun lessOrEqual (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
                                       ARG arg0: CALL 'public final fun plus (other: kotlin.Int): kotlin.Int declared in kotlin.Int' type=kotlin.Int origin=null
-                                        ARG <this>: GET_VAR 'var tmp_38: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
+                                        ARG <this>: GET_VAR 'var tmp_95: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
                                         ARG other: CONST Int type=kotlin.Int value=1
-                                      ARG arg1: GET_VAR 'val tmp_33: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
+                                      ARG arg1: GET_VAR 'val tmp_90: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
                                     then: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
                                       ARG arg0: CALL 'public abstract fun get (index: kotlin.Int): kotlin.Char declared in kotlin.CharSequence' type=kotlin.Char origin=null
                                         ARG <this>: GET_VAR 'input: kotlin.CharSequence declared in <root>.Version.version$match' type=kotlin.CharSequence origin=null
-                                        ARG index: GET_VAR 'var tmp_38: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
+                                        ARG index: GET_VAR 'var tmp_95: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
                                       ARG arg1: CONST Char type=kotlin.Char value='-'
                                   BRANCH
                                     if: CONST Boolean type=kotlin.Boolean value=true
                                     then: CONST Boolean type=kotlin.Boolean value=false
                                 then: CALL 'public final fun plus (other: kotlin.Int): kotlin.Int declared in kotlin.Int' type=kotlin.Int origin=null
-                                  ARG <this>: GET_VAR 'var tmp_38: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
+                                  ARG <this>: GET_VAR 'var tmp_95: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
                                   ARG other: CONST Int type=kotlin.Int value=1
                               BRANCH
                                 if: CONST Boolean type=kotlin.Boolean value=true
@@ -787,7 +1863,7 @@ FILE fqName:<root> fileName:/readme.kt
                           WHEN type=kotlin.Int origin=null
                             BRANCH
                               if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
-                                ARG arg0: GET_VAR 'val tmp_43: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
+                                ARG arg0: GET_VAR 'val tmp_100: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
                                 ARG arg1: CONST Int type=kotlin.Int value=0
                               then: CONST Int type=kotlin.Int value=-1
                             BRANCH
@@ -795,56 +1871,56 @@ FILE fqName:<root> fileName:/readme.kt
                               then: CALL 'public final fun label$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.Version' type=kotlin.Int origin=null
                                 ARG <this>: GET_OBJECT 'CLASS OBJECT name:Version modality:FINAL visibility:public superTypes:[kotlin.Any]' type=<root>.Version
                                 ARG input: GET_VAR 'input: kotlin.CharSequence declared in <root>.Version.version$match' type=kotlin.CharSequence origin=null
-                                ARG pos: GET_VAR 'val tmp_43: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
+                                ARG pos: GET_VAR 'val tmp_100: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
                                 ARG state: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Version.version$match' type=io.github.amplextro.akord.MatchState origin=null
                       WHEN type=kotlin.Unit origin=null
                         BRANCH
                           if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
-                            ARG arg0: GET_VAR 'val tmp_42: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
+                            ARG arg0: GET_VAR 'val tmp_99: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
                             ARG arg1: CONST Int type=kotlin.Int value=0
                           then: BLOCK type=kotlin.Unit origin=null
                             CALL 'public final fun reset (mark: kotlin.Int): kotlin.Unit declared in io.github.amplextro.akord.MatchState' type=kotlin.Unit origin=null
                               ARG <this>: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.Version.version$match' type=io.github.amplextro.akord.MatchState origin=null
-                              ARG mark: GET_VAR 'val tmp_41: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
-                            SET_VAR 'var tmp_40: kotlin.Boolean declared in <root>.Version.version$match' type=kotlin.Unit origin=EQ
+                              ARG mark: GET_VAR 'val tmp_98: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
+                            SET_VAR 'var tmp_97: kotlin.Boolean declared in <root>.Version.version$match' type=kotlin.Unit origin=EQ
                               CONST Boolean type=kotlin.Boolean value=false
                         BRANCH
                           if: CONST Boolean type=kotlin.Boolean value=true
                           then: WHEN type=kotlin.Unit origin=null
                             BRANCH
                               if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
-                                ARG arg0: GET_VAR 'val tmp_42: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
-                                ARG arg1: GET_VAR 'var tmp_38: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
+                                ARG arg0: GET_VAR 'val tmp_99: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
+                                ARG arg1: GET_VAR 'var tmp_95: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
                               then: BLOCK type=kotlin.Unit origin=null
                                 WHEN type=kotlin.Unit origin=null
                                   BRANCH
                                     if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
-                                      ARG arg0: GET_VAR 'var tmp_39: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
+                                      ARG arg0: GET_VAR 'var tmp_96: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
                                       ARG arg1: CONST Int type=kotlin.Int value=0
-                                    then: SET_VAR 'var tmp_39: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Unit origin=EQ
+                                    then: SET_VAR 'var tmp_96: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Unit origin=EQ
                                       CONST Int type=kotlin.Int value=0
-                                SET_VAR 'var tmp_40: kotlin.Boolean declared in <root>.Version.version$match' type=kotlin.Unit origin=EQ
+                                SET_VAR 'var tmp_97: kotlin.Boolean declared in <root>.Version.version$match' type=kotlin.Unit origin=EQ
                                   CONST Boolean type=kotlin.Boolean value=false
                             BRANCH
                               if: CONST Boolean type=kotlin.Boolean value=true
                               then: BLOCK type=kotlin.Unit origin=null
-                                SET_VAR 'var tmp_38: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Unit origin=EQ
-                                  GET_VAR 'val tmp_42: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
-                                SET_VAR 'var tmp_39: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Unit origin=EQ
+                                SET_VAR 'var tmp_95: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Unit origin=EQ
+                                  GET_VAR 'val tmp_99: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
+                                SET_VAR 'var tmp_96: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Unit origin=EQ
                                   CALL 'public final fun plus (other: kotlin.Int): kotlin.Int declared in kotlin.Int' type=kotlin.Int origin=null
-                                    ARG <this>: GET_VAR 'var tmp_39: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
+                                    ARG <this>: GET_VAR 'var tmp_96: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
                                     ARG other: CONST Int type=kotlin.Int value=1
                   WHEN type=kotlin.Int origin=null
                     BRANCH
                       if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
-                        ARG arg0: GET_VAR 'var tmp_39: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
+                        ARG arg0: GET_VAR 'var tmp_96: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
                         ARG arg1: CONST Int type=kotlin.Int value=0
                       then: CONST Int type=kotlin.Int value=-1
                     BRANCH
                       if: CONST Boolean type=kotlin.Boolean value=true
-                      then: GET_VAR 'var tmp_38: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
+                      then: GET_VAR 'var tmp_95: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
         RETURN type=kotlin.Nothing from='public final fun version$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.Version'
-          GET_VAR 'val tmp_34: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
+          GET_VAR 'val tmp_91: kotlin.Int declared in <root>.Version.version$match' type=kotlin.Int origin=null
     FUN name:label visibility:public modality:FINAL returnType:io.github.amplextro.akord.Rule
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Version
       annotations:
@@ -971,21 +2047,21 @@ FILE fqName:<root> fileName:/readme.kt
           if: CALL 'public final fun not (): kotlin.Boolean declared in kotlin.Boolean' type=kotlin.Boolean origin=EXCLEQ
             ARG <this>: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EXCLEQ
               ARG arg0: BLOCK type=kotlin.String? origin=SAFE_CALL
-                VAR IR_TEMPORARY_VARIABLE name:tmp_44 type:<root>.Version.Match? [val]
+                VAR IR_TEMPORARY_VARIABLE name:tmp_101 type:<root>.Version.Match? [val]
                   CALL 'public final fun matchEntire (input: kotlin.CharSequence): <root>.Version.Match? declared in <root>.Version' type=<root>.Version.Match? origin=null
                     ARG <this>: GET_OBJECT 'CLASS OBJECT name:Version modality:FINAL visibility:public superTypes:[kotlin.Any]' type=<root>.Version
                     ARG input: CONST String type=kotlin.String value="1.20-rc1"
                 WHEN type=kotlin.String? origin=null
                   BRANCH
                     if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
-                      ARG arg0: GET_VAR 'val tmp_44: <root>.Version.Match? declared in <root>.box' type=<root>.Version.Match? origin=null
+                      ARG arg0: GET_VAR 'val tmp_101: <root>.Version.Match? declared in <root>.box' type=<root>.Version.Match? origin=null
                       ARG arg1: CONST Null type=kotlin.Nothing? value=null
                     then: CONST Null type=kotlin.Nothing? value=null
                   BRANCH
                     if: CONST Boolean type=kotlin.Boolean value=true
                     then: CALL 'public abstract fun <get-label> (): kotlin.String? declared in <root>.Version.Match' type=kotlin.String? origin=GET_PROPERTY
                       ARG <this>: TYPE_OP type=<root>.Version.Match origin=IMPLICIT_CAST typeOperand=<root>.Version.Match
-                        GET_VAR 'val tmp_44: <root>.Version.Match? declared in <root>.box' type=<root>.Version.Match? origin=null
+                        GET_VAR 'val tmp_101: <root>.Version.Match? declared in <root>.box' type=<root>.Version.Match? origin=null
               ARG arg1: CONST String type=kotlin.String value="rc1"
           then: RETURN type=kotlin.Nothing from='public final fun box (): kotlin.String declared in <root>'
             CONST String type=kotlin.String value="label should be rc1"
@@ -996,5 +2072,81 @@ FILE fqName:<root> fileName:/readme.kt
             ARG input: CONST String type=kotlin.String value="01.2"
           then: RETURN type=kotlin.Nothing from='public final fun box (): kotlin.String declared in <root>'
             CONST String type=kotlin.String value="01.2 should not match"
+      VAR name:letters type:kotlin.String [val]
+        CALL 'public final fun repeat (<this>: kotlin.CharSequence, n: kotlin.Int): kotlin.String declared in kotlin.text' type=kotlin.String origin=null
+          ARG <this>: CONST String type=kotlin.String value="abcdefghij"
+          ARG n: CONST Int type=kotlin.Int value=20
+      VAR name:expected type:kotlin.collections.List<kotlin.String> [val]
+        CALL 'public final fun map <R> (<this>: kotlin.CharSequence, transform: kotlin.Function1<kotlin.Char, R of kotlin.text.map>): kotlin.collections.List<R of kotlin.text.map> declared in kotlin.text' type=kotlin.collections.List<kotlin.String> origin=null
+          TYPE_ARG R: kotlin.String
+          ARG <this>: GET_VAR 'val letters: kotlin.String declared in <root>.box' type=kotlin.String origin=null
+          ARG transform: FUN_EXPR type=kotlin.Function1<kotlin.Char, kotlin.String> origin=LAMBDA
+            FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.String
+              VALUE_PARAMETER kind:Regular name:it index:0 type:kotlin.Char
+              BLOCK_BODY
+                RETURN type=kotlin.Nothing from='local final fun <anonymous> (it: kotlin.Char): kotlin.String declared in <root>.box'
+                  CALL 'public open fun toString (): kotlin.String declared in kotlin.Char' type=kotlin.String origin=null
+                    ARG <this>: GET_VAR 'it: kotlin.Char declared in <root>.box.<anonymous>' type=kotlin.Char origin=null
+      WHEN type=kotlin.Unit origin=IF
+        BRANCH
+          if: CALL 'public final fun not (): kotlin.Boolean declared in kotlin.Boolean' type=kotlin.Boolean origin=EXCLEQ
+            ARG <this>: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EXCLEQ
+              ARG arg0: BLOCK type=kotlin.collections.List<kotlin.String>? origin=SAFE_CALL
+                VAR IR_TEMPORARY_VARIABLE name:tmp_102 type:<root>.Repeated.Match? [val]
+                  CALL 'public final fun matchEntire (input: kotlin.CharSequence): <root>.Repeated.Match? declared in <root>.Repeated' type=<root>.Repeated.Match? origin=null
+                    ARG <this>: GET_OBJECT 'CLASS OBJECT name:Repeated modality:FINAL visibility:public superTypes:[kotlin.Any]' type=<root>.Repeated
+                    ARG input: GET_VAR 'val letters: kotlin.String declared in <root>.box' type=kotlin.String origin=null
+                WHEN type=kotlin.collections.List<kotlin.String>? origin=null
+                  BRANCH
+                    if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+                      ARG arg0: GET_VAR 'val tmp_102: <root>.Repeated.Match? declared in <root>.box' type=<root>.Repeated.Match? origin=null
+                      ARG arg1: CONST Null type=kotlin.Nothing? value=null
+                    then: CONST Null type=kotlin.Nothing? value=null
+                  BRANCH
+                    if: CONST Boolean type=kotlin.Boolean value=true
+                    then: CALL 'public abstract fun <get-item> (): kotlin.collections.List<kotlin.String> declared in <root>.Repeated.Match' type=kotlin.collections.List<kotlin.String> origin=GET_PROPERTY
+                      ARG <this>: TYPE_OP type=<root>.Repeated.Match origin=IMPLICIT_CAST typeOperand=<root>.Repeated.Match
+                        GET_VAR 'val tmp_102: <root>.Repeated.Match? declared in <root>.box' type=<root>.Repeated.Match? origin=null
+              ARG arg1: GET_VAR 'val expected: kotlin.collections.List<kotlin.String> declared in <root>.box' type=kotlin.collections.List<kotlin.String> origin=null
+          then: RETURN type=kotlin.Nothing from='public final fun box (): kotlin.String declared in <root>'
+            CONST String type=kotlin.String value="Repeated should capture every item once"
+      WHEN type=kotlin.Unit origin=IF
+        BRANCH
+          if: CALL 'public final fun not (): kotlin.Boolean declared in kotlin.Boolean' type=kotlin.Boolean origin=EXCLEQ
+            ARG <this>: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EXCLEQ
+              ARG arg0: BLOCK type=kotlin.collections.List<kotlin.String>? origin=SAFE_CALL
+                VAR IR_TEMPORARY_VARIABLE name:tmp_103 type:<root>.Recursive.Match? [val]
+                  CALL 'public final fun matchEntire (input: kotlin.CharSequence): <root>.Recursive.Match? declared in <root>.Recursive' type=<root>.Recursive.Match? origin=null
+                    ARG <this>: GET_OBJECT 'CLASS OBJECT name:Recursive modality:FINAL visibility:public superTypes:[kotlin.Any]' type=<root>.Recursive
+                    ARG input: GET_VAR 'val letters: kotlin.String declared in <root>.box' type=kotlin.String origin=null
+                WHEN type=kotlin.collections.List<kotlin.String>? origin=null
+                  BRANCH
+                    if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+                      ARG arg0: GET_VAR 'val tmp_103: <root>.Recursive.Match? declared in <root>.box' type=<root>.Recursive.Match? origin=null
+                      ARG arg1: CONST Null type=kotlin.Nothing? value=null
+                    then: CONST Null type=kotlin.Nothing? value=null
+                  BRANCH
+                    if: CONST Boolean type=kotlin.Boolean value=true
+                    then: CALL 'public abstract fun <get-item> (): kotlin.collections.List<kotlin.String> declared in <root>.Recursive.Match' type=kotlin.collections.List<kotlin.String> origin=GET_PROPERTY
+                      ARG <this>: TYPE_OP type=<root>.Recursive.Match origin=IMPLICIT_CAST typeOperand=<root>.Recursive.Match
+                        GET_VAR 'val tmp_103: <root>.Recursive.Match? declared in <root>.box' type=<root>.Recursive.Match? origin=null
+              ARG arg1: GET_VAR 'val expected: kotlin.collections.List<kotlin.String> declared in <root>.box' type=kotlin.collections.List<kotlin.String> origin=null
+          then: RETURN type=kotlin.Nothing from='public final fun box (): kotlin.String declared in <root>'
+            CONST String type=kotlin.String value="Recursive should capture every item once"
+      WHEN type=kotlin.Unit origin=IF
+        BRANCH
+          if: WHEN type=kotlin.Boolean origin=OROR
+            BRANCH
+              if: CALL 'public final fun matches (input: kotlin.CharSequence): kotlin.Boolean declared in <root>.Repeated' type=kotlin.Boolean origin=null
+                ARG <this>: GET_OBJECT 'CLASS OBJECT name:Repeated modality:FINAL visibility:public superTypes:[kotlin.Any]' type=<root>.Repeated
+                ARG input: CONST String type=kotlin.String value="ab1"
+              then: CONST Boolean type=kotlin.Boolean value=true
+            BRANCH
+              if: CONST Boolean type=kotlin.Boolean value=true
+              then: CALL 'public final fun matches (input: kotlin.CharSequence): kotlin.Boolean declared in <root>.Recursive' type=kotlin.Boolean origin=null
+                ARG <this>: GET_OBJECT 'CLASS OBJECT name:Recursive modality:FINAL visibility:public superTypes:[kotlin.Any]' type=<root>.Recursive
+                ARG input: CONST String type=kotlin.String value="ab1"
+          then: RETURN type=kotlin.Nothing from='public final fun box (): kotlin.String declared in <root>'
+            CONST String type=kotlin.String value="ab1 should not match"
       RETURN type=kotlin.Nothing from='public final fun box (): kotlin.String declared in <root>'
         CONST String type=kotlin.String value="OK"

@@ -549,7 +549,7 @@ FILE fqName:<root> fileName:/main.kt
             ARG input: GET_VAR 'input: kotlin.CharSequence declared in <root>.Version.matchEntire' type=kotlin.CharSequence origin=null
             ARG state: GET_VAR 'val tmp_0: io.github.amplextro.akord.MatchState declared in <root>.Version.matchEntire' type=io.github.amplextro.akord.MatchState origin=null
             ARG from: CONST Int type=kotlin.Int value=0
-            ARG to: CALL 'public final fun mark (): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
+            ARG to: CALL 'public final fun finish (): kotlin.Int declared in io.github.amplextro.akord.MatchState' type=kotlin.Int origin=null
               ARG <this>: GET_VAR 'val tmp_0: io.github.amplextro.akord.MatchState declared in <root>.Version.matchEntire' type=io.github.amplextro.akord.MatchState origin=null
     FUN GENERATED[io.github.amplextro.akord.compiler.ir.RuleMatcherGenerator.Key] name:major$match visibility:public modality:FINAL returnType:kotlin.Int
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Version

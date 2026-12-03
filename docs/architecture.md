@@ -116,7 +116,12 @@ Every matcher function receives a `MatchState` and passes it on to the rules it 
   A rule is pushed after the rules it called, and its record also holds the number of records there were when it began. So the
   records form a tree: the records pushed inside the match of record `i` are those from that number up to `i`
 - **Memo**: for `@Memoize` rules, "the result of trying from this position". It is looked up on entry; on a hit, the result is returned
-  without matching. The records pushed in the meantime are memoized together and pushed again on a hit
+  without matching. A success is memoized together with the records pushed in the meantime; a failure keeps none (whatever
+  handles the failure rolls back what the rule had pushed, with or without the memo).
+  While matching, the records of a memoized result are one entry, a group: a hit pushes that group, and the memo of an
+  enclosing rule holds it instead of a copy of its records. A recursive memoized rule would otherwise copy the records of
+  the inner levels again at every level. When the start rule has matched, `finish()` replaces the groups with their records,
+  once, and drops the memo; the records are read only after that
 
 Both are keyed by the rule's fully qualified name (`lib.Uri.authority`). It is unique on the classpath, so rules from other modules
 mixed in do not collide.

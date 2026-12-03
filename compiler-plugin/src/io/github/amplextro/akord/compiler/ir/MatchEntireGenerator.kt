@@ -66,8 +66,11 @@ import org.jetbrains.kotlin.name.SpecialNames
  * ```
  * val state = MatchState(recording = true)
  * if (start$match(input, 0, state) != input.length) return null
- * return Match$Impl(input, state, 0, state.mark())
+ * return Match$Impl(input, state, 0, state.finish())
  * ```
+ *
+ * `finish` turns what the matching left in the state into records that can be read (see `MatchState`), and returns how many
+ * there are.
  *
  * `Match$Impl` is a view over the records `from` until `to` (indexes of records, not positions in the input). Each property
  * getter reads its own rule's part when the getter is called (capture strings that are never used are not built). The getter of
@@ -161,7 +164,7 @@ internal class MatchEntireGenerator(
             }
             +irIfThen(irBuiltIns.unitType, irNotEquals(end, irGet(length)), irReturn(irNull()))
             // Every record: all of them were pushed inside the match of the start rule
-            val recorded = irCall(symbols.mark).apply { arguments[0] = irGet(state) }
+            val recorded = irCall(symbols.finish).apply { arguments[0] = irGet(state) }
             +irReturn(implementation.create(this, irGet(input), irGet(state), irInt(0), recorded))
         }
         return declaration

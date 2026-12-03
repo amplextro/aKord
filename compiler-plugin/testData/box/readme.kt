@@ -1,4 +1,4 @@
-// The example at the top of the README works as is. Keep this in sync when changing the README
+// The examples of the README work as they are. Keep this in sync when changing the README
 import io.github.amplextro.akord.*
 
 @Ruleset
@@ -6,6 +6,7 @@ object Chars {
     fun digit(): Rule = charIn('0'..'9')
 }
 
+// The example at the top
 @Grammar
 object Version {
     @Start
@@ -23,9 +24,42 @@ object Version {
     }
 }
 
+// "Memoization": a memoized rule that is a long repetition, tried from every position of the run
+@Grammar(memoize = true)
+object Repeated {
+    @Start
+    fun all(): Rule = many(ahead(run()) + item())
+
+    fun run(): Rule = some(item())
+    fun item(): Rule = charIn('a'..'z')
+
+    interface Match {
+        val item: List<String>
+    }
+}
+
+// The same, with the run written as recursion
+@Grammar(memoize = true)
+object Recursive {
+    @Start
+    fun all(): Rule = many(ahead(run()) + item())
+
+    fun run(): Rule = item() + opt(run())
+    fun item(): Rule = charIn('a'..'z')
+
+    interface Match {
+        val item: List<String>
+    }
+}
+
 fun box(): String {
     if (!Version.matches("1.20")) return "1.20 should match"
     if (Version.matchEntire("1.20-rc1")?.label != "rc1") return "label should be rc1"
     if (Version.matches("01.2")) return "01.2 should not match"
+    val letters = "abcdefghij".repeat(20)
+    val expected = letters.map { it.toString() }
+    if (Repeated.matchEntire(letters)?.item != expected) return "Repeated should capture every item once"
+    if (Recursive.matchEntire(letters)?.item != expected) return "Recursive should capture every item once"
+    if (Repeated.matches("ab1") || Recursive.matches("ab1")) return "ab1 should not match"
     return "OK"
 }

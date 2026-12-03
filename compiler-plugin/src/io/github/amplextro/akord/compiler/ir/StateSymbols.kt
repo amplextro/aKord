@@ -38,6 +38,7 @@ internal class StateSymbols(val stateClass: IrClassSymbol) {
     val record = member("record")
     val recall = member("recall")
     val memoize = member("memoize")
+    val finish = member("finish")
 
     private fun member(name: String): IrSimpleFunctionSymbol = owner.functions.single { it.name.asString() == name }.symbol
 
