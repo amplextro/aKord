@@ -71,3 +71,62 @@ object Lookahead {
         val body: String
     }
 }
+
+// A count as large as an Int allows is still "more than once"
+@Grammar
+object Huge {
+    @Start
+    fun start(): Rule = (item() + item()) * (1..2000000000)
+
+    fun item(): Rule = lit('a')
+
+    interface Match {
+        val item: <!CAPTURE_TYPE_TOO_NARROW!>String?<!>
+    }
+}
+
+// A grammar that nests its own Match counts one level: what matches inside `child` belongs to the nested Match.
+// `label` is this node's own, and `child` is the children, not every descendant
+@Grammar
+object Tree {
+    @Start
+    fun node(): Rule = label() + opt(lit('(') + child() + many(lit(',') + child()) + lit(')'))
+
+    fun label(): Rule = some(charIn('a'..'z'))
+    fun child(): Rule = node()
+
+    interface Match {
+        val label: <!CAPTURE_TYPE_TOO_WIDE!>List<String><!>
+        val child: <!CAPTURE_TYPE_TOO_NARROW!>Tree.Match?<!>
+    }
+}
+
+// The same grammar without the nested capture: `child` is captured as text, so nothing is hidden and the labels of every level count
+@Grammar
+object FlatTree {
+    @Start
+    fun node(): Rule = label() + opt(lit('(') + child() + many(lit(',') + child()) + lit(')'))
+
+    fun label(): Rule = some(charIn('a'..'z'))
+    fun child(): Rule = node()
+
+    interface Match {
+        val label: <!CAPTURE_TYPE_TOO_NARROW!>String<!>
+        val child: List<String>
+    }
+}
+
+// An alternative that only matches inside the nested Match does not count for this level: "(x)" has no atom of its own
+@Grammar
+object Paren {
+    @Start
+    fun expr(): Rule = atom() or lit('(') + inner() + lit(')')
+
+    fun atom(): Rule = some(charIn('a'..'z'))
+    fun inner(): Rule = expr()
+
+    interface Match {
+        val atom: <!CAPTURE_TYPE_TOO_NARROW!>String<!>
+        val inner: <!CAPTURE_TYPE_TOO_WIDE!>List<Paren.Match><!>
+    }
+}

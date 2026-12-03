@@ -1,0 +1,122 @@
+FILE: inheritedMembers.kt
+    public abstract interface Described : R|kotlin/Any| {
+        public open fun describe(): R|io/github/amplextro/akord/Rule| {
+            ^describe R|io/github/amplextro/akord/lit|(String(x))
+        }
+
+    }
+    public abstract interface Shared : R|kotlin/Any| {
+        public abstract fun space(): R|io/github/amplextro/akord/Rule|
+
+    }
+    public final object SharedImpl : R|Shared| {
+        private constructor(): R|SharedImpl| {
+            super<R|kotlin/Any|>()
+        }
+
+        public open override fun space(): R|io/github/amplextro/akord/Rule| {
+            ^space R|io/github/amplextro/akord/lit|(Char( ))
+        }
+
+    }
+    public abstract class Base : R|kotlin/Any| {
+        public constructor(): R|Base| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final fun dash(): R|io/github/amplextro/akord/Rule| {
+            ^dash R|io/github/amplextro/akord/lit|(Char(-))
+        }
+
+        public abstract fun letter(): R|io/github/amplextro/akord/Rule|
+
+    }
+    @R|io/github/amplextro/akord/Grammar|() public final object Inherits : R|Described| {
+        private constructor(): R|Inherits| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|io/github/amplextro/akord/Start|() public final fun start(): R|io/github/amplextro/akord/Rule| {
+            ^start R|io/github/amplextro/akord/lit|(Char(a))
+        }
+
+        public final fun matches(input: R|kotlin/CharSequence|): R|kotlin/Boolean|
+
+    }
+    @R|io/github/amplextro/akord/Grammar|() public final object Delegates : R|Shared| {
+        private constructor(): R|Delegates| {
+            super<R|kotlin/Any|>()
+        }
+
+        private final field $$delegate_0: R|Shared| = Q|SharedImpl|
+
+        @R|io/github/amplextro/akord/Start|() public final fun start(): R|io/github/amplextro/akord/Rule| {
+            ^start R|io/github/amplextro/akord/lit|(Char(b))
+        }
+
+        public final fun matches(input: R|kotlin/CharSequence|): R|kotlin/Boolean|
+
+    }
+    @R|io/github/amplextro/akord/Ruleset|() public final object Extends : R|Base| {
+        private constructor(): R|Extends| {
+            super<R|Base|>()
+        }
+
+        public open override fun letter(): R|io/github/amplextro/akord/Rule| {
+            ^letter R|io/github/amplextro/akord/lit|(Char(c))
+        }
+
+        public final fun byName(name: R|kotlin/String|): R|io/github/amplextro/akord/Rule?| {
+            ^byName when () {
+                ==(R|<local>/name|, String(letter)) ->  {
+                    this@R|/Extends|.R|/Extends.letter|()
+                }
+                else ->  {
+                    Null(null)
+                }
+            }
+
+        }
+
+    }
+    @R|io/github/amplextro/akord/Grammar|() public final object UsesOverride : R|kotlin/Any| {
+        private constructor(): R|UsesOverride| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|io/github/amplextro/akord/Start|() public final fun start(): R|io/github/amplextro/akord/Rule| {
+            ^start Q|Extends|.R|/Extends.letter|().R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/lit|(Char(!)))
+        }
+
+        public final fun matches(input: R|kotlin/CharSequence|): R|kotlin/Boolean|
+
+    }
+    public final fun box(): R|kotlin/String| {
+        lval problems: R|kotlin/collections/List<kotlin/String>| = R|kotlin/collections/listOfNotNull|<R|kotlin/String|>(vararg(String(Inherits).R|kotlin/takeUnless|<R|kotlin/String|>(<L> = takeUnless@fun <anonymous>(it: R|kotlin/String|): R|kotlin/Boolean| <inline=Inline, kind=EXACTLY_ONCE>  {
+            ^ Q|Inherits|.R|/Inherits.matches|(String(a)) && Q|Inherits|.R|/Inherits.matches|(String(x)).R|kotlin/Boolean.not|()
+        }
+        ), String(inherited member).R|kotlin/takeUnless|<R|kotlin/String|>(<L> = takeUnless@fun <anonymous>(it: R|kotlin/String|): R|kotlin/Boolean| <inline=Inline, kind=EXACTLY_ONCE>  {
+            ^ Q|Inherits|.R|/Described.describe|().R|io/github/amplextro/akord/matches|(String(x))
+        }
+        ), String(Delegates).R|kotlin/takeUnless|<R|kotlin/String|>(<L> = takeUnless@fun <anonymous>(it: R|kotlin/String|): R|kotlin/Boolean| <inline=Inline, kind=EXACTLY_ONCE>  {
+            ^ Q|Delegates|.R|/Delegates.matches|(String(b))
+        }
+        ), String(delegated member).R|kotlin/takeUnless|<R|kotlin/String|>(<L> = takeUnless@fun <anonymous>(it: R|kotlin/String|): R|kotlin/Boolean| <inline=Inline, kind=EXACTLY_ONCE>  {
+            ^ Q|Delegates|.R|/Delegates.space|().R|io/github/amplextro/akord/matches|(String( ))
+        }
+        ), String(member of the base class).R|kotlin/takeUnless|<R|kotlin/String|>(<L> = takeUnless@fun <anonymous>(it: R|kotlin/String|): R|kotlin/Boolean| <inline=Inline, kind=EXACTLY_ONCE>  {
+            ^ Q|Extends|.R|/Base.dash|().R|io/github/amplextro/akord/matches|(String(-))
+        }
+        ), String(override).R|kotlin/takeUnless|<R|kotlin/String|>(<L> = takeUnless@fun <anonymous>(it: R|kotlin/String|): R|kotlin/Boolean| <inline=Inline, kind=EXACTLY_ONCE>  {
+            ^ Q|UsesOverride|.R|/UsesOverride.matches|(String(c!)) && Q|UsesOverride|.R|/UsesOverride.matches|(String(c)).R|kotlin/Boolean.not|()
+        }
+        ), String(Rule?).R|kotlin/takeUnless|<R|kotlin/String|>(<L> = takeUnless@fun <anonymous>(it: R|kotlin/String|): R|kotlin/Boolean| <inline=Inline, kind=EXACTLY_ONCE>  {
+            ^ ==(Q|Extends|.R|/Extends.byName|(String(letter))?.{ $subj$.R|io/github/amplextro/akord/matches|(String(c)) }, Boolean(true)) && ==(Q|Extends|.R|/Extends.byName|(String(other)), Null(null))
+        }
+        )))
+        ^box R|<local>/problems|.R|kotlin/collections/joinToString|<R|kotlin/String|>(String(
+)).R|kotlin/text/ifEmpty|<R|kotlin/String|, R|kotlin/String|>(<L> = ifEmpty@fun <anonymous>(): R|kotlin/String| <inline=Inline, kind=AT_MOST_ONCE>  {
+            ^ String(OK)
+        }
+        )
+    }

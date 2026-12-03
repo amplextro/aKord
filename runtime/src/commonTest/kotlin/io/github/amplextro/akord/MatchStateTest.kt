@@ -112,6 +112,66 @@ class MatchStateTest {
         assertFailsWith<IllegalStateException> { log.nestedOptional("r1", 0, log.mark()) { from, to -> from to to } }
     }
 
+    // A tree: `node` has a label and children, and each child is a node. Read as the Match of the outer node, what is inside a
+    // child belongs to that child
+    @Test
+    fun skipsWhatIsInsideNestedMatches() {
+        val log = MatchState(recording = true)
+        log.leaf("label", 0, 1)             // a
+        val b = log.mark()
+        log.leaf("label", 1, 2)             // b
+        val c = log.mark()
+        log.leaf("label", 2, 3)             // c
+        log.record("child", 2, 3, c)
+        log.record("child", 1, 3, b)
+        val d = log.mark()
+        log.leaf("label", 3, 4)             // d
+        log.record("child", 3, 4, d)
+
+        assertEquals("a", log.single("label", input, 0, log.mark(), "child"))
+        val children = log.nestedAll("child", 0, log.mark(), "child") { from, to ->
+            log.single("label", input, from, to, "child") to log.nestedAll("child", from, to, "child") { f, t ->
+                log.single("label", input, f, t, "child")
+            }
+        }
+        assertEquals(listOf("b" to listOf("c"), "d" to emptyList()), children)
+        // Without naming the nested rule, every level is seen at once
+        assertEquals(listOf("a", "b", "c", "d"), log.all("label", input, 0, log.mark()))
+    }
+
+    // Several nested rules: the inside of each of them is skipped, whichever one is read
+    @Test
+    fun skipsEveryNestedRule() {
+        val log = MatchState(recording = true)
+        val left = log.mark()
+        val inner = log.mark()
+        log.leaf("label", 0, 1)
+        log.record("right", 0, 1, inner)
+        log.record("left", 0, 2, left)
+        val right = log.mark()
+        log.leaf("label", 2, 3)
+        log.record("right", 2, 3, right)
+
+        // Only the right child of this level, not the one inside the left child
+        val rights = log.nestedAll("right", 0, log.mark(), "left", "right") { from, to -> log.single("label", input, from, to) }
+        assertEquals(listOf("c"), rights)
+        assertEquals(emptyList(), log.all("label", input, 0, log.mark(), "left", "right"))
+    }
+
+    // The records keep what is inside them when a memoized result is pushed again, so the skip still works
+    @Test
+    fun skipsInsideRecalledRecords() {
+        val state = MatchState(recording = true)
+        val mark = state.mark()
+        state.leaf("label", 0, 1)
+        state.record("child", 0, 2, mark)
+        state.memoize("child", 0, 2, mark)
+        state.reset(mark)
+        state.leaf("label", 4, 5)
+        assertEquals(2, state.recall("child", 0))
+        assertEquals("e", state.single("label", input, 0, state.mark(), "child"))
+    }
+
     @Test
     fun notRecordingKeepsNothing() {
         val state = MatchState(recording = false)

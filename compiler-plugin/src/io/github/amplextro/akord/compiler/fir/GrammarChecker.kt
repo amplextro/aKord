@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.fir.declarations.FirRegularClass
 import org.jetbrains.kotlin.fir.declarations.hasAnnotation
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.name.Name
 
 /** Finds classes annotated with `@Grammar` / `@Ruleset` and checks that they are valid grammars. */
 internal object GrammarChecker : FirRegularClassChecker(MppCheckerKind.Common) {
@@ -64,11 +65,14 @@ internal object GrammarChecker : FirRegularClassChecker(MppCheckerKind.Common) {
         }
         if (isGrammar && startRules.size == 1) {
             val start = startRules.single().symbol.callableId
+            val ruleIdOf = { name: Name -> extractor.ruleFunctions.firstOrNull { it.name == name }?.symbol?.callableId }
+            // Decided by the declared types alone, like the generated `Match` implementation, which reads the same properties
+            val nested = captures.filter { it.nestedGrammar != null }.mapNotNullTo(HashSet()) { ruleIdOf(it.property.name) }
             CaptureChecker.checkAgainstGrammar(
                 captures,
-                ruleIdOf = { name -> extractor.ruleFunctions.firstOrNull { it.name == name }?.symbol?.callableId },
+                ruleIdOf = ruleIdOf,
                 bodyOf = { grammar.rules[it]?.body },
-                counts = analysis.matchCounts(start),
+                counts = analysis.matchCounts(start, nested),
             )
             for (rule in analysis.findUnreachableRules(start)) {
                 reporter.reportOn(rule.source, AkordErrors.UNREACHABLE_RULE)

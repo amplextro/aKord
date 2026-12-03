@@ -1,0 +1,354 @@
+FILE: treeCapture.kt
+    @R|io/github/amplextro/akord/Ruleset|() public final object Chars : R|kotlin/Any| {
+        private constructor(): R|Chars| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final fun alpha(): R|io/github/amplextro/akord/Rule| {
+            ^alpha R|io/github/amplextro/akord/charIn|(Char(a).R|kotlin/Char.rangeTo|(Char(z)))
+        }
+
+    }
+    @R|io/github/amplextro/akord/Grammar|() public final object Tree : R|kotlin/Any| {
+        private constructor(): R|Tree| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|io/github/amplextro/akord/Start|() public final fun node(): R|io/github/amplextro/akord/Rule| {
+            ^node this@R|/Tree|.R|/Tree.label|().R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/opt|(R|io/github/amplextro/akord/lit|(Char(()).R|io/github/amplextro/akord/plus|(this@R|/Tree|.R|/Tree.child|()).R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/many|(R|io/github/amplextro/akord/lit|(Char(,)).R|io/github/amplextro/akord/plus|(this@R|/Tree|.R|/Tree.child|()))).R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/lit|(Char())))))
+        }
+
+        public final fun label(): R|io/github/amplextro/akord/Rule| {
+            ^label R|io/github/amplextro/akord/some|(Q|Chars|.R|/Chars.alpha|())
+        }
+
+        public final fun child(): R|io/github/amplextro/akord/Rule| {
+            ^child this@R|/Tree|.R|/Tree.node|()
+        }
+
+        public abstract interface Match : R|kotlin/Any| {
+            public abstract val label: R|kotlin/String|
+                public get(): R|kotlin/String|
+
+            public abstract val child: R|kotlin/collections/List<Tree.Match>|
+                public get(): R|kotlin/collections/List<Tree.Match>|
+
+        }
+
+        public final fun matches(input: R|kotlin/CharSequence|): R|kotlin/Boolean|
+
+        public final fun matchEntire(input: R|kotlin/CharSequence|): R|Tree.Match?|
+
+    }
+    @R|io/github/amplextro/akord/Grammar|() public final object Bin : R|kotlin/Any| {
+        private constructor(): R|Bin| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|io/github/amplextro/akord/Start|() public final fun node(): R|io/github/amplextro/akord/Rule| {
+            ^node this@R|/Bin|.R|/Bin.label|().R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/opt|(R|io/github/amplextro/akord/lit|(Char(()).R|io/github/amplextro/akord/plus|(this@R|/Bin|.R|/Bin.left|()).R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/lit|(Char(,))).R|io/github/amplextro/akord/plus|(this@R|/Bin|.R|/Bin.right|()).R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/lit|(Char())))))
+        }
+
+        public final fun label(): R|io/github/amplextro/akord/Rule| {
+            ^label R|io/github/amplextro/akord/some|(Q|Chars|.R|/Chars.alpha|())
+        }
+
+        public final fun left(): R|io/github/amplextro/akord/Rule| {
+            ^left this@R|/Bin|.R|/Bin.node|()
+        }
+
+        public final fun right(): R|io/github/amplextro/akord/Rule| {
+            ^right this@R|/Bin|.R|/Bin.node|()
+        }
+
+        public abstract interface Match : R|kotlin/Any| {
+            public abstract val label: R|kotlin/String|
+                public get(): R|kotlin/String|
+
+            public abstract val left: R|Bin.Match?|
+                public get(): R|Bin.Match?|
+
+            public abstract val right: R|Bin.Match?|
+                public get(): R|Bin.Match?|
+
+        }
+
+        public final fun matches(input: R|kotlin/CharSequence|): R|kotlin/Boolean|
+
+        public final fun matchEntire(input: R|kotlin/CharSequence|): R|Bin.Match?|
+
+    }
+    @R|io/github/amplextro/akord/Grammar|() public final object Item : R|kotlin/Any| {
+        private constructor(): R|Item| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|io/github/amplextro/akord/Start|() public final fun item(): R|io/github/amplextro/akord/Rule| {
+            ^item this@R|/Item|.R|/Item.name|().R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/opt|(R|io/github/amplextro/akord/lit|(Char([)).R|io/github/amplextro/akord/plus|(this@R|/Item|.R|/Item.list|()).R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/lit|(Char(])))))
+        }
+
+        public final fun name(): R|io/github/amplextro/akord/Rule| {
+            ^name R|io/github/amplextro/akord/some|(Q|Chars|.R|/Chars.alpha|())
+        }
+
+        public final fun list(): R|io/github/amplextro/akord/Rule| {
+            ^list Q|Items|.R|/Items.items|()
+        }
+
+        public abstract interface Match : R|kotlin/Any| {
+            public abstract val name: R|kotlin/String|
+                public get(): R|kotlin/String|
+
+            public abstract val list: R|Items.Match?|
+                public get(): R|Items.Match?|
+
+        }
+
+        public final fun matches(input: R|kotlin/CharSequence|): R|kotlin/Boolean|
+
+        public final fun matchEntire(input: R|kotlin/CharSequence|): R|Item.Match?|
+
+    }
+    @R|io/github/amplextro/akord/Grammar|() public final object Items : R|kotlin/Any| {
+        private constructor(): R|Items| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|io/github/amplextro/akord/Start|() public final fun items(): R|io/github/amplextro/akord/Rule| {
+            ^items this@R|/Items|.R|/Items.entry|().R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/many|(R|io/github/amplextro/akord/lit|(Char(,)).R|io/github/amplextro/akord/plus|(this@R|/Items|.R|/Items.entry|())))
+        }
+
+        public final fun entry(): R|io/github/amplextro/akord/Rule| {
+            ^entry Q|Item|.R|/Item.item|()
+        }
+
+        public abstract interface Match : R|kotlin/Any| {
+            public abstract val entry: R|kotlin/collections/List<Item.Match>|
+                public get(): R|kotlin/collections/List<Item.Match>|
+
+        }
+
+        public final fun matches(input: R|kotlin/CharSequence|): R|kotlin/Boolean|
+
+        public final fun matchEntire(input: R|kotlin/CharSequence|): R|Items.Match?|
+
+    }
+    @R|io/github/amplextro/akord/Grammar|() public final object Call : R|kotlin/Any| {
+        private constructor(): R|Call| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|io/github/amplextro/akord/Start|() public final fun call(): R|io/github/amplextro/akord/Rule| {
+            ^call this@R|/Call|.R|/Call.name|().R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/opt|(this@R|/Call|.R|/Call.args|()))
+        }
+
+        public final fun name(): R|io/github/amplextro/akord/Rule| {
+            ^name R|io/github/amplextro/akord/some|(Q|Chars|.R|/Chars.alpha|())
+        }
+
+        public final fun args(): R|io/github/amplextro/akord/Rule| {
+            ^args R|io/github/amplextro/akord/lit|(Char(()).R|io/github/amplextro/akord/plus|(this@R|/Call|.R|/Call.arg|()).R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/many|(R|io/github/amplextro/akord/lit|(Char(,)).R|io/github/amplextro/akord/plus|(this@R|/Call|.R|/Call.arg|()))).R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/lit|(Char())))
+        }
+
+        public final fun arg(): R|io/github/amplextro/akord/Rule| {
+            ^arg this@R|/Call|.R|/Call.call|()
+        }
+
+        public abstract interface Match : R|kotlin/Any| {
+            public abstract val call: R|kotlin/String|
+                public get(): R|kotlin/String|
+
+            public abstract val name: R|kotlin/String|
+                public get(): R|kotlin/String|
+
+            public abstract val args: R|kotlin/String?|
+                public get(): R|kotlin/String?|
+
+            public abstract val arg: R|kotlin/collections/List<Call.Match>|
+                public get(): R|kotlin/collections/List<Call.Match>|
+
+        }
+
+        public final fun matches(input: R|kotlin/CharSequence|): R|kotlin/Boolean|
+
+        public final fun matchEntire(input: R|kotlin/CharSequence|): R|Call.Match?|
+
+    }
+    @R|io/github/amplextro/akord/Grammar|() public final object Paren : R|kotlin/Any| {
+        private constructor(): R|Paren| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|io/github/amplextro/akord/Start|() public final fun expr(): R|io/github/amplextro/akord/Rule| {
+            ^expr this@R|/Paren|.R|/Paren.atom|().R|io/github/amplextro/akord/or|(R|io/github/amplextro/akord/lit|(Char(()).R|io/github/amplextro/akord/plus|(this@R|/Paren|.R|/Paren.inner|()).R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/lit|(Char()))))
+        }
+
+        public final fun atom(): R|io/github/amplextro/akord/Rule| {
+            ^atom R|io/github/amplextro/akord/some|(Q|Chars|.R|/Chars.alpha|())
+        }
+
+        public final fun inner(): R|io/github/amplextro/akord/Rule| {
+            ^inner this@R|/Paren|.R|/Paren.expr|()
+        }
+
+        public abstract interface Match : R|kotlin/Any| {
+            public abstract val atom: R|kotlin/String?|
+                public get(): R|kotlin/String?|
+
+            public abstract val inner: R|Paren.Match?|
+                public get(): R|Paren.Match?|
+
+        }
+
+        public final fun matches(input: R|kotlin/CharSequence|): R|kotlin/Boolean|
+
+        public final fun matchEntire(input: R|kotlin/CharSequence|): R|Paren.Match?|
+
+    }
+    @R|io/github/amplextro/akord/Grammar|() public final object Mixed : R|kotlin/Any| {
+        private constructor(): R|Mixed| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|io/github/amplextro/akord/Start|() public final fun node(): R|io/github/amplextro/akord/Rule| {
+            ^node this@R|/Mixed|.R|/Mixed.label|().R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/opt|(R|io/github/amplextro/akord/lit|(Char(()).R|io/github/amplextro/akord/plus|(this@R|/Mixed|.R|/Mixed.node|()).R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/lit|(Char()))))).R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/opt|(R|io/github/amplextro/akord/lit|(Char([)).R|io/github/amplextro/akord/plus|(this@R|/Mixed|.R|/Mixed.child|()).R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/lit|(Char(])))))
+        }
+
+        public final fun label(): R|io/github/amplextro/akord/Rule| {
+            ^label R|io/github/amplextro/akord/some|(Q|Chars|.R|/Chars.alpha|())
+        }
+
+        public final fun child(): R|io/github/amplextro/akord/Rule| {
+            ^child this@R|/Mixed|.R|/Mixed.node|()
+        }
+
+        public abstract interface Match : R|kotlin/Any| {
+            public abstract val label: R|kotlin/collections/List<kotlin/String>|
+                public get(): R|kotlin/collections/List<kotlin/String>|
+
+            public abstract val child: R|kotlin/collections/List<Mixed.Match>|
+                public get(): R|kotlin/collections/List<Mixed.Match>|
+
+        }
+
+        public final fun matches(input: R|kotlin/CharSequence|): R|kotlin/Boolean|
+
+        public final fun matchEntire(input: R|kotlin/CharSequence|): R|Mixed.Match?|
+
+    }
+    @R|io/github/amplextro/akord/Grammar|(memoize = Boolean(true) [evaluated = Boolean(true)]) public final object MemoTree : R|kotlin/Any| {
+        private constructor(): R|MemoTree| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|io/github/amplextro/akord/Start|() public final fun node(): R|io/github/amplextro/akord/Rule| {
+            ^node this@R|/MemoTree|.R|/MemoTree.label|().R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/lit|(Char(())).R|io/github/amplextro/akord/plus|(this@R|/MemoTree|.R|/MemoTree.child|()).R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/lit|(Char()))).R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/lit|(Char(!))).R|io/github/amplextro/akord/or|(this@R|/MemoTree|.R|/MemoTree.label|().R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/opt|(R|io/github/amplextro/akord/lit|(Char(()).R|io/github/amplextro/akord/plus|(this@R|/MemoTree|.R|/MemoTree.child|()).R|io/github/amplextro/akord/plus|(R|io/github/amplextro/akord/lit|(Char()))))))
+        }
+
+        public final fun label(): R|io/github/amplextro/akord/Rule| {
+            ^label R|io/github/amplextro/akord/some|(Q|Chars|.R|/Chars.alpha|())
+        }
+
+        public final fun child(): R|io/github/amplextro/akord/Rule| {
+            ^child this@R|/MemoTree|.R|/MemoTree.node|()
+        }
+
+        public abstract interface Match : R|kotlin/Any| {
+            public abstract val label: R|kotlin/String|
+                public get(): R|kotlin/String|
+
+            public abstract val child: R|MemoTree.Match?|
+                public get(): R|MemoTree.Match?|
+
+        }
+
+        public final fun matches(input: R|kotlin/CharSequence|): R|kotlin/Boolean|
+
+        public final fun matchEntire(input: R|kotlin/CharSequence|): R|MemoTree.Match?|
+
+    }
+    private final fun R|Tree.Match|.render(): R|kotlin/String| {
+        ^render when () {
+            this@R|/render|.R|/Tree.Match.child|.R|SubstitutionOverride<kotlin/collections/List.isEmpty: R|kotlin/Boolean|>|() ->  {
+                this@R|/render|.R|/Tree.Match.label|
+            }
+            else ->  {
+                this@R|/render|.R|/Tree.Match.label|.R|kotlin/String.plus|(this@R|/render|.R|/Tree.Match.child|.R|kotlin/collections/joinToString|<R|Tree.Match|>(String(,), String((), String()), <L> = joinToString@fun <anonymous>(it: R|Tree.Match|): R|kotlin/CharSequence| <inline=NoInline>  {
+                    ^ R|<local>/it|.R|/render|()
+                }
+                ))
+            }
+        }
+
+    }
+    private final fun R|Bin.Match|.render(): R|kotlin/String| {
+        ^render this@R|/render|.R|/Bin.Match.label|.R|kotlin/String.plus|(this@R|/render|.R|/Bin.Match.left|?.{ $subj$.R|kotlin/let|<R|Bin.Match|, R|kotlin/String|>(<L> = let@fun <anonymous>(it: R|Bin.Match|): R|kotlin/String| <inline=Inline, kind=EXACTLY_ONCE>  {
+            ^ String(<).R|kotlin/String.plus|(R|<local>/it|.R|/render|()).R|kotlin/String.plus|(String(|)).R|kotlin/String.plus|(this@R|/render|.R|/Bin.Match.right|?.{ $subj$.R|/render|() }).R|kotlin/String.plus|(String(>))
+        }
+        ) } ?: String())
+    }
+    private final fun R|Item.Match|.render(): R|kotlin/String| {
+        ^render this@R|/render|.R|/Item.Match.name|.R|kotlin/String.plus|(this@R|/render|.R|/Item.Match.list|?.{ $subj$.R|/Items.Match.entry| }?.{ $subj$.R|kotlin/collections/joinToString|<R|Item.Match|>(String(,), String([), String(]), <L> = joinToString@fun <anonymous>(it: R|Item.Match|): R|kotlin/CharSequence| <inline=NoInline>  {
+            ^ R|<local>/it|.R|/render|()
+        }
+        ) } ?: String())
+    }
+    private final fun R|Paren.Match|.depth(): R|kotlin/Int| {
+        ^depth this@R|/depth|.R|/Paren.Match.inner|?.{ $subj$.R|kotlin/let|<R|Paren.Match|, R|kotlin/Int|>(<L> = let@fun <anonymous>(it: R|Paren.Match|): R|kotlin/Int| <inline=Inline, kind=EXACTLY_ONCE>  {
+            ^ R|<local>/it|.R|/depth|().R|kotlin/Int.plus|(Int(1))
+        }
+        ) } ?: Int(0)
+    }
+    private final fun R|MemoTree.Match|.labels(): R|kotlin/collections/List<kotlin/String>| {
+        ^labels R|kotlin/collections/listOf|<R|kotlin/String|>(this@R|/labels|.R|/MemoTree.Match.label|).R|kotlin/collections/plus|<R|kotlin/String|>(this@R|/labels|.R|/MemoTree.Match.child|?.{ $subj$.R|/labels|() }.R|kotlin/collections/orEmpty|<R|kotlin/String|>())
+    }
+    private final fun expect(name: R|kotlin/String|, actual: R|kotlin/Any?|, expected: R|kotlin/Any?|): R|kotlin/String?| {
+        ^expect when () {
+            ==(R|<local>/actual|, R|<local>/expected|) ->  {
+                Null(null)
+            }
+            else ->  {
+                <strcat>(R|<local>/name|, String(: expected ), R|<local>/expected|, String( but was ), R|<local>/actual|)
+            }
+        }
+
+    }
+    public final fun box(): R|kotlin/String| {
+        lval tree: R|Tree.Match| = Q|Tree|.R|/Tree.matchEntire|(String(a(b(c,d),e))) ?: ^box String(Tree should match)
+        lval bin: R|Bin.Match| = Q|Bin|.R|/Bin.matchEntire|(String(a(b(c,d),e))) ?: ^box String(Bin should match)
+        lval item: R|Item.Match| = Q|Item|.R|/Item.matchEntire|(String(a[b[c,d],e])) ?: ^box String(Item should match)
+        lval call: R|Call.Match| = Q|Call|.R|/Call.matchEntire|(String(f(g(x),y))) ?: ^box String(Call should match)
+        lval paren: R|Paren.Match| = Q|Paren|.R|/Paren.matchEntire|(String(((x)))) ?: ^box String(Paren should match)
+        lval mixed: R|Mixed.Match| = Q|Mixed|.R|/Mixed.matchEntire|(String(a(b[c])[d])) ?: ^box String(Mixed should match)
+        lval memo: R|MemoTree.Match| = Q|MemoTree|.R|/MemoTree.matchEntire|(String(a(b(c)))) ?: ^box String(MemoTree should match)
+        lval problems: R|kotlin/collections/List<kotlin/String>| = R|kotlin/collections/listOfNotNull|<R|kotlin/String|>(vararg(R|/expect|(String(tree label), R|<local>/tree|.R|/Tree.Match.label|, String(a)), R|/expect|(String(tree children), R|<local>/tree|.R|/Tree.Match.child|.R|kotlin/collections/map|<R|Tree.Match|, R|kotlin/String|>(<L> = map@fun <anonymous>(it: R|Tree.Match|): R|kotlin/String| <inline=Inline, kind=UNKNOWN>  {
+            ^ R|<local>/it|.R|/Tree.Match.label|
+        }
+        ), R|kotlin/collections/listOf|<R|kotlin/String|>(vararg(String(b), String(e)))), R|/expect|(String(tree grandchildren), R|<local>/tree|.R|/Tree.Match.child|.R|kotlin/collections/map|<R|Tree.Match|, R|kotlin/collections/List<kotlin/String>|>(<L> = map@fun <anonymous>(node: R|Tree.Match|): R|kotlin/collections/List<kotlin/String>| <inline=Inline, kind=UNKNOWN>  {
+            ^ R|<local>/node|.R|/Tree.Match.child|.R|kotlin/collections/map|<R|Tree.Match|, R|kotlin/String|>(<L> = map@fun <anonymous>(it: R|Tree.Match|): R|kotlin/String| <inline=Inline, kind=UNKNOWN>  {
+                ^ R|<local>/it|.R|/Tree.Match.label|
+            }
+            )
+        }
+        ), R|kotlin/collections/listOf|<R|kotlin/collections/List<kotlin/String>|>(vararg(R|kotlin/collections/listOf|<R|kotlin/String|>(vararg(String(c), String(d))), R|kotlin/collections/emptyList|<R|kotlin/String|>()))), R|/expect|(String(tree), R|<local>/tree|.R|/render|(), String(a(b(c,d),e))), R|/expect|(String(leaf), Q|Tree|.R|/Tree.matchEntire|(String(a))?.{ $subj$.R|/Tree.Match.child| }, R|kotlin/collections/emptyList|<R|Tree.Match|>()), R|/expect|(String(bin), R|<local>/bin|.R|/render|(), String(a<b<c|d>|e>)), R|/expect|(String(bin right), R|<local>/bin|.R|/Bin.Match.right|?.{ $subj$.R|/Bin.Match.label| }, String(e)), R|/expect|(String(bin left right), R|<local>/bin|.R|/Bin.Match.left|?.{ $subj$.R|/Bin.Match.right| }?.{ $subj$.R|/Bin.Match.label| }, String(d)), R|/expect|(String(items), R|<local>/item|.R|/render|(), String(a[b[c,d],e])), R|/expect|(String(item entries), R|<local>/item|.R|/Item.Match.list|?.{ $subj$.R|/Items.Match.entry| }?.{ $subj$.R|kotlin/collections/map|<R|Item.Match|, R|kotlin/String|>(<L> = map@fun <anonymous>(it: R|Item.Match|): R|kotlin/String| <inline=Inline, kind=UNKNOWN>  {
+            ^ R|<local>/it|.R|/Item.Match.name|
+        }
+        ) }, R|kotlin/collections/listOf|<R|kotlin/String|>(vararg(String(b), String(e)))), R|/expect|(String(call), R|<local>/call|.R|/Call.Match.call|, String(f(g(x),y))), R|/expect|(String(call name), R|<local>/call|.R|/Call.Match.name|, String(f)), R|/expect|(String(call args), R|<local>/call|.R|/Call.Match.args|, String((g(x),y))), R|/expect|(String(call arg), R|<local>/call|.R|/Call.Match.arg|.R|kotlin/collections/map|<R|Call.Match|, R|kotlin/String|>(<L> = map@fun <anonymous>(it: R|Call.Match|): R|kotlin/String| <inline=Inline, kind=UNKNOWN>  {
+            ^ R|<local>/it|.R|/Call.Match.call|
+        }
+        ), R|kotlin/collections/listOf|<R|kotlin/String|>(vararg(String(g(x)), String(y)))), R|/expect|(String(inner call args), R|<local>/call|.R|/Call.Match.arg|.R|kotlin/collections/map|<R|Call.Match|, R|kotlin/String?|>(<L> = map@fun <anonymous>(it: R|Call.Match|): R|kotlin/String?| <inline=Inline, kind=UNKNOWN>  {
+            ^ R|<local>/it|.R|/Call.Match.args|
+        }
+        ), R|kotlin/collections/listOf|<R|kotlin/String?|>(vararg(String((x)), Null(null)))), R|/expect|(String(inner call arg), R|<local>/call|.R|/Call.Match.arg|.R|kotlin/collections/first|<R|Call.Match|>().R|/Call.Match.arg|.R|kotlin/collections/map|<R|Call.Match|, R|kotlin/String|>(<L> = map@fun <anonymous>(it: R|Call.Match|): R|kotlin/String| <inline=Inline, kind=UNKNOWN>  {
+            ^ R|<local>/it|.R|/Call.Match.name|
+        }
+        ), R|kotlin/collections/listOf|<R|kotlin/String|>(String(x))), R|/expect|(String(paren atom), R|<local>/paren|.R|/Paren.Match.atom|, Null(null)), R|/expect|(String(paren depth), R|<local>/paren|.R|/depth|(), Int(2)), R|/expect|(String(paren innermost), R|<local>/paren|.R|/Paren.Match.inner|?.{ $subj$.R|/Paren.Match.inner| }?.{ $subj$.R|/Paren.Match.atom| }, String(x)), R|/expect|(String(mixed labels), R|<local>/mixed|.R|/Mixed.Match.label|, R|kotlin/collections/listOf|<R|kotlin/String|>(vararg(String(a), String(b)))), R|/expect|(String(mixed children), R|<local>/mixed|.R|/Mixed.Match.child|.R|kotlin/collections/map|<R|Mixed.Match|, R|kotlin/collections/List<kotlin/String>|>(<L> = map@fun <anonymous>(it: R|Mixed.Match|): R|kotlin/collections/List<kotlin/String>| <inline=Inline, kind=UNKNOWN>  {
+            ^ R|<local>/it|.R|/Mixed.Match.label|
+        }
+        ), R|kotlin/collections/listOf|<R|kotlin/collections/List<kotlin/String>|>(vararg(R|kotlin/collections/listOf|<R|kotlin/String|>(String(c)), R|kotlin/collections/listOf|<R|kotlin/String|>(String(d))))), R|/expect|(String(memo), R|<local>/memo|.R|/labels|(), R|kotlin/collections/listOf|<R|kotlin/String|>(vararg(String(a), String(b), String(c)))), R|/expect|(String(memo child of child), R|<local>/memo|.R|/MemoTree.Match.child|?.{ $subj$.R|/MemoTree.Match.child| }?.{ $subj$.R|/MemoTree.Match.child| }, Null(null))))
+        ^box R|<local>/problems|.R|kotlin/collections/joinToString|<R|kotlin/String|>(String(
+)).R|kotlin/text/ifEmpty|<R|kotlin/String|, R|kotlin/String|>(<L> = ifEmpty@fun <anonymous>(): R|kotlin/String| <inline=Inline, kind=AT_MOST_ONCE>  {
+            ^ String(OK)
+        }
+        )
+    }

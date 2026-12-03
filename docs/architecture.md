@@ -33,6 +33,7 @@ compiler-plugin/
       CaptureChecker.kt          Shape of interface Match, and matching property types against match counts
       RuleAccessChecker.kt       Error when a @Grammar rule other than @Start is called from outside
       MemoizeChecker.kt          Where @Memoize may be used
+      StartChecker.kt            @Start outside a @Grammar / @Ruleset object
       MatchesGenerator.kt        Adds matches / matchEntire declarations to @Grammar objects
       AkordErrors.kt             Diagnostic definitions and messages
       AkordNames.kt              ClassIds / CallableIds of runtime declarations
@@ -45,6 +46,7 @@ compiler-plugin/
       MatchEntireGenerator.kt    Body of matchEntire and Match$Impl (an implementation class that exists only in IR). It also creates
                                  other grammars' Match$Impl, so it prepares all classes first and then fills in the getters (2 passes)
       LazyRuleCallTransformer.kt Rule calls inside rule bodies → ruleRef { ... }
+      RuleFunctions.kt           Which IR functions are rules (the same condition as in FIR), and reading a rule body
   compat/<first version>/      Code for the compiler API that differs between Kotlin versions (see "Kotlin versions" below)
   testData/                    Test data (see below)
   test/                        Unit tests written by hand (the generated test classes go to build/test-gen)
@@ -126,6 +128,12 @@ mixed in do not collide.
 reads the records when it is called. The getter of a nested `Match` (`val uri: Uri.Match`) creates an implementation of `Uri`'s
 `Match` for each match of that rule, over the records pushed inside that match.
 
+A `Match` does not see inside the `Match`es it nests. Every getter passes the keys of all nested captures of its `Match` to the
+reader, which walks the records backwards and jumps over what was pushed inside a record with one of those keys. The checker
+counts the same way (`GrammarAnalysis.matchCounts`): a call to a rule captured as a nested `Match` counts as one match of that
+rule, and what the rule calls is not followed. This is what lets a grammar nest its own `Match` (a tree): the same keys appear at
+every level, and each `Match` reads one level.
+
 The implementation classes of `Match` are generated in IR, each as a nested class of its grammar. When the nested `Match` belongs to
 a grammar that is not compiled in the same run (a library grammar, or in an incremental build a grammar in a file that is not
 compiled again), its implementation is created as a nested class of the grammar that nests it, named after the other grammar
@@ -161,8 +169,8 @@ module come as class files, so their rules look like library rules: FIR cannot r
 - Generated code for a grammar goes only into classes of that grammar, because the class files of a file are written again only when
   that file is compiled. This is why the implementation of another grammar's `Match` lives in the grammar that nests it
 - The files that call a rule are compiled again when the rule's `@AkordRuleInfo` changes, which is how an error that a change
-  causes in another file gets reported. The build notices the change through the Kotlin metadata, so for JVM compilations with a
-  language version below 2.4 the Gradle plugin adds `-Xannotations-in-metadata`
+  causes in another file gets reported. The build notices the change through the Kotlin metadata, so for JVM and Android
+  compilations with a language version below 2.4 the Gradle plugin adds `-Xannotations-in-metadata`
   (see [compiler-notes.md](compiler-notes.md#incremental-compilation))
 
 When a `$match` is not found (compiled with another version of aKord), only that rule falls back to the interpreter with
@@ -182,7 +190,7 @@ build itself uses (`gradle/libs.versions.toml`).
   [compiler-notes.md](compiler-notes.md#differences-between-kotlin-versions)
 - **gradle-plugin** reads the project's Kotlin version from the Kotlin Gradle plugin and asks for the compiler plugin artifact of that
   version. The list of versions is compiled into it (`BuildConfig.KOTLIN_VERSIONS`). It also adds two compiler flags where they
-  are needed: `-Xcompiler-plugin-order` (from Kotlin 2.3.0) and `-Xannotations-in-metadata` (JVM, language version below 2.4; see
+  are needed: `-Xcompiler-plugin-order` (from Kotlin 2.3.0) and `-Xannotations-in-metadata` (JVM and Android, language version below 2.4; see
   "Incremental builds")
 - **runtime** is built with the oldest version, so that every supported compiler can read it and it never raises a project's stdlib
 
@@ -240,13 +248,16 @@ Writing test data:
 - KMP shared source sets (`compileCommonMainKotlinMetadata`) cannot be reproduced in the plugin's test infrastructure. `sample/`
   builds them (its modules are KMP)
 
-CI (`.github/workflows/build.yml`) runs on Linux (ubuntu-latest) with JDK 21:
+CI (`.github/workflows/build.yml`) runs on Linux (ubuntu-latest) with JDK 21, except for one job on macOS:
 
 - `build`: `./gradlew build --continue` on the primary Kotlin version (the plugin tests, the runtime tests, the ABI check)
+- `runtime (every target, on macOS)`: builds every target of the runtime and puts together its publications, which is what the
+  release does before it uploads
 - `compiler-plugin (Kotlin …)`: the plugin tests on each of the other supported versions
 - `sample (Kotlin …)`: `publishToTestRepo` and the sample build, on the oldest and the primary version
 - `sample (…, Gradle 7.6.3, JDK 17)`: the sample on the oldest Gradle the Kotlin Gradle plugin supports, with the oldest Kotlin
 
-Runtime tests run on the targets that run on Linux (jvm, js, wasmJs, wasmWasi, linuxX64). mingwX64 and the Apple targets are only
-compiled. The runtime has only common code, so there is no macOS job for testing the Apple targets.
+Runtime tests run on the targets that run on Linux (jvm, js, wasmJs, wasmWasi, linuxX64). linuxArm64 and mingwX64 are only
+compiled. Linux cannot build the Apple targets (their tasks are skipped there), so the macOS job compiles them. It does not run
+their tests: the runtime has only common code.
 `test-report.yml` turns the test results of all jobs into one check.

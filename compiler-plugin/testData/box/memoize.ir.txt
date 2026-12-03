@@ -469,7 +469,7 @@ FILE fqName:<root> fileName:/memoize.kt
             public abstract fun <get-key> (): kotlin.String declared in <root>.Pair.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-key> (): kotlin.String declared in <root>.Pair.Match$Impl'
-              CALL 'public final fun single (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String declared in io.github.amplextro.akord.MatchState' type=kotlin.String origin=null
+              CALL 'public final fun single (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int, vararg nested: kotlin.String): kotlin.String declared in io.github.amplextro.akord.MatchState' type=kotlin.String origin=null
                 ARG <this>: GET_FIELD 'FIELD name:state type:io.github.amplextro.akord.MatchState visibility:private declared in <root>.Pair.Match$Impl' type=io.github.amplextro.akord.MatchState origin=null
                   receiver: GET_VAR '<this>: <root>.Pair.Match$Impl declared in <root>.Pair.Match$Impl.<get-key>' type=<root>.Pair.Match$Impl origin=null
                 ARG key: CONST String type=kotlin.String value="Pair.key"
@@ -479,6 +479,7 @@ FILE fqName:<root> fileName:/memoize.kt
                   receiver: GET_VAR '<this>: <root>.Pair.Match$Impl declared in <root>.Pair.Match$Impl.<get-key>' type=<root>.Pair.Match$Impl origin=null
                 ARG to: GET_FIELD 'FIELD name:to type:kotlin.Int visibility:private declared in <root>.Pair.Match$Impl' type=kotlin.Int origin=null
                   receiver: GET_VAR '<this>: <root>.Pair.Match$Impl declared in <root>.Pair.Match$Impl.<get-key>' type=<root>.Pair.Match$Impl origin=null
+                ARG nested: VARARG type=kotlin.Array<kotlin.String> varargElementType=kotlin.String
       PROPERTY GENERATED[io.github.amplextro.akord.compiler.fir.MatchesGenerator.MatchEntireKey] name:value visibility:public modality:FINAL [val]
         overridden:
           public abstract value: kotlin.String declared in <root>.Pair.Match
@@ -489,7 +490,7 @@ FILE fqName:<root> fileName:/memoize.kt
             public abstract fun <get-value> (): kotlin.String declared in <root>.Pair.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-value> (): kotlin.String declared in <root>.Pair.Match$Impl'
-              CALL 'public final fun single (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String declared in io.github.amplextro.akord.MatchState' type=kotlin.String origin=null
+              CALL 'public final fun single (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int, vararg nested: kotlin.String): kotlin.String declared in io.github.amplextro.akord.MatchState' type=kotlin.String origin=null
                 ARG <this>: GET_FIELD 'FIELD name:state type:io.github.amplextro.akord.MatchState visibility:private declared in <root>.Pair.Match$Impl' type=io.github.amplextro.akord.MatchState origin=null
                   receiver: GET_VAR '<this>: <root>.Pair.Match$Impl declared in <root>.Pair.Match$Impl.<get-value>' type=<root>.Pair.Match$Impl origin=null
                 ARG key: CONST String type=kotlin.String value="Pair.value"
@@ -499,6 +500,7 @@ FILE fqName:<root> fileName:/memoize.kt
                   receiver: GET_VAR '<this>: <root>.Pair.Match$Impl declared in <root>.Pair.Match$Impl.<get-value>' type=<root>.Pair.Match$Impl origin=null
                 ARG to: GET_FIELD 'FIELD name:to type:kotlin.Int visibility:private declared in <root>.Pair.Match$Impl' type=kotlin.Int origin=null
                   receiver: GET_VAR '<this>: <root>.Pair.Match$Impl declared in <root>.Pair.Match$Impl.<get-value>' type=<root>.Pair.Match$Impl origin=null
+                ARG nested: VARARG type=kotlin.Array<kotlin.String> varargElementType=kotlin.String
     CLASS INTERFACE name:Match modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Pair.Match
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
@@ -1006,7 +1008,7 @@ FILE fqName:<root> fileName:/memoize.kt
             public abstract fun <get-item> (): kotlin.String declared in <root>.Replay.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-item> (): kotlin.String declared in <root>.Replay.Match$Impl'
-              CALL 'public final fun single (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String declared in io.github.amplextro.akord.MatchState' type=kotlin.String origin=null
+              CALL 'public final fun single (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int, vararg nested: kotlin.String): kotlin.String declared in io.github.amplextro.akord.MatchState' type=kotlin.String origin=null
                 ARG <this>: GET_FIELD 'FIELD name:state type:io.github.amplextro.akord.MatchState visibility:private declared in <root>.Replay.Match$Impl' type=io.github.amplextro.akord.MatchState origin=null
                   receiver: GET_VAR '<this>: <root>.Replay.Match$Impl declared in <root>.Replay.Match$Impl.<get-item>' type=<root>.Replay.Match$Impl origin=null
                 ARG key: CONST String type=kotlin.String value="Replay.item"
@@ -1016,6 +1018,7 @@ FILE fqName:<root> fileName:/memoize.kt
                   receiver: GET_VAR '<this>: <root>.Replay.Match$Impl declared in <root>.Replay.Match$Impl.<get-item>' type=<root>.Replay.Match$Impl origin=null
                 ARG to: GET_FIELD 'FIELD name:to type:kotlin.Int visibility:private declared in <root>.Replay.Match$Impl' type=kotlin.Int origin=null
                   receiver: GET_VAR '<this>: <root>.Replay.Match$Impl declared in <root>.Replay.Match$Impl.<get-item>' type=<root>.Replay.Match$Impl origin=null
+                ARG nested: VARARG type=kotlin.Array<kotlin.String> varargElementType=kotlin.String
       PROPERTY GENERATED[io.github.amplextro.akord.compiler.fir.MatchesGenerator.MatchEntireKey] name:word visibility:public modality:FINAL [val]
         overridden:
           public abstract word: kotlin.collections.List<kotlin.String> declared in <root>.Replay.Match
@@ -1026,7 +1029,7 @@ FILE fqName:<root> fileName:/memoize.kt
             public abstract fun <get-word> (): kotlin.collections.List<kotlin.String> declared in <root>.Replay.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-word> (): kotlin.collections.List<kotlin.String> declared in <root>.Replay.Match$Impl'
-              CALL 'public final fun all (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.collections.List<kotlin.String> declared in io.github.amplextro.akord.MatchState' type=kotlin.collections.List<kotlin.String> origin=null
+              CALL 'public final fun all (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int, vararg nested: kotlin.String): kotlin.collections.List<kotlin.String> declared in io.github.amplextro.akord.MatchState' type=kotlin.collections.List<kotlin.String> origin=null
                 ARG <this>: GET_FIELD 'FIELD name:state type:io.github.amplextro.akord.MatchState visibility:private declared in <root>.Replay.Match$Impl' type=io.github.amplextro.akord.MatchState origin=null
                   receiver: GET_VAR '<this>: <root>.Replay.Match$Impl declared in <root>.Replay.Match$Impl.<get-word>' type=<root>.Replay.Match$Impl origin=null
                 ARG key: CONST String type=kotlin.String value="Replay.word"
@@ -1036,6 +1039,7 @@ FILE fqName:<root> fileName:/memoize.kt
                   receiver: GET_VAR '<this>: <root>.Replay.Match$Impl declared in <root>.Replay.Match$Impl.<get-word>' type=<root>.Replay.Match$Impl origin=null
                 ARG to: GET_FIELD 'FIELD name:to type:kotlin.Int visibility:private declared in <root>.Replay.Match$Impl' type=kotlin.Int origin=null
                   receiver: GET_VAR '<this>: <root>.Replay.Match$Impl declared in <root>.Replay.Match$Impl.<get-word>' type=<root>.Replay.Match$Impl origin=null
+                ARG nested: VARARG type=kotlin.Array<kotlin.String> varargElementType=kotlin.String
     CLASS INTERFACE name:Match modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Replay.Match
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
@@ -1683,7 +1687,7 @@ FILE fqName:<root> fileName:/memoize.kt
             public abstract fun <get-entry> (): kotlin.collections.List<<root>.Pair.Match> declared in <root>.ReplayNested.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-entry> (): kotlin.collections.List<<root>.Pair.Match> declared in <root>.ReplayNested.Match$Impl'
-              CALL 'public final fun nestedAll <T> (key: kotlin.String, from: kotlin.Int, to: kotlin.Int, create: kotlin.Function2<kotlin.Int, kotlin.Int, T of io.github.amplextro.akord.MatchState.nestedAll>): kotlin.collections.List<T of io.github.amplextro.akord.MatchState.nestedAll> declared in io.github.amplextro.akord.MatchState' type=kotlin.collections.List<<root>.Pair.Match> origin=null
+              CALL 'public final fun nestedAll <T> (key: kotlin.String, from: kotlin.Int, to: kotlin.Int, vararg nested: kotlin.String, create: kotlin.Function2<kotlin.Int, kotlin.Int, T of io.github.amplextro.akord.MatchState.nestedAll>): kotlin.collections.List<T of io.github.amplextro.akord.MatchState.nestedAll> declared in io.github.amplextro.akord.MatchState' type=kotlin.collections.List<<root>.Pair.Match> origin=null
                 TYPE_ARG T: <root>.Pair.Match
                 ARG <this>: GET_FIELD 'FIELD name:state type:io.github.amplextro.akord.MatchState visibility:private declared in <root>.ReplayNested.Match$Impl' type=io.github.amplextro.akord.MatchState origin=null
                   receiver: GET_VAR '<this>: <root>.ReplayNested.Match$Impl declared in <root>.ReplayNested.Match$Impl.<get-entry>' type=<root>.ReplayNested.Match$Impl origin=null
@@ -1692,6 +1696,8 @@ FILE fqName:<root> fileName:/memoize.kt
                   receiver: GET_VAR '<this>: <root>.ReplayNested.Match$Impl declared in <root>.ReplayNested.Match$Impl.<get-entry>' type=<root>.ReplayNested.Match$Impl origin=null
                 ARG to: GET_FIELD 'FIELD name:to type:kotlin.Int visibility:private declared in <root>.ReplayNested.Match$Impl' type=kotlin.Int origin=null
                   receiver: GET_VAR '<this>: <root>.ReplayNested.Match$Impl declared in <root>.ReplayNested.Match$Impl.<get-entry>' type=<root>.ReplayNested.Match$Impl origin=null
+                ARG nested: VARARG type=kotlin.Array<kotlin.String> varargElementType=kotlin.String
+                  CONST String type=kotlin.String value="ReplayNested.entry"
                 ARG create: FUN_EXPR type=kotlin.Function2<kotlin.Int, kotlin.Int, <root>.Pair.Match> origin=LAMBDA
                   FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:<root>.Pair.Match
                     VALUE_PARAMETER kind:Regular name:from index:0 type:kotlin.Int
@@ -1715,7 +1721,7 @@ FILE fqName:<root> fileName:/memoize.kt
             public abstract fun <get-mark> (): kotlin.String? declared in <root>.ReplayNested.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-mark> (): kotlin.String? declared in <root>.ReplayNested.Match$Impl'
-              CALL 'public final fun optional (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String? declared in io.github.amplextro.akord.MatchState' type=kotlin.String? origin=null
+              CALL 'public final fun optional (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int, vararg nested: kotlin.String): kotlin.String? declared in io.github.amplextro.akord.MatchState' type=kotlin.String? origin=null
                 ARG <this>: GET_FIELD 'FIELD name:state type:io.github.amplextro.akord.MatchState visibility:private declared in <root>.ReplayNested.Match$Impl' type=io.github.amplextro.akord.MatchState origin=null
                   receiver: GET_VAR '<this>: <root>.ReplayNested.Match$Impl declared in <root>.ReplayNested.Match$Impl.<get-mark>' type=<root>.ReplayNested.Match$Impl origin=null
                 ARG key: CONST String type=kotlin.String value="ReplayNested.mark"
@@ -1725,6 +1731,8 @@ FILE fqName:<root> fileName:/memoize.kt
                   receiver: GET_VAR '<this>: <root>.ReplayNested.Match$Impl declared in <root>.ReplayNested.Match$Impl.<get-mark>' type=<root>.ReplayNested.Match$Impl origin=null
                 ARG to: GET_FIELD 'FIELD name:to type:kotlin.Int visibility:private declared in <root>.ReplayNested.Match$Impl' type=kotlin.Int origin=null
                   receiver: GET_VAR '<this>: <root>.ReplayNested.Match$Impl declared in <root>.ReplayNested.Match$Impl.<get-mark>' type=<root>.ReplayNested.Match$Impl origin=null
+                ARG nested: VARARG type=kotlin.Array<kotlin.String> varargElementType=kotlin.String
+                  CONST String type=kotlin.String value="ReplayNested.entry"
     CLASS INTERFACE name:Match modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.ReplayNested.Match
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]

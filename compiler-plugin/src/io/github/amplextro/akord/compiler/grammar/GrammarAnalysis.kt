@@ -234,14 +234,20 @@ internal class GrammarAnalysis(private val grammar: GrammarModel) {
     }
 
     /**
-     * How many times each rule matches when matching from [start]. Rules not in the map match 0 times.
+     * How many times each rule matches when matching from [start], as the grammar's `Match` sees it. Rules not in the map
+     * match 0 times.
+     *
+     * [nested] are the rules that the `Match` captures as a nested `Match` (`val uri: Uri.Match`). A match of one of them is
+     * counted, but not what matches inside it: that belongs to the nested `Match`, and the `Match` of this grammar does not see it
+     * (`MatchState` in runtime skips it the same way). So a grammar that nests its own `Match` counts one level of the tree.
      *
      * Matches inside lookaheads are not counted (they are not captured). A choice is counted as if both alternatives were possible,
      * even when the earlier one in fact always wins. The estimate may be loose on either side, but the actual count never falls
      * outside the range.
      */
-    fun matchCounts(start: CallableId): Map<CallableId, MatchCount> =
-        add(ruleCounts[start].orEmpty(), mapOf(start to MatchCount.ONCE))
+    fun matchCounts(start: CallableId, nested: Set<CallableId>): Map<CallableId, MatchCount> =
+        if (start in nested) mapOf(start to MatchCount.ONCE)
+        else add(ruleCounts(nested)[start].orEmpty(), mapOf(start to MatchCount.ONCE))
 
     /**
      * Rule -> how many times each rule matches during one successful match of its body.
@@ -250,49 +256,54 @@ internal class GrammarAnalysis(private val grammar: GrammarModel) {
      * are left out of the table, and the ranges widen each time a way to succeed is found. [MatchCount] has finitely many values,
      * so this always terminates.
      */
-    private val ruleCounts: Map<CallableId, Map<CallableId, MatchCount>> by lazy {
+    private fun ruleCounts(nested: Set<CallableId>): Map<CallableId, Map<CallableId, MatchCount>> {
         val known = mutableMapOf<CallableId, Map<CallableId, MatchCount>>()
         do {
             var changed = false
             for (rule in grammar.rules.values) {
-                val counts = countsOf(rule.body, known) ?: continue
+                val counts = countsOf(rule.body, known, nested) ?: continue
                 if (known[rule.id] != counts) {
                     known[rule.id] = counts
                     changed = true
                 }
             }
         } while (changed)
-        known
+        return known
     }
 
     /** Counts during one successful match of [expr]. null if it is not yet known to be able to succeed. */
     private fun countsOf(
         expr: RuleExpr,
         known: Map<CallableId, Map<CallableId, MatchCount>>,
+        nested: Set<CallableId>,
     ): Map<CallableId, MatchCount>? = when (expr) {
         is Literal, is SingleChar, is EndOfInput -> emptyMap()
         // Rules captured by this grammar never appear inside a library rule. A compiled rule of this module (incremental build)
         // can call the grammar's `@Start` rule, and those matches are not counted: the rule info does not say what it calls.
         // A clean build counts them (a known limit, see Troubleshooting in the README)
         is LibraryRuleBody -> emptyMap()
-        is RuleRef -> known[expr.rule]?.let { add(it, mapOf(expr.rule to MatchCount.ONCE)) }
-        is Sequence -> countsOf(expr.first, known)?.let { first -> countsOf(expr.second, known)?.let { add(first, it) } }
+        // The call matches only if the rule can, also when what is inside it is not counted
+        is RuleRef -> known[expr.rule]?.let { inside ->
+            val itself = mapOf(expr.rule to MatchCount.ONCE)
+            if (expr.rule in nested) itself else add(inside, itself)
+        }
+        is Sequence -> countsOf(expr.first, known, nested)?.let { first -> countsOf(expr.second, known, nested)?.let { add(first, it) } }
         is Choice -> {
-            val first = countsOf(expr.first, known)
-            val second = countsOf(expr.second, known)
+            val first = countsOf(expr.first, known, nested)
+            val second = countsOf(expr.second, known, nested)
             when {
                 first == null -> second
                 second == null -> first
                 else -> combine(first, second, MatchCount::join)
             }
         }
-        is Repetition -> when (val body = countsOf(expr.body, known)) {
+        is Repetition -> when (val body = countsOf(expr.body, known, nested)) {
             // Even if the body cannot succeed, a repetition that allows 0 times succeeds
             null -> if (expr.min == 0) emptyMap() else null
             else -> body.mapValues { (_, count) -> count.repeated(expr.min, expr.max) }
         }
         // Lookahead contents are not captured, so they are not counted. But ahead only succeeds if its contents succeed
-        is Lookahead -> if (expr.negated) emptyMap() else countsOf(expr.body, known)?.let { emptyMap() }
+        is Lookahead -> if (expr.negated) emptyMap() else countsOf(expr.body, known, nested)?.let { emptyMap() }
     }
 
     private fun add(a: Map<CallableId, MatchCount>, b: Map<CallableId, MatchCount>) = combine(a, b, MatchCount::plus)

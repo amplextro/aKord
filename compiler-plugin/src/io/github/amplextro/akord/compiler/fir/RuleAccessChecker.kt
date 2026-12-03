@@ -44,7 +44,7 @@ private fun checkRuleAccess(symbol: FirNamedFunctionSymbol, source: KtSourceElem
     val session = context.session
     // This runs on every function call in the module, so cheap conditions filter out most calls first
     val ownerTag = symbol.containingClassLookupTag() ?: return
-    if (!symbol.returnsRule() || symbol.hasAnnotation(AkordNames.START, session)) return
+    if (!symbol.returnsRule() || !symbol.isWrittenInItsClass() || symbol.hasAnnotation(AkordNames.START, session)) return
 
     // Not `toRegularClassSymbol`: in Kotlin 2.3.0 and 2.3.10 a context-parameter overload makes the call ambiguous
     val owner = session.symbolProvider.getClassLikeSymbolByClassId(ownerTag.classId) as? FirRegularClassSymbol ?: return

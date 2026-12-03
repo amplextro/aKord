@@ -33,6 +33,7 @@ import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.builders.irString
 import org.jetbrains.kotlin.ir.builders.irSetField
 import org.jetbrains.kotlin.ir.builders.irTemporary
+import org.jetbrains.kotlin.ir.builders.irVararg
 import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrConstructor
 import org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin
@@ -112,7 +113,10 @@ internal class MatchEntireGenerator(
             if (grammar.isInModule()) declareWithNested(holder = grammar, grammar)
         }
         for ((key, implementation) in implementations) {
-            for (entry in captures.capturesOf(key.second)) addCaptureProperty(implementation, entry)
+            val entries = captures.capturesOf(key.second)
+            // What is inside a match of these belongs to the nested `Match`, and the readers skip it (see `MatchState`)
+            val nestedKeys = entries.filter { it.nested != null }.map { it.key }
+            for (entry in entries) addCaptureProperty(implementation, entry, nestedKeys)
             implementation.cls.addFakeOverrides(IrTypeSystemContextImpl(irBuiltIns))
         }
     }
@@ -198,11 +202,13 @@ internal class MatchEntireGenerator(
     }
 
     /**
-     * `override val major: String get() = state.single(key, input, from, to)`.
+     * `override val major: String get() = state.single(key, input, from, to, *nestedKeys)`.
      * For a nested one,
-     * `override val uri: Uri.Match get() = state.nestedSingle(id, from, to) { s, e -> Uri.Match$Impl(input, state, s, e) }`.
+     * `override val uri: Uri.Match get() = state.nestedSingle(key, from, to, *nestedKeys) { s, e -> Uri.Match$Impl(input, state, s, e) }`.
+     *
+     * [nestedKeys] are the keys of all nested captures of this `Match`, the same for every property.
      */
-    private fun addCaptureProperty(implementation: Implementation, entry: CaptureEntry) {
+    private fun addCaptureProperty(implementation: Implementation, entry: CaptureEntry, nestedKeys: List<String>) {
         val impl = implementation.cls
         val overridden = entry.property.getter!!
         val property = impl.addProperty {
@@ -225,17 +231,21 @@ internal class MatchEntireGenerator(
             val read = irCall(symbols.readerFor(entry), overridden.returnType).apply {
                 arguments[0] = field(state)
                 arguments[1] = irString(entry.key)
+                // The vararg parameter: always passed, also when empty
+                val skipped = irVararg(irBuiltIns.stringType, nestedKeys.map { irString(it) })
                 val nested = entry.nested
                 if (nested == null) {
                     arguments[2] = field(input)
                     arguments[3] = field(from)
                     arguments[4] = field(to)
+                    arguments[5] = skipped
                 } else {
                     typeArguments[0] = entry.elementType
                     arguments[2] = field(from)
                     arguments[3] = field(to)
+                    arguments[4] = skipped
                     val target = implementations.getValue(holderOf(nested, nestedIn = impl.parentAsClass) to nested)
-                    arguments[4] = createLambda(getter, target, self, implementation)
+                    arguments[5] = createLambda(getter, target, self, implementation)
                 }
             }
             +irReturn(read)

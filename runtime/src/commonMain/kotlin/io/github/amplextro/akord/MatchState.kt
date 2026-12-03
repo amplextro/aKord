@@ -93,37 +93,64 @@ public class MatchState(private val recording: Boolean) {
         memo.getOrPut(key) { HashMap() }[pos] = memoized
     }
 
-    // Every read looks only at the records [from] until [to] (indexes of records, not positions in the input).
-    // The result of `matchEntire` looks at all of them, and a nested `Match` (`val uri: Uri.Match`) at the records pushed inside
-    // the match of its rule.
+    // Every read is made for one `Match`, and looks only at the records [from] until [to] (indexes of records, not positions in
+    // the input): the records pushed inside one match. The result of `matchEntire` looks at all of them, and a nested `Match`
+    // (`val uri: Uri.Match`) at the records pushed inside the match of its rule.
+    //
+    // `nested` are the keys of the rules that this `Match` captures as a nested `Match`. What was pushed inside a match of one of
+    // them belongs to that nested `Match`, so the read skips it. Otherwise a grammar that nests its own `Match` (a tree) would see
+    // the captures of every level at once: the same keys appear at every level.
 
     /**
      * The parts that rule [key] matched, in order of position in the input. A match comes before the matches inside it
      * (a recursive rule).
      */
-    public fun all(key: String, input: CharSequence, from: Int, to: Int): List<String> =
-        spans(key, from, to).map { input.substring(starts[it], ends[it]) }
+    public fun all(key: String, input: CharSequence, from: Int, to: Int, vararg nested: String): List<String> =
+        texts(key, input, from, to, nested)
 
     /** Zero or one. The count has been checked at compile time. */
-    public fun optional(key: String, input: CharSequence, from: Int, to: Int): String? =
-        atMostOne(key, all(key, input, from, to))
+    public fun optional(key: String, input: CharSequence, from: Int, to: Int, vararg nested: String): String? =
+        atMostOne(key, texts(key, input, from, to, nested))
 
     /** Exactly one. The count has been checked at compile time. */
-    public fun single(key: String, input: CharSequence, from: Int, to: Int): String =
-        optional(key, input, from, to) ?: error("aKord: capture $key did not match")
+    public fun single(key: String, input: CharSequence, from: Int, to: Int, vararg nested: String): String =
+        atMostOne(key, texts(key, input, from, to, nested)) ?: error("aKord: capture $key did not match")
 
     /** Nested `Match`es. Creates one with [create] for each match of rule [key], from the range of the records pushed inside it. */
-    public fun <T> nestedAll(key: String, from: Int, to: Int, create: (Int, Int) -> T): List<T> =
-        spans(key, from, to).map { create(firsts[it], it) }
+    public fun <T> nestedAll(key: String, from: Int, to: Int, vararg nested: String, create: (Int, Int) -> T): List<T> =
+        matches(key, from, to, nested, create)
 
-    public fun <T> nestedOptional(key: String, from: Int, to: Int, create: (Int, Int) -> T): T? =
-        atMostOne(key, nestedAll(key, from, to, create))
+    public fun <T> nestedOptional(key: String, from: Int, to: Int, vararg nested: String, create: (Int, Int) -> T): T? =
+        atMostOne(key, matches(key, from, to, nested, create))
 
-    public fun <T> nestedSingle(key: String, from: Int, to: Int, create: (Int, Int) -> T): T =
-        nestedOptional(key, from, to, create) ?: error("aKord: capture $key did not match")
+    public fun <T> nestedSingle(key: String, from: Int, to: Int, vararg nested: String, create: (Int, Int) -> T): T =
+        atMostOne(key, matches(key, from, to, nested, create)) ?: error("aKord: capture $key did not match")
 
-    private fun spans(key: String, from: Int, to: Int): List<Int> =
-        (from until to).filter { keys[it] == key }.sortedWith(Comparator { a, b -> outerFirst(a, b) })
+    // The readers share these two instead of calling each other: passing a vararg on would copy the array each time
+
+    private fun texts(key: String, input: CharSequence, from: Int, to: Int, nested: Array<out String>): List<String> =
+        spans(key, from, to, nested).map { input.substring(starts[it], ends[it]) }
+
+    private fun <T> matches(key: String, from: Int, to: Int, nested: Array<out String>, create: (Int, Int) -> T): List<T> =
+        spans(key, from, to, nested).map { create(firsts[it], it) }
+
+    /**
+     * The records of rule [key] in [from] until [to] that are not inside a record of one of [nested].
+     *
+     * Walks backwards: a record comes after the records pushed inside it, and knows where they begin ([firsts]), so the inside
+     * of a nested one is jumped over in one step.
+     */
+    private fun spans(key: String, from: Int, to: Int, nested: Array<out String>): List<Int> {
+        val found = ArrayList<Int>()
+        var i = to - 1
+        while (i >= from) {
+            val recorded = keys[i]
+            if (recorded == key) found.add(i)
+            // `firsts[i]` is `i` itself when nothing is inside, so this always moves on
+            i = if (nested.any { it == recorded }) firsts[i] - 1 else i - 1
+        }
+        return found.sortedWith(Comparator { a, b -> outerFirst(a, b) })
+    }
 
     /**
      * Records are in the order the matches finished: in order of position, but an enclosing match after the ones inside it.

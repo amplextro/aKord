@@ -31,7 +31,8 @@ The decisions behind the spec, and the alternatives that were rejected. For usag
   breaks silently, and every variant ships in every jar)
 - **Unsupported Kotlin versions stop the build.** A compiler plugin built for another version breaks in unpredictable ways, so the
   Gradle plugin reports the supported versions instead. `akord.kotlinVersionCheck=false` turns the error into a warning and uses the
-  compiler plugin of the nearest older supported version, so users can try a new patch release before aKord supports it
+  compiler plugin of the nearest older supported version, so users can try a new patch release before aKord supports it.
+  A version older than the oldest supported one has no such compiler plugin and stays an error
 - **The runtime is built with the oldest supported Kotlin.** A compiler reads metadata and klibs at most one version newer than itself,
   and the runtime's stdlib dependency becomes the project's stdlib version. A runtime built with newer Kotlin (even with a lower
   `languageVersion`) breaks projects on older Kotlin, and for klib targets there is no option to build for an older compiler. So the
@@ -57,12 +58,18 @@ The decisions behind the spec, and the alternatives that were rejected. For usag
 
 - **No annotation marks a rule (`@Rule`).** Every function that returns `Rule` inside a `@Grammar` / `@Ruleset` is a rule.
   This favors how it reads when many small rules are lined up. `@Memoize` does not decide which functions are rules; it is an optional
-  setting on a rule, so it is a different thing
+  setting on a rule, so it is a different thing. A function that returns `Rule?` is not a rule: it may return no rule at all
 - **Two levels: `@Grammar` (a format) and `@Ruleset` (a place for shared parts).** A single annotation for both was rejected:
   "the entry point of matching" and "shared parts" would be mixed on one level and the meaning would blur
 - **No inheritance (both are limited to `object`).** Ordered choice removes ambiguity, so narrowing a part does not necessarily narrow the
   whole. Inheritance that cannot guarantee is-a is not allowed. Kotlin's `by` delegation does not work either, because overrides do not
   apply to calls made inside the delegate
+- **Only functions written in the object are rules.** An object can still have supertypes (it may implement an ordinary interface),
+  and a member it inherits or delegates can return `Rule`. Such a member is an ordinary function: it has no grammar expression in the
+  object to check or to generate a matcher from, and using it in a rule body is `UNSUPPORTED_GRAMMAR_EXPRESSION`, like any other
+  call that is not a rule. An override written in the object is a rule
+- **`@Start` outside a `@Grammar` / `@Ruleset` object is an error (`START_OUTSIDE_GRAMMAR`).** Without it, an object whose
+  `@Grammar` was forgotten gets no aKord diagnostic at all; the only sign is that `matches` does not exist
 - **Narrowing is written with lookahead.** `ahead(condition) + OtherGrammar's @Start`. What follows the lookahead is the original format
   itself, so the way it is written alone guarantees a subset
 - **Repetition counts use the `*` operator (`digit() * 4`, `digit() * (2..4)`).** It is short and binds tighter than `+` and `or`, so,
@@ -101,6 +108,8 @@ The decisions behind the spec, and the alternatives that were rejected. For usag
   same with another grammar's `Match` as the element)
 - **Nothing inside a lookahead is captured.** The input is matched as a whole, so whatever a lookahead peeks at is always consumed by
   another expression and can be captured there. Capturing it would capture the same text twice
+- **`Match` cannot be sealed.** Its implementation is generated after the compiler has decided which subclasses a sealed
+  interface has, so a `when` over it would not cover the implementation, and on the JVM the class could not even be loaded
 - **Properties are only for the grammar's own rules.** If another grammar's rules could be captured by name, a `@Grammar`'s internal
   rules would become public API. Another grammar's content is captured by nesting that grammar's `Match`. The called grammar decides
   what to expose, with its own `Match`
@@ -117,6 +126,18 @@ The decisions behind the spec, and the alternatives that were rejected. For usag
   remembers where the records of its rule begin, so the records form a tree. Rejected: giving a nested `Match` the records whose
   positions lie inside the range its rule matched. An empty match lies on the border of two neighbors (the empty `text` of the
   second field in `a;;` starts where the first field ends), so it showed up in both
+- **A `Match` does not see inside the `Match`es it nests.** What matched inside a rule captured as a nested `Match` belongs to
+  the nested one: the reads skip it, and the capture types count one level. With another grammar's `Match` it already
+  appeared to work this way, because that grammar's rules have other names. It matters when a grammar nests its own `Match`, directly or through another grammar,
+  to read a tree: before, `child: List<Tree.Match>` listed every descendant and the node's own label had to be a `List`, and a
+  `Match` has neither positions nor equality to rebuild the tree from such lists. Which rules hide what is inside them is decided by the
+  `Match` being read (the properties it declares with a `Match` type), not by the record. A grammar that nests nothing then gets
+  the same flat lists whatever the grammars it calls declare, and its checker does not have to read their `Match`es. It follows
+  that the type of a property depends on which of the other properties are nested, and that two grammars that call each other
+  both have to nest the other's `Match` for everything to be reachable. Rejected: keeping the flat lists and documenting them
+  (changing it after a release would change results silently); an error for a grammar that nests its own `Match`, to decide
+  later (the tree is what recursive grammars need most); skipping only inside matches of the same rule, which needs no change
+  to the readers (with `left` and `right`, the right child of the left child would still show up)
 
 ## Memoization
 
@@ -138,7 +159,7 @@ The decisions behind the spec, and the alternatives that were rejected. For usag
   rules being compiled. Without the calls, left recursion across files went unreported after an incremental build and overflowed the
   stack at runtime. Only the direct calls are kept; the checker follows them from rule to rule. It is one string because the plugin
   is the only reader, and a string is read the same way in every supported compiler
-- **For JVM compilations with a language version below 2.4, the Gradle plugin adds `-Xannotations-in-metadata`.** An incremental
+- **For JVM and Android compilations with a language version below 2.4, the Gradle plugin adds `-Xannotations-in-metadata`.** An incremental
   build compiles the callers of a rule again when the Kotlin metadata of the rule changes. On JVM, annotations are in the metadata
   only from language version 2.4, so before that a change in `@AkordRuleInfo` alone went unnoticed, in the same module and across
   modules, and errors in the callers (left recursion, empty repetitions) were not reported. The flag turns on, early, what

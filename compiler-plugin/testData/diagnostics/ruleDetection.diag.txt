@@ -1,5 +1,9 @@
 /ruleDetection.kt:16:9: warning: This rule is never used: it cannot be reached from the @Start rule.
 
-/ruleDetection.kt:28:9: error: Invalid rule declaration: a rule must return Rule.
+/ruleDetection.kt:31:9: error: Invalid rule declaration: a rule must return Rule.
 
-/ruleDetection.kt:32:17: error: Rule 'digit' is internal to grammar 'Detected'. Only the @Start rule of a grammar can be used from outside.
+/ruleDetection.kt:35:17: error: Rule 'digit' is internal to grammar 'Detected'. Only the @Start rule of a grammar can be used from outside.
+
+/ruleDetection.kt:59:29: error: Only grammar DSL calls and calls to rules are allowed in a rule body.
+
+/ruleDetection.kt:60:29: error: Only grammar DSL calls and calls to rules are allowed in a rule body.

@@ -75,7 +75,7 @@ interface Match {
 aKord がまだ対応していないバージョンなら、Gradle プラグインがエラーでビルドを止める。自分の責任で試すとき（新しいパッチリリースなど）は、
 `gradle.properties` に `akord.kotlinVersionCheck=false` を書く。いちばん近い古いバージョン向けのコンパイラプラグインを使う。
 
-JVM 向けのコンパイルで言語バージョンが 2.4 より前の場合、Gradle プラグインはコンパイラのフラグ
+JVM と Android 向けのコンパイルで言語バージョンが 2.4 より前の場合、Gradle プラグインはコンパイラのフラグ
 `-Xannotations-in-metadata` を追加する。これは、言語バージョン 2.4 から既定で有効になる機能を先に有効にするもので、
 それより前のバージョンでは実験的な機能にあたる。有効にすると、そのコンパイルで扱うすべてのアノテーションが
 Kotlin のメタデータにも書き込まれる。
@@ -84,6 +84,9 @@ Kotlin のメタデータにも書き込まれる。
 呼び出し側をコンパイルし直さず、エラーが報告されない
 （[トラブルシューティング](#インクリメンタルビルドとクリーンビルドで診断が違う)を参照）。
 フラグを追加したくないときは、`gradle.properties` に `akord.annotationsInMetadata=false` と書く。
+
+Kotlin 2.3.0 以降では、Gradle プラグインは `-Xcompiler-plugin-order` も追加する。Compose のコンパイラプラグインと
+一緒に使うプロジェクトで、aKord が先に実行されるようにするためのフラグ。
 
 Kotlin/JVM と Kotlin Multiplatform で使える。Gradle と JDK は、使う Kotlin が対応しているものならどれでもよい（Gradle 7.6.3 以降）。
 JVM の runtime は Java 8 以降で動く。runtime は JVM、JS、Wasm（`wasmJs`、`wasmWasi`）、
@@ -109,7 +112,8 @@ import io.github.amplextro.akord.*
 ### 規則
 
 `@Grammar` / `@Ruleset` の object の中で `Rule` を返す関数は、すべて規則になる。規則ごとのアノテーションは要らない。
-`Rule` を返さない関数は普通の関数。
+`Rule` を返さない関数（`Rule?` を返すものも含む）は普通の関数。
+継承や委譲で object に入ってきたメンバーも普通の関数として扱う。規則になるのは、object に直接書いた関数だけ。
 
 規則どうしは普通の関数と同じように呼び合える。再帰もできる:
 
@@ -220,6 +224,32 @@ HttpsUrl.matchEntire(s)?.uri?.authority
 その規則の本体は、相手の文法の `@Start` の規則の呼び出しだけにする。入れ子の `Match` は、その規則の中でマッチしたものだけを
 見るので、`List<Param.Match>` の要素はそれぞれ自分の値を持つ。
 
+その代わり、入れ子にした `Match` の中でマッチした部分は、外側の `Match` には現れない。その部分を持つのは入れ子の
+`Match` だけになる。この決まりがあるので、文法が自分自身の `Match` を入れ子にすれば、木構造を 1 階層ずつたどれる:
+
+```kotlin
+@Grammar
+object Tree {
+    @Start
+    fun node(): Rule = label() + opt(lit('(') + child() + many(lit(',') + child()) + lit(')'))
+    fun label(): Rule = some(charIn('a'..'z'))
+    fun child(): Rule = node()
+
+    interface Match {
+        val label: String             // このノード自身のラベル
+        val child: List<Tree.Match>   // 直接の子だけ。孫より下は含まない
+    }
+}
+
+Tree.matchEntire("a(b(c,d),e)")?.child?.map { it.label }  // [b, e]
+```
+
+プロパティの型も、1 階層の中でのマッチの回数で決まる。`label` は、どのノードでもちょうど 1 回マッチするので `String` になる。
+内側が外から見えなくなるのは、`Match` としてキャプチャした規則だけ。普通の呼び出しで再帰する規則や、`String` として
+キャプチャした規則では、すべての階層のマッチが 1 つのリストに並ぶ（外側のマッチが、その内側のマッチより前に来る）。
+入れ子にした文法が、普通の呼び出しで元の文法の規則を呼び返す場合、そこでマッチした部分も入れ子の `Match` の内側になる。
+その部分を取り出すには、相手の文法の側でも、同じように元の文法の `Match` を入れ子にする。
+
 ### 結果を覚える（メモ化）
 
 選択の前の選択肢がある規則を使ってから失敗すると、次の選択肢が同じ位置で同じ規則をやり直すことがある。
@@ -269,6 +299,7 @@ object Doc { ... }
 | `UNREACHABLE_ALTERNATIVE`（警告） | 前の選択肢が必ず先に成功するので、決して選ばれない選択肢。`lit("a") or lit("ab")`、`opt(x) or y`、`charIn('a'..'z') or lit('x')` など。確実なものだけを報告する |
 | `INACCESSIBLE_RULE` | `@Grammar` の `@Start` 以外の規則を、文法の外から呼んでいる、または参照している（`Grammar::rule`） |
 | `MISSING_START_RULE` / `MULTIPLE_START_RULES` / `START_IN_RULESET` | 入口の数がおかしい |
+| `START_OUTSIDE_GRAMMAR` | `@Grammar` / `@Ruleset` の object の外にある関数に `@Start` を付けている（object に `@Grammar` を付け忘れた場合など。`@Ruleset` の中なら `START_IN_RULESET`） |
 | `NOT_AN_OBJECT` / `GRAMMAR_AND_RULESET` | アノテーションを付けた宣言の種類がおかしい |
 | `UNSUPPORTED_GRAMMAR_EXPRESSION` | 規則の本体に、DSL と規則の呼び出し以外のものがある |
 | `INVALID_RULE_DECLARATION` | 規則が引数を取る、`suspend` 関数である、本体が単一の式でない、`@Start` の関数が `Rule` を返さない |
@@ -277,7 +308,7 @@ object Doc { ... }
 | `CAPTURE_TYPE_TOO_NARROW` / `CAPTURE_TYPE_TOO_WIDE`（警告） | `Match` のプロパティの型が、規則のマッチする回数と合わない |
 | `UNKNOWN_CAPTURE` / `INVALID_CAPTURE_TYPE` | `Match` のプロパティの名前が文法の規則の名前でない、型が `String`・`String?`・`List<String>`（`String` の代わりに他の文法の `Match` も可）でない |
 | `INVALID_NESTED_CAPTURE` | 他の文法の `Match` としてキャプチャする規則が、その文法の `@Start` の規則の呼び出しだけになっていない |
-| `INVALID_MATCH_DECLARATION` | `Match` が interface でない、他の型を継承している、`val` のプロパティ以外のメンバーがある |
+| `INVALID_MATCH_DECLARATION` | `Match` が interface でない、sealed である、他の型を継承している、`val` のプロパティ以外のメンバーがある |
 | `MATCHES_IS_GENERATED` / `MATCH_ENTIRE_IS_GENERATED` | 文法に `matches` / `matchEntire` という関数を書いている。生成する関数の名前として予約されている（オーバーロードも不可） |
 | `MEMOIZE_ON_NON_RULE` / `REDUNDANT_MEMOIZE`（警告） | `@Memoize` を規則でないものに付けている、`memoize = true` の object の規則に重ねて付けている |
 | `RULE_FROM_LIBRARY` | aKord でコンパイルされていないライブラリの規則を使っている |
@@ -299,6 +330,13 @@ K2 モードの IntelliJ IDEA は、IDE に同梱されたコンパイラプラ�
 `@Start` の規則を呼ぶのは生成された `matches` と `matchEntire` だけで、IDE の「使われない宣言」の検査からは見えない。
 警告の上で Alt+Enter（macOS では Option+Enter）を押し、`io.github.amplextro.akord.Start` が付いた関数では警告しない設定を選ぶ。
 このアノテーションが検査のエントリポイントに追加される。
+
+### 選択肢が数百個ある規則がコンパイルできない
+
+規則 1 つの判定は、1 つの関数として生成される。リテラルは、その関数の中で 1 文字ずつ比較する。そのため、リテラルを
+数百個並べた規則（`lit("…") or lit("…") or …`。キーワードや実体参照の名前の一覧など）では、関数が JVM のメソッド 1 つの
+大きさの上限を超え、コンパイルが `Method too large: …$match` で失敗する。選択肢が千個を超えるあたりからは、
+コンパイラのスタックが足りなくなることもある。この場合は、一覧をいくつかの規則に分け、それらを `or` でつなぐ。
 
 ### インクリメンタルビルドとクリーンビルドで診断が違う
 

@@ -23,6 +23,7 @@ import org.jetbrains.kotlin.fir.moduleData
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.containingClassLookupTag
 import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
+import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
 import org.jetbrains.kotlin.fir.declarations.getAnnotationByClassId
 import org.jetbrains.kotlin.fir.declarations.hasAnnotation
@@ -41,21 +42,35 @@ import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.types.classId
+import org.jetbrains.kotlin.fir.types.isMarkedNullable
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.platform.isMultiPlatform
 
-/** Whether the return type is `Rule`. Even when the type is omitted, as in `fun digit() = charIn(...)`, the inferred type decides. */
-internal fun FirNamedFunctionSymbol.returnsRule(): Boolean = resolvedReturnType.classId == AkordNames.RULE
+/**
+ * Whether the return type is `Rule`. Even when the type is omitted, as in `fun digit() = charIn(...)`, the inferred type decides.
+ * `Rule?` is not `Rule`: a function that may return no rule is an ordinary function (the class id alone does not tell them apart).
+ */
+internal fun FirNamedFunctionSymbol.returnsRule(): Boolean =
+    resolvedReturnType.let { it.classId == AkordNames.RULE && !it.isMarkedNullable }
 
 /**
- * If this function is a member of a class annotated with @Grammar / @Ruleset, that class.
+ * Whether the function is written in its class, as opposed to a member the class inherits or delegates (`object G : Base`,
+ * `object G : Shared by impl`). Those are not rules: there is no grammar expression in the object to read. A delegated member, and
+ * an inherited one when the compiler has to make a copy of it for the class, says that the object is its containing class,
+ * so the containing class alone does not tell.
+ */
+internal fun FirNamedFunctionSymbol.isWrittenInItsClass(): Boolean =
+    !origin.fromSupertypes && origin != FirDeclarationOrigin.Delegated
+
+/**
+ * If this function is written in a class annotated with @Grammar / @Ruleset, that class.
  *
  * Every function in it that returns `Rule` is treated as a rule (no per-rule annotation is needed).
  */
 internal fun FirNamedFunctionSymbol.ruleContainer(session: FirSession): FirRegularClassSymbol? =
-    containingClassLookupTag()?.toRegularClassSymbol(session)?.takeIf {
+    takeIf { it.isWrittenInItsClass() }?.containingClassLookupTag()?.toRegularClassSymbol(session)?.takeIf {
         it.hasAnnotation(AkordNames.GRAMMAR, session) || it.hasAnnotation(AkordNames.RULESET, session)
     }
 

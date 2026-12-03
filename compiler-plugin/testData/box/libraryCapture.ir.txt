@@ -188,7 +188,7 @@ FILE fqName:lib fileName:/lib.kt
             public abstract fun <get-key> (): kotlin.String declared in lib.Param.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-key> (): kotlin.String declared in lib.Param.Match$Impl'
-              CALL 'public final fun single (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String declared in io.github.amplextro.akord.MatchState' type=kotlin.String origin=null
+              CALL 'public final fun single (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int, vararg nested: kotlin.String): kotlin.String declared in io.github.amplextro.akord.MatchState' type=kotlin.String origin=null
                 ARG <this>: GET_FIELD 'FIELD name:state type:io.github.amplextro.akord.MatchState visibility:private declared in lib.Param.Match$Impl' type=io.github.amplextro.akord.MatchState origin=null
                   receiver: GET_VAR '<this>: lib.Param.Match$Impl declared in lib.Param.Match$Impl.<get-key>' type=lib.Param.Match$Impl origin=null
                 ARG key: CONST String type=kotlin.String value="lib.Param.key"
@@ -198,6 +198,7 @@ FILE fqName:lib fileName:/lib.kt
                   receiver: GET_VAR '<this>: lib.Param.Match$Impl declared in lib.Param.Match$Impl.<get-key>' type=lib.Param.Match$Impl origin=null
                 ARG to: GET_FIELD 'FIELD name:to type:kotlin.Int visibility:private declared in lib.Param.Match$Impl' type=kotlin.Int origin=null
                   receiver: GET_VAR '<this>: lib.Param.Match$Impl declared in lib.Param.Match$Impl.<get-key>' type=lib.Param.Match$Impl origin=null
+                ARG nested: VARARG type=kotlin.Array<kotlin.String> varargElementType=kotlin.String
       PROPERTY GENERATED[io.github.amplextro.akord.compiler.fir.MatchesGenerator.MatchEntireKey] name:value visibility:public modality:FINAL [val]
         overridden:
           public abstract value: kotlin.String declared in lib.Param.Match
@@ -208,7 +209,7 @@ FILE fqName:lib fileName:/lib.kt
             public abstract fun <get-value> (): kotlin.String declared in lib.Param.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-value> (): kotlin.String declared in lib.Param.Match$Impl'
-              CALL 'public final fun single (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String declared in io.github.amplextro.akord.MatchState' type=kotlin.String origin=null
+              CALL 'public final fun single (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int, vararg nested: kotlin.String): kotlin.String declared in io.github.amplextro.akord.MatchState' type=kotlin.String origin=null
                 ARG <this>: GET_FIELD 'FIELD name:state type:io.github.amplextro.akord.MatchState visibility:private declared in lib.Param.Match$Impl' type=io.github.amplextro.akord.MatchState origin=null
                   receiver: GET_VAR '<this>: lib.Param.Match$Impl declared in lib.Param.Match$Impl.<get-value>' type=lib.Param.Match$Impl origin=null
                 ARG key: CONST String type=kotlin.String value="lib.Param.value"
@@ -218,6 +219,7 @@ FILE fqName:lib fileName:/lib.kt
                   receiver: GET_VAR '<this>: lib.Param.Match$Impl declared in lib.Param.Match$Impl.<get-value>' type=lib.Param.Match$Impl origin=null
                 ARG to: GET_FIELD 'FIELD name:to type:kotlin.Int visibility:private declared in lib.Param.Match$Impl' type=kotlin.Int origin=null
                   receiver: GET_VAR '<this>: lib.Param.Match$Impl declared in lib.Param.Match$Impl.<get-value>' type=lib.Param.Match$Impl origin=null
+                ARG nested: VARARG type=kotlin.Array<kotlin.String> varargElementType=kotlin.String
     CLASS INTERFACE name:Match modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:lib.Param.Match
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
@@ -710,7 +712,7 @@ FILE fqName:lib fileName:/lib.kt
             public abstract fun <get-item> (): kotlin.collections.List<lib.Param.Match> declared in lib.Query.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-item> (): kotlin.collections.List<lib.Param.Match> declared in lib.Query.Match$Impl'
-              CALL 'public final fun nestedAll <T> (key: kotlin.String, from: kotlin.Int, to: kotlin.Int, create: kotlin.Function2<kotlin.Int, kotlin.Int, T of io.github.amplextro.akord.MatchState.nestedAll>): kotlin.collections.List<T of io.github.amplextro.akord.MatchState.nestedAll> declared in io.github.amplextro.akord.MatchState' type=kotlin.collections.List<lib.Param.Match> origin=null
+              CALL 'public final fun nestedAll <T> (key: kotlin.String, from: kotlin.Int, to: kotlin.Int, vararg nested: kotlin.String, create: kotlin.Function2<kotlin.Int, kotlin.Int, T of io.github.amplextro.akord.MatchState.nestedAll>): kotlin.collections.List<T of io.github.amplextro.akord.MatchState.nestedAll> declared in io.github.amplextro.akord.MatchState' type=kotlin.collections.List<lib.Param.Match> origin=null
                 TYPE_ARG T: lib.Param.Match
                 ARG <this>: GET_FIELD 'FIELD name:state type:io.github.amplextro.akord.MatchState visibility:private declared in lib.Query.Match$Impl' type=io.github.amplextro.akord.MatchState origin=null
                   receiver: GET_VAR '<this>: lib.Query.Match$Impl declared in lib.Query.Match$Impl.<get-item>' type=lib.Query.Match$Impl origin=null
@@ -719,6 +721,8 @@ FILE fqName:lib fileName:/lib.kt
                   receiver: GET_VAR '<this>: lib.Query.Match$Impl declared in lib.Query.Match$Impl.<get-item>' type=lib.Query.Match$Impl origin=null
                 ARG to: GET_FIELD 'FIELD name:to type:kotlin.Int visibility:private declared in lib.Query.Match$Impl' type=kotlin.Int origin=null
                   receiver: GET_VAR '<this>: lib.Query.Match$Impl declared in lib.Query.Match$Impl.<get-item>' type=lib.Query.Match$Impl origin=null
+                ARG nested: VARARG type=kotlin.Array<kotlin.String> varargElementType=kotlin.String
+                  CONST String type=kotlin.String value="lib.Query.item"
                 ARG create: FUN_EXPR type=kotlin.Function2<kotlin.Int, kotlin.Int, lib.Param.Match> origin=LAMBDA
                   FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:lib.Param.Match
                     VALUE_PARAMETER kind:Regular name:from index:0 type:kotlin.Int
@@ -1075,7 +1079,7 @@ FILE fqName:clash.a fileName:/number.kt
             public abstract fun <get-number> (): kotlin.String declared in clash.a.b_Item.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-number> (): kotlin.String declared in clash.a.b_Item.Match$Impl'
-              CALL 'public final fun single (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String declared in io.github.amplextro.akord.MatchState' type=kotlin.String origin=null
+              CALL 'public final fun single (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int, vararg nested: kotlin.String): kotlin.String declared in io.github.amplextro.akord.MatchState' type=kotlin.String origin=null
                 ARG <this>: GET_FIELD 'FIELD name:state type:io.github.amplextro.akord.MatchState visibility:private declared in clash.a.b_Item.Match$Impl' type=io.github.amplextro.akord.MatchState origin=null
                   receiver: GET_VAR '<this>: clash.a.b_Item.Match$Impl declared in clash.a.b_Item.Match$Impl.<get-number>' type=clash.a.b_Item.Match$Impl origin=null
                 ARG key: CONST String type=kotlin.String value="clash.a.b_Item.number"
@@ -1085,6 +1089,7 @@ FILE fqName:clash.a fileName:/number.kt
                   receiver: GET_VAR '<this>: clash.a.b_Item.Match$Impl declared in clash.a.b_Item.Match$Impl.<get-number>' type=clash.a.b_Item.Match$Impl origin=null
                 ARG to: GET_FIELD 'FIELD name:to type:kotlin.Int visibility:private declared in clash.a.b_Item.Match$Impl' type=kotlin.Int origin=null
                   receiver: GET_VAR '<this>: clash.a.b_Item.Match$Impl declared in clash.a.b_Item.Match$Impl.<get-number>' type=clash.a.b_Item.Match$Impl origin=null
+                ARG nested: VARARG type=kotlin.Array<kotlin.String> varargElementType=kotlin.String
     CLASS INTERFACE name:Match modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:clash.a.b_Item.Match
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
@@ -1391,7 +1396,7 @@ FILE fqName:clash.a_b fileName:/word.kt
             public abstract fun <get-word> (): kotlin.String declared in clash.a_b.Item.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-word> (): kotlin.String declared in clash.a_b.Item.Match$Impl'
-              CALL 'public final fun single (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String declared in io.github.amplextro.akord.MatchState' type=kotlin.String origin=null
+              CALL 'public final fun single (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int, vararg nested: kotlin.String): kotlin.String declared in io.github.amplextro.akord.MatchState' type=kotlin.String origin=null
                 ARG <this>: GET_FIELD 'FIELD name:state type:io.github.amplextro.akord.MatchState visibility:private declared in clash.a_b.Item.Match$Impl' type=io.github.amplextro.akord.MatchState origin=null
                   receiver: GET_VAR '<this>: clash.a_b.Item.Match$Impl declared in clash.a_b.Item.Match$Impl.<get-word>' type=clash.a_b.Item.Match$Impl origin=null
                 ARG key: CONST String type=kotlin.String value="clash.a_b.Item.word"
@@ -1401,6 +1406,7 @@ FILE fqName:clash.a_b fileName:/word.kt
                   receiver: GET_VAR '<this>: clash.a_b.Item.Match$Impl declared in clash.a_b.Item.Match$Impl.<get-word>' type=clash.a_b.Item.Match$Impl origin=null
                 ARG to: GET_FIELD 'FIELD name:to type:kotlin.Int visibility:private declared in clash.a_b.Item.Match$Impl' type=kotlin.Int origin=null
                   receiver: GET_VAR '<this>: clash.a_b.Item.Match$Impl declared in clash.a_b.Item.Match$Impl.<get-word>' type=clash.a_b.Item.Match$Impl origin=null
+                ARG nested: VARARG type=kotlin.Array<kotlin.String> varargElementType=kotlin.String
     CLASS INTERFACE name:Match modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:clash.a_b.Item.Match
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
@@ -1708,7 +1714,7 @@ FILE fqName:<root> fileName:/main.kt
             public abstract fun <get-number> (): clash.a.b_Item.Match declared in <root>.Both.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-number> (): clash.a.b_Item.Match declared in <root>.Both.Match$Impl'
-              CALL 'public final fun nestedSingle <T> (key: kotlin.String, from: kotlin.Int, to: kotlin.Int, create: kotlin.Function2<kotlin.Int, kotlin.Int, T of io.github.amplextro.akord.MatchState.nestedSingle>): T of io.github.amplextro.akord.MatchState.nestedSingle declared in io.github.amplextro.akord.MatchState' type=clash.a.b_Item.Match origin=null
+              CALL 'public final fun nestedSingle <T> (key: kotlin.String, from: kotlin.Int, to: kotlin.Int, vararg nested: kotlin.String, create: kotlin.Function2<kotlin.Int, kotlin.Int, T of io.github.amplextro.akord.MatchState.nestedSingle>): T of io.github.amplextro.akord.MatchState.nestedSingle declared in io.github.amplextro.akord.MatchState' type=clash.a.b_Item.Match origin=null
                 TYPE_ARG T: clash.a.b_Item.Match
                 ARG <this>: GET_FIELD 'FIELD name:state type:io.github.amplextro.akord.MatchState visibility:private declared in <root>.Both.Match$Impl' type=io.github.amplextro.akord.MatchState origin=null
                   receiver: GET_VAR '<this>: <root>.Both.Match$Impl declared in <root>.Both.Match$Impl.<get-number>' type=<root>.Both.Match$Impl origin=null
@@ -1717,6 +1723,9 @@ FILE fqName:<root> fileName:/main.kt
                   receiver: GET_VAR '<this>: <root>.Both.Match$Impl declared in <root>.Both.Match$Impl.<get-number>' type=<root>.Both.Match$Impl origin=null
                 ARG to: GET_FIELD 'FIELD name:to type:kotlin.Int visibility:private declared in <root>.Both.Match$Impl' type=kotlin.Int origin=null
                   receiver: GET_VAR '<this>: <root>.Both.Match$Impl declared in <root>.Both.Match$Impl.<get-number>' type=<root>.Both.Match$Impl origin=null
+                ARG nested: VARARG type=kotlin.Array<kotlin.String> varargElementType=kotlin.String
+                  CONST String type=kotlin.String value="Both.word"
+                  CONST String type=kotlin.String value="Both.number"
                 ARG create: FUN_EXPR type=kotlin.Function2<kotlin.Int, kotlin.Int, clash.a.b_Item.Match> origin=LAMBDA
                   FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:clash.a.b_Item.Match
                     VALUE_PARAMETER kind:Regular name:from index:0 type:kotlin.Int
@@ -1740,7 +1749,7 @@ FILE fqName:<root> fileName:/main.kt
             public abstract fun <get-word> (): clash.a_b.Item.Match declared in <root>.Both.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-word> (): clash.a_b.Item.Match declared in <root>.Both.Match$Impl'
-              CALL 'public final fun nestedSingle <T> (key: kotlin.String, from: kotlin.Int, to: kotlin.Int, create: kotlin.Function2<kotlin.Int, kotlin.Int, T of io.github.amplextro.akord.MatchState.nestedSingle>): T of io.github.amplextro.akord.MatchState.nestedSingle declared in io.github.amplextro.akord.MatchState' type=clash.a_b.Item.Match origin=null
+              CALL 'public final fun nestedSingle <T> (key: kotlin.String, from: kotlin.Int, to: kotlin.Int, vararg nested: kotlin.String, create: kotlin.Function2<kotlin.Int, kotlin.Int, T of io.github.amplextro.akord.MatchState.nestedSingle>): T of io.github.amplextro.akord.MatchState.nestedSingle declared in io.github.amplextro.akord.MatchState' type=clash.a_b.Item.Match origin=null
                 TYPE_ARG T: clash.a_b.Item.Match
                 ARG <this>: GET_FIELD 'FIELD name:state type:io.github.amplextro.akord.MatchState visibility:private declared in <root>.Both.Match$Impl' type=io.github.amplextro.akord.MatchState origin=null
                   receiver: GET_VAR '<this>: <root>.Both.Match$Impl declared in <root>.Both.Match$Impl.<get-word>' type=<root>.Both.Match$Impl origin=null
@@ -1749,6 +1758,9 @@ FILE fqName:<root> fileName:/main.kt
                   receiver: GET_VAR '<this>: <root>.Both.Match$Impl declared in <root>.Both.Match$Impl.<get-word>' type=<root>.Both.Match$Impl origin=null
                 ARG to: GET_FIELD 'FIELD name:to type:kotlin.Int visibility:private declared in <root>.Both.Match$Impl' type=kotlin.Int origin=null
                   receiver: GET_VAR '<this>: <root>.Both.Match$Impl declared in <root>.Both.Match$Impl.<get-word>' type=<root>.Both.Match$Impl origin=null
+                ARG nested: VARARG type=kotlin.Array<kotlin.String> varargElementType=kotlin.String
+                  CONST String type=kotlin.String value="Both.word"
+                  CONST String type=kotlin.String value="Both.number"
                 ARG create: FUN_EXPR type=kotlin.Function2<kotlin.Int, kotlin.Int, clash.a_b.Item.Match> origin=LAMBDA
                   FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:clash.a_b.Item.Match
                     VALUE_PARAMETER kind:Regular name:from index:0 type:kotlin.Int
@@ -1811,7 +1823,7 @@ FILE fqName:<root> fileName:/main.kt
             public abstract fun <get-word> (): kotlin.String declared in clash.a_b.Item.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-word> (): kotlin.String declared in <root>.Both.clash_a_b_Item$Match$Impl'
-              CALL 'public final fun single (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String declared in io.github.amplextro.akord.MatchState' type=kotlin.String origin=null
+              CALL 'public final fun single (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int, vararg nested: kotlin.String): kotlin.String declared in io.github.amplextro.akord.MatchState' type=kotlin.String origin=null
                 ARG <this>: GET_FIELD 'FIELD name:state type:io.github.amplextro.akord.MatchState visibility:private declared in <root>.Both.clash_a_b_Item$Match$Impl' type=io.github.amplextro.akord.MatchState origin=null
                   receiver: GET_VAR '<this>: <root>.Both.clash_a_b_Item$Match$Impl declared in <root>.Both.clash_a_b_Item$Match$Impl.<get-word>' type=<root>.Both.clash_a_b_Item$Match$Impl origin=null
                 ARG key: CONST String type=kotlin.String value="clash.a_b.Item.word"
@@ -1821,6 +1833,7 @@ FILE fqName:<root> fileName:/main.kt
                   receiver: GET_VAR '<this>: <root>.Both.clash_a_b_Item$Match$Impl declared in <root>.Both.clash_a_b_Item$Match$Impl.<get-word>' type=<root>.Both.clash_a_b_Item$Match$Impl origin=null
                 ARG to: GET_FIELD 'FIELD name:to type:kotlin.Int visibility:private declared in <root>.Both.clash_a_b_Item$Match$Impl' type=kotlin.Int origin=null
                   receiver: GET_VAR '<this>: <root>.Both.clash_a_b_Item$Match$Impl declared in <root>.Both.clash_a_b_Item$Match$Impl.<get-word>' type=<root>.Both.clash_a_b_Item$Match$Impl origin=null
+                ARG nested: VARARG type=kotlin.Array<kotlin.String> varargElementType=kotlin.String
     CLASS GENERATED[io.github.amplextro.akord.compiler.fir.MatchesGenerator.MatchEntireKey] CLASS name:clash_a_b_Item$Match$Impl2 modality:FINAL visibility:public superTypes:[clash.a.b_Item.Match]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Both.clash_a_b_Item$Match$Impl2
       FIELD name:input type:kotlin.CharSequence visibility:private
@@ -1870,7 +1883,7 @@ FILE fqName:<root> fileName:/main.kt
             public abstract fun <get-number> (): kotlin.String declared in clash.a.b_Item.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-number> (): kotlin.String declared in <root>.Both.clash_a_b_Item$Match$Impl2'
-              CALL 'public final fun single (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String declared in io.github.amplextro.akord.MatchState' type=kotlin.String origin=null
+              CALL 'public final fun single (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int, vararg nested: kotlin.String): kotlin.String declared in io.github.amplextro.akord.MatchState' type=kotlin.String origin=null
                 ARG <this>: GET_FIELD 'FIELD name:state type:io.github.amplextro.akord.MatchState visibility:private declared in <root>.Both.clash_a_b_Item$Match$Impl2' type=io.github.amplextro.akord.MatchState origin=null
                   receiver: GET_VAR '<this>: <root>.Both.clash_a_b_Item$Match$Impl2 declared in <root>.Both.clash_a_b_Item$Match$Impl2.<get-number>' type=<root>.Both.clash_a_b_Item$Match$Impl2 origin=null
                 ARG key: CONST String type=kotlin.String value="clash.a.b_Item.number"
@@ -1880,6 +1893,7 @@ FILE fqName:<root> fileName:/main.kt
                   receiver: GET_VAR '<this>: <root>.Both.clash_a_b_Item$Match$Impl2 declared in <root>.Both.clash_a_b_Item$Match$Impl2.<get-number>' type=<root>.Both.clash_a_b_Item$Match$Impl2 origin=null
                 ARG to: GET_FIELD 'FIELD name:to type:kotlin.Int visibility:private declared in <root>.Both.clash_a_b_Item$Match$Impl2' type=kotlin.Int origin=null
                   receiver: GET_VAR '<this>: <root>.Both.clash_a_b_Item$Match$Impl2 declared in <root>.Both.clash_a_b_Item$Match$Impl2.<get-number>' type=<root>.Both.clash_a_b_Item$Match$Impl2 origin=null
+                ARG nested: VARARG type=kotlin.Array<kotlin.String> varargElementType=kotlin.String
     CLASS INTERFACE name:Match modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Both.Match
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
@@ -2219,7 +2233,7 @@ FILE fqName:<root> fileName:/main.kt
             public abstract fun <get-key> (): lib.Param.Match? declared in <root>.Request.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-key> (): lib.Param.Match? declared in <root>.Request.Match$Impl'
-              CALL 'public final fun nestedOptional <T> (key: kotlin.String, from: kotlin.Int, to: kotlin.Int, create: kotlin.Function2<kotlin.Int, kotlin.Int, T of io.github.amplextro.akord.MatchState.nestedOptional>): T of io.github.amplextro.akord.MatchState.nestedOptional? declared in io.github.amplextro.akord.MatchState' type=lib.Param.Match? origin=null
+              CALL 'public final fun nestedOptional <T> (key: kotlin.String, from: kotlin.Int, to: kotlin.Int, vararg nested: kotlin.String, create: kotlin.Function2<kotlin.Int, kotlin.Int, T of io.github.amplextro.akord.MatchState.nestedOptional>): T of io.github.amplextro.akord.MatchState.nestedOptional? declared in io.github.amplextro.akord.MatchState' type=lib.Param.Match? origin=null
                 TYPE_ARG T: lib.Param.Match
                 ARG <this>: GET_FIELD 'FIELD name:state type:io.github.amplextro.akord.MatchState visibility:private declared in <root>.Request.Match$Impl' type=io.github.amplextro.akord.MatchState origin=null
                   receiver: GET_VAR '<this>: <root>.Request.Match$Impl declared in <root>.Request.Match$Impl.<get-key>' type=<root>.Request.Match$Impl origin=null
@@ -2228,6 +2242,9 @@ FILE fqName:<root> fileName:/main.kt
                   receiver: GET_VAR '<this>: <root>.Request.Match$Impl declared in <root>.Request.Match$Impl.<get-key>' type=<root>.Request.Match$Impl origin=null
                 ARG to: GET_FIELD 'FIELD name:to type:kotlin.Int visibility:private declared in <root>.Request.Match$Impl' type=kotlin.Int origin=null
                   receiver: GET_VAR '<this>: <root>.Request.Match$Impl declared in <root>.Request.Match$Impl.<get-key>' type=<root>.Request.Match$Impl origin=null
+                ARG nested: VARARG type=kotlin.Array<kotlin.String> varargElementType=kotlin.String
+                  CONST String type=kotlin.String value="Request.query"
+                  CONST String type=kotlin.String value="Request.key"
                 ARG create: FUN_EXPR type=kotlin.Function2<kotlin.Int, kotlin.Int, lib.Param.Match> origin=LAMBDA
                   FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:lib.Param.Match
                     VALUE_PARAMETER kind:Regular name:from index:0 type:kotlin.Int
@@ -2251,7 +2268,7 @@ FILE fqName:<root> fileName:/main.kt
             public abstract fun <get-path> (): kotlin.String declared in <root>.Request.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-path> (): kotlin.String declared in <root>.Request.Match$Impl'
-              CALL 'public final fun single (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String declared in io.github.amplextro.akord.MatchState' type=kotlin.String origin=null
+              CALL 'public final fun single (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int, vararg nested: kotlin.String): kotlin.String declared in io.github.amplextro.akord.MatchState' type=kotlin.String origin=null
                 ARG <this>: GET_FIELD 'FIELD name:state type:io.github.amplextro.akord.MatchState visibility:private declared in <root>.Request.Match$Impl' type=io.github.amplextro.akord.MatchState origin=null
                   receiver: GET_VAR '<this>: <root>.Request.Match$Impl declared in <root>.Request.Match$Impl.<get-path>' type=<root>.Request.Match$Impl origin=null
                 ARG key: CONST String type=kotlin.String value="Request.path"
@@ -2261,6 +2278,9 @@ FILE fqName:<root> fileName:/main.kt
                   receiver: GET_VAR '<this>: <root>.Request.Match$Impl declared in <root>.Request.Match$Impl.<get-path>' type=<root>.Request.Match$Impl origin=null
                 ARG to: GET_FIELD 'FIELD name:to type:kotlin.Int visibility:private declared in <root>.Request.Match$Impl' type=kotlin.Int origin=null
                   receiver: GET_VAR '<this>: <root>.Request.Match$Impl declared in <root>.Request.Match$Impl.<get-path>' type=<root>.Request.Match$Impl origin=null
+                ARG nested: VARARG type=kotlin.Array<kotlin.String> varargElementType=kotlin.String
+                  CONST String type=kotlin.String value="Request.query"
+                  CONST String type=kotlin.String value="Request.key"
       PROPERTY GENERATED[io.github.amplextro.akord.compiler.fir.MatchesGenerator.MatchEntireKey] name:query visibility:public modality:FINAL [val]
         overridden:
           public abstract query: lib.Query.Match? declared in <root>.Request.Match
@@ -2271,7 +2291,7 @@ FILE fqName:<root> fileName:/main.kt
             public abstract fun <get-query> (): lib.Query.Match? declared in <root>.Request.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-query> (): lib.Query.Match? declared in <root>.Request.Match$Impl'
-              CALL 'public final fun nestedOptional <T> (key: kotlin.String, from: kotlin.Int, to: kotlin.Int, create: kotlin.Function2<kotlin.Int, kotlin.Int, T of io.github.amplextro.akord.MatchState.nestedOptional>): T of io.github.amplextro.akord.MatchState.nestedOptional? declared in io.github.amplextro.akord.MatchState' type=lib.Query.Match? origin=null
+              CALL 'public final fun nestedOptional <T> (key: kotlin.String, from: kotlin.Int, to: kotlin.Int, vararg nested: kotlin.String, create: kotlin.Function2<kotlin.Int, kotlin.Int, T of io.github.amplextro.akord.MatchState.nestedOptional>): T of io.github.amplextro.akord.MatchState.nestedOptional? declared in io.github.amplextro.akord.MatchState' type=lib.Query.Match? origin=null
                 TYPE_ARG T: lib.Query.Match
                 ARG <this>: GET_FIELD 'FIELD name:state type:io.github.amplextro.akord.MatchState visibility:private declared in <root>.Request.Match$Impl' type=io.github.amplextro.akord.MatchState origin=null
                   receiver: GET_VAR '<this>: <root>.Request.Match$Impl declared in <root>.Request.Match$Impl.<get-query>' type=<root>.Request.Match$Impl origin=null
@@ -2280,6 +2300,9 @@ FILE fqName:<root> fileName:/main.kt
                   receiver: GET_VAR '<this>: <root>.Request.Match$Impl declared in <root>.Request.Match$Impl.<get-query>' type=<root>.Request.Match$Impl origin=null
                 ARG to: GET_FIELD 'FIELD name:to type:kotlin.Int visibility:private declared in <root>.Request.Match$Impl' type=kotlin.Int origin=null
                   receiver: GET_VAR '<this>: <root>.Request.Match$Impl declared in <root>.Request.Match$Impl.<get-query>' type=<root>.Request.Match$Impl origin=null
+                ARG nested: VARARG type=kotlin.Array<kotlin.String> varargElementType=kotlin.String
+                  CONST String type=kotlin.String value="Request.query"
+                  CONST String type=kotlin.String value="Request.key"
                 ARG create: FUN_EXPR type=kotlin.Function2<kotlin.Int, kotlin.Int, lib.Query.Match> origin=LAMBDA
                   FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:lib.Query.Match
                     VALUE_PARAMETER kind:Regular name:from index:0 type:kotlin.Int
@@ -2342,7 +2365,7 @@ FILE fqName:<root> fileName:/main.kt
             public abstract fun <get-key> (): kotlin.String declared in lib.Param.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-key> (): kotlin.String declared in <root>.Request.lib_Param$Match$Impl'
-              CALL 'public final fun single (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String declared in io.github.amplextro.akord.MatchState' type=kotlin.String origin=null
+              CALL 'public final fun single (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int, vararg nested: kotlin.String): kotlin.String declared in io.github.amplextro.akord.MatchState' type=kotlin.String origin=null
                 ARG <this>: GET_FIELD 'FIELD name:state type:io.github.amplextro.akord.MatchState visibility:private declared in <root>.Request.lib_Param$Match$Impl' type=io.github.amplextro.akord.MatchState origin=null
                   receiver: GET_VAR '<this>: <root>.Request.lib_Param$Match$Impl declared in <root>.Request.lib_Param$Match$Impl.<get-key>' type=<root>.Request.lib_Param$Match$Impl origin=null
                 ARG key: CONST String type=kotlin.String value="lib.Param.key"
@@ -2352,6 +2375,7 @@ FILE fqName:<root> fileName:/main.kt
                   receiver: GET_VAR '<this>: <root>.Request.lib_Param$Match$Impl declared in <root>.Request.lib_Param$Match$Impl.<get-key>' type=<root>.Request.lib_Param$Match$Impl origin=null
                 ARG to: GET_FIELD 'FIELD name:to type:kotlin.Int visibility:private declared in <root>.Request.lib_Param$Match$Impl' type=kotlin.Int origin=null
                   receiver: GET_VAR '<this>: <root>.Request.lib_Param$Match$Impl declared in <root>.Request.lib_Param$Match$Impl.<get-key>' type=<root>.Request.lib_Param$Match$Impl origin=null
+                ARG nested: VARARG type=kotlin.Array<kotlin.String> varargElementType=kotlin.String
       PROPERTY GENERATED[io.github.amplextro.akord.compiler.fir.MatchesGenerator.MatchEntireKey] name:value visibility:public modality:FINAL [val]
         overridden:
           public abstract value: kotlin.String declared in lib.Param.Match
@@ -2362,7 +2386,7 @@ FILE fqName:<root> fileName:/main.kt
             public abstract fun <get-value> (): kotlin.String declared in lib.Param.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-value> (): kotlin.String declared in <root>.Request.lib_Param$Match$Impl'
-              CALL 'public final fun single (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String declared in io.github.amplextro.akord.MatchState' type=kotlin.String origin=null
+              CALL 'public final fun single (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int, vararg nested: kotlin.String): kotlin.String declared in io.github.amplextro.akord.MatchState' type=kotlin.String origin=null
                 ARG <this>: GET_FIELD 'FIELD name:state type:io.github.amplextro.akord.MatchState visibility:private declared in <root>.Request.lib_Param$Match$Impl' type=io.github.amplextro.akord.MatchState origin=null
                   receiver: GET_VAR '<this>: <root>.Request.lib_Param$Match$Impl declared in <root>.Request.lib_Param$Match$Impl.<get-value>' type=<root>.Request.lib_Param$Match$Impl origin=null
                 ARG key: CONST String type=kotlin.String value="lib.Param.value"
@@ -2372,6 +2396,7 @@ FILE fqName:<root> fileName:/main.kt
                   receiver: GET_VAR '<this>: <root>.Request.lib_Param$Match$Impl declared in <root>.Request.lib_Param$Match$Impl.<get-value>' type=<root>.Request.lib_Param$Match$Impl origin=null
                 ARG to: GET_FIELD 'FIELD name:to type:kotlin.Int visibility:private declared in <root>.Request.lib_Param$Match$Impl' type=kotlin.Int origin=null
                   receiver: GET_VAR '<this>: <root>.Request.lib_Param$Match$Impl declared in <root>.Request.lib_Param$Match$Impl.<get-value>' type=<root>.Request.lib_Param$Match$Impl origin=null
+                ARG nested: VARARG type=kotlin.Array<kotlin.String> varargElementType=kotlin.String
     CLASS GENERATED[io.github.amplextro.akord.compiler.fir.MatchesGenerator.MatchEntireKey] CLASS name:lib_Query$Match$Impl modality:FINAL visibility:public superTypes:[lib.Query.Match]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Request.lib_Query$Match$Impl
       FIELD name:input type:kotlin.CharSequence visibility:private
@@ -2421,7 +2446,7 @@ FILE fqName:<root> fileName:/main.kt
             public abstract fun <get-item> (): kotlin.collections.List<lib.Param.Match> declared in lib.Query.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-item> (): kotlin.collections.List<lib.Param.Match> declared in <root>.Request.lib_Query$Match$Impl'
-              CALL 'public final fun nestedAll <T> (key: kotlin.String, from: kotlin.Int, to: kotlin.Int, create: kotlin.Function2<kotlin.Int, kotlin.Int, T of io.github.amplextro.akord.MatchState.nestedAll>): kotlin.collections.List<T of io.github.amplextro.akord.MatchState.nestedAll> declared in io.github.amplextro.akord.MatchState' type=kotlin.collections.List<lib.Param.Match> origin=null
+              CALL 'public final fun nestedAll <T> (key: kotlin.String, from: kotlin.Int, to: kotlin.Int, vararg nested: kotlin.String, create: kotlin.Function2<kotlin.Int, kotlin.Int, T of io.github.amplextro.akord.MatchState.nestedAll>): kotlin.collections.List<T of io.github.amplextro.akord.MatchState.nestedAll> declared in io.github.amplextro.akord.MatchState' type=kotlin.collections.List<lib.Param.Match> origin=null
                 TYPE_ARG T: lib.Param.Match
                 ARG <this>: GET_FIELD 'FIELD name:state type:io.github.amplextro.akord.MatchState visibility:private declared in <root>.Request.lib_Query$Match$Impl' type=io.github.amplextro.akord.MatchState origin=null
                   receiver: GET_VAR '<this>: <root>.Request.lib_Query$Match$Impl declared in <root>.Request.lib_Query$Match$Impl.<get-item>' type=<root>.Request.lib_Query$Match$Impl origin=null
@@ -2430,6 +2455,8 @@ FILE fqName:<root> fileName:/main.kt
                   receiver: GET_VAR '<this>: <root>.Request.lib_Query$Match$Impl declared in <root>.Request.lib_Query$Match$Impl.<get-item>' type=<root>.Request.lib_Query$Match$Impl origin=null
                 ARG to: GET_FIELD 'FIELD name:to type:kotlin.Int visibility:private declared in <root>.Request.lib_Query$Match$Impl' type=kotlin.Int origin=null
                   receiver: GET_VAR '<this>: <root>.Request.lib_Query$Match$Impl declared in <root>.Request.lib_Query$Match$Impl.<get-item>' type=<root>.Request.lib_Query$Match$Impl origin=null
+                ARG nested: VARARG type=kotlin.Array<kotlin.String> varargElementType=kotlin.String
+                  CONST String type=kotlin.String value="lib.Query.item"
                 ARG create: FUN_EXPR type=kotlin.Function2<kotlin.Int, kotlin.Int, lib.Param.Match> origin=LAMBDA
                   FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:lib.Param.Match
                     VALUE_PARAMETER kind:Regular name:from index:0 type:kotlin.Int

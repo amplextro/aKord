@@ -411,7 +411,7 @@ FILE fqName:<root> fileName:/main.kt
             public abstract fun <get-major> (): kotlin.String declared in <root>.Version.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-major> (): kotlin.String declared in <root>.Version.Match$Impl'
-              CALL 'public final fun single (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String declared in io.github.amplextro.akord.MatchState' type=kotlin.String origin=null
+              CALL 'public final fun single (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int, vararg nested: kotlin.String): kotlin.String declared in io.github.amplextro.akord.MatchState' type=kotlin.String origin=null
                 ARG <this>: GET_FIELD 'FIELD name:state type:io.github.amplextro.akord.MatchState visibility:private declared in <root>.Version.Match$Impl' type=io.github.amplextro.akord.MatchState origin=null
                   receiver: GET_VAR '<this>: <root>.Version.Match$Impl declared in <root>.Version.Match$Impl.<get-major>' type=<root>.Version.Match$Impl origin=null
                 ARG key: CONST String type=kotlin.String value="Version.major"
@@ -421,6 +421,7 @@ FILE fqName:<root> fileName:/main.kt
                   receiver: GET_VAR '<this>: <root>.Version.Match$Impl declared in <root>.Version.Match$Impl.<get-major>' type=<root>.Version.Match$Impl origin=null
                 ARG to: GET_FIELD 'FIELD name:to type:kotlin.Int visibility:private declared in <root>.Version.Match$Impl' type=kotlin.Int origin=null
                   receiver: GET_VAR '<this>: <root>.Version.Match$Impl declared in <root>.Version.Match$Impl.<get-major>' type=<root>.Version.Match$Impl origin=null
+                ARG nested: VARARG type=kotlin.Array<kotlin.String> varargElementType=kotlin.String
       PROPERTY GENERATED[io.github.amplextro.akord.compiler.fir.MatchesGenerator.MatchEntireKey] name:minor visibility:public modality:FINAL [val]
         overridden:
           public abstract minor: kotlin.String declared in <root>.Version.Match
@@ -431,7 +432,7 @@ FILE fqName:<root> fileName:/main.kt
             public abstract fun <get-minor> (): kotlin.String declared in <root>.Version.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-minor> (): kotlin.String declared in <root>.Version.Match$Impl'
-              CALL 'public final fun single (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String declared in io.github.amplextro.akord.MatchState' type=kotlin.String origin=null
+              CALL 'public final fun single (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int, vararg nested: kotlin.String): kotlin.String declared in io.github.amplextro.akord.MatchState' type=kotlin.String origin=null
                 ARG <this>: GET_FIELD 'FIELD name:state type:io.github.amplextro.akord.MatchState visibility:private declared in <root>.Version.Match$Impl' type=io.github.amplextro.akord.MatchState origin=null
                   receiver: GET_VAR '<this>: <root>.Version.Match$Impl declared in <root>.Version.Match$Impl.<get-minor>' type=<root>.Version.Match$Impl origin=null
                 ARG key: CONST String type=kotlin.String value="Version.minor"
@@ -441,6 +442,7 @@ FILE fqName:<root> fileName:/main.kt
                   receiver: GET_VAR '<this>: <root>.Version.Match$Impl declared in <root>.Version.Match$Impl.<get-minor>' type=<root>.Version.Match$Impl origin=null
                 ARG to: GET_FIELD 'FIELD name:to type:kotlin.Int visibility:private declared in <root>.Version.Match$Impl' type=kotlin.Int origin=null
                   receiver: GET_VAR '<this>: <root>.Version.Match$Impl declared in <root>.Version.Match$Impl.<get-minor>' type=<root>.Version.Match$Impl origin=null
+                ARG nested: VARARG type=kotlin.Array<kotlin.String> varargElementType=kotlin.String
       PROPERTY GENERATED[io.github.amplextro.akord.compiler.fir.MatchesGenerator.MatchEntireKey] name:tag visibility:public modality:FINAL [val]
         overridden:
           public abstract tag: kotlin.String? declared in <root>.Version.Match
@@ -451,7 +453,7 @@ FILE fqName:<root> fileName:/main.kt
             public abstract fun <get-tag> (): kotlin.String? declared in <root>.Version.Match
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-tag> (): kotlin.String? declared in <root>.Version.Match$Impl'
-              CALL 'public final fun optional (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int): kotlin.String? declared in io.github.amplextro.akord.MatchState' type=kotlin.String? origin=null
+              CALL 'public final fun optional (key: kotlin.String, input: kotlin.CharSequence, from: kotlin.Int, to: kotlin.Int, vararg nested: kotlin.String): kotlin.String? declared in io.github.amplextro.akord.MatchState' type=kotlin.String? origin=null
                 ARG <this>: GET_FIELD 'FIELD name:state type:io.github.amplextro.akord.MatchState visibility:private declared in <root>.Version.Match$Impl' type=io.github.amplextro.akord.MatchState origin=null
                   receiver: GET_VAR '<this>: <root>.Version.Match$Impl declared in <root>.Version.Match$Impl.<get-tag>' type=<root>.Version.Match$Impl origin=null
                 ARG key: CONST String type=kotlin.String value="Version.tag"
@@ -461,6 +463,7 @@ FILE fqName:<root> fileName:/main.kt
                   receiver: GET_VAR '<this>: <root>.Version.Match$Impl declared in <root>.Version.Match$Impl.<get-tag>' type=<root>.Version.Match$Impl origin=null
                 ARG to: GET_FIELD 'FIELD name:to type:kotlin.Int visibility:private declared in <root>.Version.Match$Impl' type=kotlin.Int origin=null
                   receiver: GET_VAR '<this>: <root>.Version.Match$Impl declared in <root>.Version.Match$Impl.<get-tag>' type=<root>.Version.Match$Impl origin=null
+                ARG nested: VARARG type=kotlin.Array<kotlin.String> varargElementType=kotlin.String
     CLASS INTERFACE name:Match modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Version.Match
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]

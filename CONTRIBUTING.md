@@ -52,7 +52,8 @@ How to write each kind of test is described in [Architecture](docs/architecture.
 - New behavior is covered by tests. For changes to generated code, the differential tests compare it with the interpreter.
 - If you used `-PupdateTestData`, you checked every rewritten marker, `.diag.txt`, `.fir.txt` and `.ir.txt` by eye.
 - If the runtime's public API changed on purpose, `runtime/api/` is updated with `updateLegacyAbi`.
-- If the spec changed, both `README.md` and `README.ja.md` are updated. The README examples are pinned by
+- If the spec changed, both `README.md` and `README.ja.md` are updated (and `COMPATIBILITY.md` with `COMPATIBILITY.ja.md`,
+  when what aKord works with changed). The README examples are pinned by
   `compiler-plugin/testData/box/readme.kt` and `compiler-plugin/testData/diagnostics/readme.kt`.
 - User-visible changes are listed under `[Unreleased]` in [CHANGELOG.md](CHANGELOG.md).
 - A new diagnostic has a definition and message in `AkordErrors.kt`, cases in `testData/diagnostics/`,
@@ -60,7 +61,8 @@ How to write each kind of test is described in [Architecture](docs/architecture.
 
 ## Conventions
 
-- Code, comments, docs and diagnostic messages are in English. `README.ja.md` is the Japanese version of the README.
+- Code, comments, docs and diagnostic messages are in English. `README.ja.md` and `COMPATIBILITY.ja.md` are the Japanese
+  versions of the README and of COMPATIBILITY.md.
 - Comments explain *why* the code does what it does.
 
 ## License

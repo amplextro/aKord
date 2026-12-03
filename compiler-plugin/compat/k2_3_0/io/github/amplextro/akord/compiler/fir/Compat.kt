@@ -21,7 +21,7 @@ internal typealias CompatNamedFunction = FirSimpleFunction
 /** The registered declaration checkers. Function checkers are `simpleFunctionCheckers` before 2.4.20. */
 internal fun akordDeclarationCheckers(): DeclarationCheckers = object : DeclarationCheckers() {
     override val regularClassCheckers: Set<FirRegularClassChecker> = setOf(GrammarChecker)
-    override val simpleFunctionCheckers: Set<FirDeclarationChecker<CompatNamedFunction>> = setOf(MemoizeChecker)
+    override val simpleFunctionCheckers: Set<FirDeclarationChecker<CompatNamedFunction>> = setOf(MemoizeChecker, StartChecker)
 }
 
 /** Reads a Boolean annotation argument. */

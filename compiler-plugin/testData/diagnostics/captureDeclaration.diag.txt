@@ -12,4 +12,6 @@
 
 /captureDeclaration.kt:50:5: error: Invalid Match declaration: Match cannot extend other types.
 
-/captureDeclaration.kt:59:9: error: 'matchEntire' is reserved in a grammar: aKord generates 'matchEntire(input: CharSequence)' when the grammar declares 'interface Match'.
+/captureDeclaration.kt:59:5: error: Invalid Match declaration: Match cannot be sealed.
+
+/captureDeclaration.kt:70:9: error: 'matchEntire' is reserved in a grammar: aKord generates 'matchEntire(input: CharSequence)' when the grammar declares 'interface Match'.

@@ -23,7 +23,7 @@ aKord がどの環境で動くかと、何と何のバージョンをそろえ�
 | | 対応 | 補足 |
 |---|---|---|
 | Kotlin コンパイラ | 2.2.0 以降のすべてのリリース。aKord 0.9.0 では 2.4.21 まで（`gradle.properties` の `akord.kotlinVersions`） | K2 のみ。コンパイラプラグインはリリースごとにビルドしてテストする。Gradle プラグインが `akord-compiler-plugin:<Kotlin のバージョン>-<aKord のバージョン>` を選ぶ |
-| 一覧にない Kotlin のバージョン | ビルドがエラーで止まる | `akord.kotlinVersionCheck=false` を指定すると警告になり、対応しているバージョンのうち一番近い古いバージョンのコンパイラプラグインを使う。動作は保証しない |
+| 一覧にない Kotlin のバージョン | ビルドがエラーで止まる | `akord.kotlinVersionCheck=false` を指定すると警告になり、対応しているバージョンのうち一番近い古いバージョンのコンパイラプラグインを使う。動作は保証しない。2.2.0 より古いバージョンには使えるコンパイラプラグインがないので、常にエラーになる |
 | 言語バージョン | コンパイラが受け付けるものならどれでも | JVM と Android で 2.4 より前の場合、Gradle プラグインが `-Xannotations-in-metadata` を追加する（「インクリメンタルビルド」を参照） |
 | 標準ライブラリ | プロジェクトのものをそのまま使う | runtime は Kotlin 2.2.0 でビルドしているので、プロジェクトの標準ライブラリのバージョンを引き上げない |
 
@@ -40,8 +40,8 @@ Native（`linuxX64`、`linuxArm64`、`mingwX64`、`macosArm64`、`iosArm64`、`i
 |---|---|
 | JVM | コンパイラプラグインのテスト、runtime のテスト、`sample/` を CI で実行 |
 | JS、Wasm、`linuxX64` | runtime のテストと `sample/` を CI で実行 |
-| `macosArm64`、`iosSimulatorArm64` | runtime のテストと `sample/` を macOS 上で手動で確認。リリースのときは macOS でビルドする |
-| `linuxArm64`、`mingwX64`、`iosArm64` | コンパイルが通ることだけ確認 |
+| `macosArm64`、`iosSimulatorArm64` | runtime のテストと `sample/` を macOS 上で手動で確認。runtime のコンパイルは CI（macOS）で実行 |
+| `linuxArm64`、`mingwX64`、`iosArm64` | runtime のコンパイルだけを CI で実行（`iosArm64` は macOS）。テストは実行していない |
 | Android | 手動で確認。AGP 8.13.2 で、R8 を使う場合と使わない場合をエミュレーターで実行した |
 
 Kotlin Multiplatform のプロジェクトでは、共有ソースセットのコンパイルで分かるライブラリの規則の情報が、
@@ -53,14 +53,14 @@ Kotlin Multiplatform のプロジェクトでは、共有ソースセットの�
 |---|---|---|
 | Gradle | 7.6.3 以降で、プロジェクトの Kotlin Gradle プラグインが対応しているもの | CI では、Gradle 7.6.3 を JDK 17 で、現行の Gradle を JDK 21 で実行している。8.14.8 は手動で確認 |
 | ビルドを実行する JDK | プロジェクトの Kotlin と Gradle が対応しているもの | 公開する jar は Java 8 向け |
-| Gradle 以外（Maven、コマンドライン） | 対応していない | コンパイラプラグインのバージョンとフラグを選ぶのは Gradle プラグインだけ。コンパイラプラグインの jar を自分で渡すことはできるが、動作は確認していない |
+| Gradle 以外（Maven、コマンドライン） | 対応していない | コンパイラプラグインのバージョンとフラグを選ぶのは Gradle プラグインだけ（フラグは `-Xannotations-in-metadata` と、Kotlin 2.3.0 以降で aKord を Compose のコンパイラプラグインより先に実行させる `-Xcompiler-plugin-order`）。コンパイラプラグインの jar を自分で渡すことはできるが、動作は確認していない |
 | kapt、KSP | 使える | Kotlin 2.2.0 に `-Xannotations-in-metadata` を付けた状態で手動で確認（kapt は Dagger、KSP は Moshi） |
-| IntelliJ IDEA | K2 モード。Registry の設定を変える必要がある | [トラブルシューティング](README.ja.md#intellij-idea-で生成された関数が解決されない)を参照 |
+| IntelliJ IDEA | K2 モード。Registry の設定を変える必要がある | [トラブルシューティング](README.ja.md#intellij-idea-で生成された関数が解決されない)を参照。IntelliJ IDEA 2026.3 で `sample/` を開いて手動で確認した（生成された関数が解決され、aKord の診断が表示される）。同じモジュールの別のファイルにある規則をたどる診断は、エディタ上では確認していない。エディタの表示とビルドの結果が違うときは、ビルドの結果が正しい |
 
 ## 文法を含むライブラリ
 
 コンパイル済みのライブラリには、規則ごとに、規則の関数、`@AkordRuleInfo`（規則の性質）、隠しの判定関数
-（`<規則名>$match`）が入っている。文法の `Match` インターフェースは、ライブラリのふつうの公開 API になる。
+（`<規則名>$match`）が入っている。文法の `Match` インターフェースは、ライブラリの通常の公開 API になる。
 
 | 状況 | どうなるか |
 |---|---|
@@ -90,5 +90,6 @@ API が変わると、ダンプを意図して更新するまでビルドが失�
 
 ## 圧縮・難読化
 
-アプリ全体を圧縮する場合は、aKord のためのルールは要らない。JVM では R8 8.13 と ProGuard 7.8、Android では AGP 8.13.2 の
-R8 で手動で確認した（どれも `*Annotation*` を残す設定）。ライブラリの場合は「文法を含むライブラリ」を参照。
+アプリ全体を圧縮する場合は、aKord のためのルールは要らない。実行時に aKord のアノテーションを読む処理がないため。
+JVM では R8 8.13 と ProGuard 7.8、Android では AGP 8.13.2 の R8 で手動で確認した。確認はどれも `*Annotation*` を残す設定で
+行っていて、残さない設定は試していない。ライブラリの場合は「文法を含むライブラリ」を参照。

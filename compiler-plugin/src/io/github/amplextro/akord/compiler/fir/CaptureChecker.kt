@@ -5,6 +5,7 @@ import io.github.amplextro.akord.compiler.grammar.MatchCount
 import io.github.amplextro.akord.compiler.grammar.RuleExpr
 import io.github.amplextro.akord.compiler.grammar.RuleRef
 import org.jetbrains.kotlin.descriptors.ClassKind
+import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
@@ -49,6 +50,8 @@ internal object CaptureChecker {
             match.classKind != ClassKind.INTERFACE -> "Match must be an interface"
             match.typeParameters.isNotEmpty() -> "Match cannot have type parameters"
             match.superTypeRefs.any { it.coneType.classId != StandardClassIds.Any } -> "Match cannot extend other types"
+            // The generated class is not among the subclasses the compiler knows, so on the JVM it could not even be loaded
+            match.status.modality == Modality.SEALED -> "Match cannot be sealed"
             else -> null
         }
         if (problem != null) {

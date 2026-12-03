@@ -50,6 +50,17 @@ object Extends {
     <!INVALID_MATCH_DECLARATION!>interface Match<!> : Base
 }
 
+// The implementation is generated, and a sealed interface would not count it among its subclasses
+@Grammar
+object Sealed {
+    @Start
+    fun start(): Rule = lit('a')
+
+    <!INVALID_MATCH_DECLARATION!>sealed interface Match<!> {
+        val start: String
+    }
+}
+
 // matchEntire is generated, so it cannot be written by hand
 @Grammar
 object Reserved {

@@ -2,6 +2,7 @@ package io.github.amplextro.akord.compiler.ir
 
 import io.github.amplextro.akord.compiler.fir.AkordNames
 import org.jetbrains.kotlin.ir.declarations.IrClass
+import org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.expressions.IrBlockBody
@@ -9,6 +10,7 @@ import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.expressions.IrExpressionBody
 import org.jetbrains.kotlin.ir.expressions.IrReturn
 import org.jetbrains.kotlin.ir.types.classFqName
+import org.jetbrains.kotlin.ir.types.isMarkedNullable
 import org.jetbrains.kotlin.ir.util.hasAnnotation
 import org.jetbrains.kotlin.ir.util.parentClassOrNull
 
@@ -18,11 +20,16 @@ internal fun IrClass.isRuleContainer(): Boolean =
 
 /**
  * Whether this is a rule function. Same condition as on the FIR side
- * ([io.github.amplextro.akord.compiler.fir.returnsRule] and `ruleContainer`): a member of an @Grammar / @Ruleset class
+ * ([io.github.amplextro.akord.compiler.fir.returnsRule] and `ruleContainer`): a function declared in an @Grammar / @Ruleset class
  * that returns `Rule`.
+ *
+ * A member that the object inherits or delegates (`object G : Base`, `object G : Shared by impl`) is not a rule. The checkers
+ * read only the functions written in the object, and such a member has no grammar expression of its own to generate a matcher
+ * from. IR lists these members among the declarations of the class, so they have to be left out here.
  */
 internal fun IrSimpleFunction.isRule(): Boolean =
-    parentClassOrNull?.isRuleContainer() == true && returnType.classFqName == AkordNames.RULE.asSingleFqName()
+    parentClassOrNull?.isRuleContainer() == true && !isFakeOverride && origin != IrDeclarationOrigin.DELEGATED_MEMBER &&
+        returnType.classFqName == AkordNames.RULE.asSingleFqName() && !returnType.isMarkedNullable()
 
 /** All classes in the module, including nested classes (an object inside an object, and so on). */
 internal fun IrModuleFragment.allClasses(): List<IrClass> {

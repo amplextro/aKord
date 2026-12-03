@@ -21,7 +21,8 @@ versions; check the real thing before using it.
 - Checkers use context parameters:
   `context(context: CheckerContext, reporter: DiagnosticReporter) override fun check(declaration: ...)`.
   Report with `reporter.reportOn(source, AkordErrors.XXX, arguments...)`
-- Diagnostics are defined in a `KtDiagnosticsContainer` and registered with `registerDiagnosticContainers` in `AkordFirExtensionRegistrar`
+- Diagnostics are defined in a `KtDiagnosticsContainer` and registered with `registerDiagnosticContainers` in
+  `CompatFirExtensionRegistrar` (how they are registered differs by version)
 - Single quotes in diagnostic messages: messages with arguments go through MessageFormat, so write `''`; messages without arguments use `'`
 - Per-function checkers are `DeclarationCheckers.namedFunctionCheckers` (`FirDeclarationChecker<FirNamedFunction>`)
 
@@ -31,6 +32,12 @@ versions; check the real thing before using it.
   In the IDE there is reportedly no guarantee that other functions' bodies are resolved (KT-75498). No problem in the CLI; to be checked
   when supporting the IDE
 - Both `fun f() = e` and `fun f() { return e }` become "a block containing only `return e`". There is no node for parentheses
+- `ConeKotlinType.classId` ignores nullability: `Rule?` has the class id of `Rule`. Check `isMarkedNullable` as well
+- A class's `declarations` hold only what is written in it, but a call can resolve to a member that is not: a delegated member
+  (`object G : Shared by impl`, origin `Delegated`) and an inherited member the compiler copies for the class (origin
+  `SubstitutionOverride` / `IntersectionOverride`, `origin.fromSupertypes`) both name that class as their containing class.
+  So "a member of this class" needs the origin too, or a checker accepts a call to a function it never looked at
+  (`isWrittenInItsClass`)
 - The `value` of an integer literal comes as `Long`, so read it as `Number`
 - Give up silently on unresolved references (not a `FirResolvedNamedReference`, or a `FirResolvedErrorReference`).
   The compiler itself has already reported an error
@@ -61,11 +68,20 @@ versions; check the real thing before using it.
 - Look up runtime functions and classes with `pluginContext.finderForBuiltins().findFunctions(CallableId)` / `findClass(ClassId)`.
   `referenceFunctions` is deprecated (not IC-friendly)
 - Call arguments are `arguments[i]`, counting dispatch / extension receivers from index 0 (`matches(<this>, input)`)
+- The argument of a `vararg` parameter is one `IrVararg`, built with `irVararg(elementType, values)` (the same in every supported
+  version). It takes one index like any other parameter, also when a lambda parameter follows it. Pass it when it is empty too
 - Comparisons and additions use `irBuiltIns.lessFunByOperandType[intClass]`, `intPlusSymbol`, and so on. There are no dedicated nodes
   for `&&` or `!`; they come from FIR as if expressions (`WHEN`) too, so generated code is built with `irIfThenElse(boolean, a, b, false)`
 - When calling a generic function (`nestedSingle<T>`), make the call expression's type concrete as well as the `typeArguments`
   (`irCall(symbol, type)`). Leaving `T` causes an IR validation error (`references a type parameter`)
 - Functions added in IR are invisible to FIR, so Kotlin code cannot call them
+- `IrClass.functions` also lists what the class did not write: inherited members as fake overrides (`isFakeOverride`, no body)
+  and delegated members (`origin == DELEGATED_MEMBER`, the body calls the delegate). FIR's `declarations` has neither, so a
+  condition written once for FIR and once for IR disagrees exactly there. A fake override cannot be given a metadata-visible
+  annotation either: "FAKE_OVERRIDE declarations are not preserved in metadata and should not be marked with annotations"
+- A class added in IR is not among the `sealedSubclasses` of a sealed interface it implements. The JVM backend writes
+  `PermittedSubclasses` from that list (JVM target 17 and later), so loading the class fails with `IncompatibleClassChangeError`.
+  aKord rejects a sealed `Match` in FIR
 
 ### Creating declarations
 
@@ -117,7 +133,7 @@ versions; check the real thing before using it.
   make the callers of the function compile again, in the same module or in modules that depend on it. What counts is the flag on
   the compilation whose annotation changes. Klibs always have annotations in the metadata (JS and Wasm notice the change on 2.2.0),
   Native compiles everything again, and so does a change in a common source set of a multiplatform project (KT-62686).
-  The aKord Gradle plugin adds the flag for JVM compilations below language version 2.4
+  The aKord Gradle plugin adds the flag for JVM and Android compilations below language version 2.4
 - Things that old compilers do notice, tried with plain Kotlin on 2.2.0: a change in a parameter name of an overload with the same
   name as the function the callers call. Not noticed: a change in another member (a function or a `const val` with another name)
 

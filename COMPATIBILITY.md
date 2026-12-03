@@ -22,7 +22,7 @@ from that time, kept in `docs/compatibility/`.
 | | Supported | Notes |
 |---|---|---|
 | Kotlin compiler | every release from 2.2.0, up to 2.4.21 for aKord 0.9.0 (`akord.kotlinVersions` in `gradle.properties`) | K2 only. The compiler plugin is built and tested for each release; the Gradle plugin picks `akord-compiler-plugin:<Kotlin version>-<aKord version>` |
-| A Kotlin version not in the list | the build stops with an error | `akord.kotlinVersionCheck=false` turns it into a warning and uses the compiler plugin of the nearest older supported version, at your own risk |
+| A Kotlin version not in the list | the build stops with an error | `akord.kotlinVersionCheck=false` turns it into a warning and uses the compiler plugin of the nearest older supported version, at your own risk. A version older than 2.2.0 has no such compiler plugin and is always an error |
 | Language version | whatever the compiler accepts | Below 2.4, on JVM and Android, the Gradle plugin adds `-Xannotations-in-metadata` (see "Incremental builds") |
 | Standard library | the one of the project | The runtime is built with Kotlin 2.2.0, so it never raises a project's standard library |
 
@@ -38,8 +38,8 @@ The runtime is published for JVM (Java 8 or later; Android uses the JVM artifact
 |---|---|
 | JVM | the compiler plugin's tests, the runtime's tests, and `sample/`, in CI |
 | JS, Wasm, `linuxX64` | the runtime's tests and `sample/`, in CI |
-| `macosArm64`, `iosSimulatorArm64` | the runtime's tests and `sample/` on macOS, by hand; built on macOS for a release |
-| `linuxArm64`, `mingwX64`, `iosArm64` | compiled only |
+| `macosArm64`, `iosSimulatorArm64` | the runtime's tests and `sample/` on macOS, by hand; the runtime is compiled in CI, on macOS |
+| `linuxArm64`, `mingwX64`, `iosArm64` | the runtime is only compiled in CI (`iosArm64` on macOS); its tests are not run |
 | Android | checked by hand: AGP 8.13.2, with and without R8, on an emulator |
 
 In a Kotlin Multiplatform project, the shared source sets are checked with less information about library rules than the
@@ -51,9 +51,9 @@ targets are; each target's compilation checks the same sources again in full.
 |---|---|---|
 | Gradle | 7.6.3 and later: any Gradle the project's Kotlin Gradle plugin supports | CI runs Gradle 7.6.3 on JDK 17 and the current Gradle on JDK 21. 8.14.8 checked by hand |
 | JDK running the build | any JDK the project's Kotlin and Gradle support | The published jars target Java 8 |
-| Other build tools (Maven, the command line) | not supported | Only the Gradle plugin picks the compiler plugin and its flags. The compiler plugin jar can be passed by hand, but that is not tested |
+| Other build tools (Maven, the command line) | not supported | Only the Gradle plugin picks the compiler plugin and its flags (`-Xannotations-in-metadata`, and `-Xcompiler-plugin-order` from Kotlin 2.3.0 so that aKord runs before the Compose compiler plugin). The compiler plugin jar can be passed by hand, but that is not tested |
 | kapt, KSP | work | Checked by hand on Kotlin 2.2.0 with `-Xannotations-in-metadata`: kapt with Dagger, KSP with Moshi |
-| IntelliJ IDEA | K2 mode, after a registry change | See [Troubleshooting](README.md#generated-functions-are-unresolved-in-intellij-idea) |
+| IntelliJ IDEA | K2 mode, after a registry change | See [Troubleshooting](README.md#generated-functions-are-unresolved-in-intellij-idea). Checked by hand with `sample/` on IntelliJ IDEA 2026.3: the generated functions resolve and aKord's diagnostics appear. Diagnostics that follow rules into other files of the same module were not checked in the editor; when the editor and the build disagree, the build is right |
 
 ## Libraries that contain grammars
 
@@ -88,5 +88,6 @@ The flag matters on the side whose rule changes: for a rule of a library module,
 
 ## Shrinkers
 
-An application shrunk as a whole needs no rules for aKord. Checked by hand with R8 8.13 and ProGuard 7.8 on JVM, and with R8
-through AGP 8.13.2 on Android (with `*Annotation*` kept). For libraries, see "Libraries that contain grammars".
+An application shrunk as a whole needs no rules for aKord: nothing reads aKord's annotations at run time. Checked by hand with
+R8 8.13 and ProGuard 7.8 on JVM, and with R8 through AGP 8.13.2 on Android. All three were run with `*Annotation*` kept;
+shrinking without it was not tried. For libraries, see "Libraries that contain grammars".

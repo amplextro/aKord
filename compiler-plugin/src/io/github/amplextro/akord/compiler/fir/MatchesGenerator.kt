@@ -21,7 +21,7 @@ import org.jetbrains.kotlin.name.StandardClassIds
  * Generates `fun matches(input: CharSequence): Boolean` on `@Grammar` objects.
  * For grammars that declare `interface Match`, also generates `fun matchEntire(input: CharSequence): Match?`.
  *
- * Only the declaration (signature) is created here. IR fills in the body as `<@Start rule>().matches(input)`.
+ * Only the declaration (signature) is created here. IR fills in the body (see `MatchesBodyGenerator` and `MatchEntireGenerator`).
  * Declaration generation can be called before function bodies are resolved, so this does not look at which function is `@Start`.
  * It only needs "generate if it is a @Grammar object", which the annotation alone decides.
  *

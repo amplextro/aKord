@@ -1,0 +1,610 @@
+FILE fqName:<root> fileName:/inheritedMembers.kt
+  CLASS CLASS name:Base modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Base
+    CONSTRUCTOR visibility:public returnType:<root>.Base [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:Base modality:ABSTRACT visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+    FUN name:dash visibility:public modality:FINAL returnType:io.github.amplextro.akord.Rule
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Base
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun dash (): io.github.amplextro.akord.Rule declared in <root>.Base'
+          CALL 'public final fun lit (c: kotlin.Char): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
+            ARG c: CONST Char type=kotlin.Char value='-'
+    FUN name:letter visibility:public modality:ABSTRACT returnType:io.github.amplextro.akord.Rule
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Base
+  CLASS INTERFACE name:Described modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Described
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+    FUN name:describe visibility:public modality:OPEN returnType:io.github.amplextro.akord.Rule
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Described
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public open fun describe (): io.github.amplextro.akord.Rule declared in <root>.Described'
+          CALL 'public final fun lit (s: kotlin.String): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
+            ARG s: CONST String type=kotlin.String value="x"
+  CLASS INTERFACE name:Shared modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Shared
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+    FUN name:space visibility:public modality:ABSTRACT returnType:io.github.amplextro.akord.Rule
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Shared
+  CLASS OBJECT name:Delegates modality:FINAL visibility:public superTypes:[<root>.Shared]
+    annotations:
+      Grammar(memoize = <null>)
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Delegates
+    FIELD DELEGATE name:$$delegate_0 type:<root>.SharedImpl visibility:private [final]
+      EXPRESSION_BODY
+        GET_OBJECT 'CLASS OBJECT name:SharedImpl modality:FINAL visibility:public superTypes:[<root>.Shared]' type=<root>.SharedImpl
+    CONSTRUCTOR visibility:private returnType:<root>.Delegates [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS OBJECT name:Delegates modality:FINAL visibility:public superTypes:[<root>.Shared]' type=kotlin.Unit
+    FUN DELEGATED_MEMBER name:space visibility:public modality:OPEN returnType:io.github.amplextro.akord.Rule
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Delegates
+      overridden:
+        public abstract fun space (): io.github.amplextro.akord.Rule declared in <root>.Shared
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public open fun space (): io.github.amplextro.akord.Rule declared in <root>.Delegates'
+          CALL 'public open fun space (): io.github.amplextro.akord.Rule declared in <root>.SharedImpl' type=io.github.amplextro.akord.Rule origin=null
+            ARG <this>: GET_FIELD 'FIELD DELEGATE name:$$delegate_0 type:<root>.SharedImpl visibility:private [final] declared in <root>.Delegates' type=<root>.SharedImpl origin=null
+              receiver: GET_VAR '<this>: <root>.Delegates declared in <root>.Delegates.space' type=<root>.Delegates origin=null
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in <root>.Shared
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in <root>.Shared
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in <root>.Shared
+    FUN GENERATED[io.github.amplextro.akord.compiler.fir.MatchesGenerator.Key] name:matches visibility:public modality:FINAL returnType:kotlin.Boolean
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Delegates
+      VALUE_PARAMETER GENERATED[io.github.amplextro.akord.compiler.fir.MatchesGenerator.Key] kind:Regular name:input index:1 type:kotlin.CharSequence
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun matches (input: kotlin.CharSequence): kotlin.Boolean declared in <root>.Delegates'
+          CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+            ARG arg0: CALL 'public final fun start$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.Delegates' type=kotlin.Int origin=null
+              ARG <this>: GET_VAR '<this>: <root>.Delegates declared in <root>.Delegates.matches' type=<root>.Delegates origin=null
+              ARG input: GET_VAR 'input: kotlin.CharSequence declared in <root>.Delegates.matches' type=kotlin.CharSequence origin=null
+              ARG pos: CONST Int type=kotlin.Int value=0
+              ARG state: CONSTRUCTOR_CALL 'public constructor <init> (recording: kotlin.Boolean) declared in io.github.amplextro.akord.MatchState' type=io.github.amplextro.akord.MatchState origin=null
+                ARG recording: CONST Boolean type=kotlin.Boolean value=false
+            ARG arg1: CALL 'public abstract fun <get-length> (): kotlin.Int declared in kotlin.CharSequence' type=kotlin.Int origin=null
+              ARG <this>: GET_VAR 'input: kotlin.CharSequence declared in <root>.Delegates.matches' type=kotlin.CharSequence origin=null
+    FUN GENERATED[io.github.amplextro.akord.compiler.ir.RuleMatcherGenerator.Key] name:start$match visibility:public modality:FINAL returnType:kotlin.Int
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Delegates
+      VALUE_PARAMETER kind:Regular name:input index:1 type:kotlin.CharSequence
+      VALUE_PARAMETER kind:Regular name:pos index:2 type:kotlin.Int
+      VALUE_PARAMETER kind:Regular name:state index:3 type:io.github.amplextro.akord.MatchState
+      annotations:
+        Deprecated(message = "Generated by the aKord compiler plugin for code generated in other modules.", replaceWith = <null>, level = DeprecationLevel.HIDDEN)
+        AkordInternalApi
+      BLOCK_BODY
+        VAR IR_TEMPORARY_VARIABLE name:tmp_0 type:kotlin.Int [val]
+          CALL 'public abstract fun <get-length> (): kotlin.Int declared in kotlin.CharSequence' type=kotlin.Int origin=null
+            ARG <this>: GET_VAR 'input: kotlin.CharSequence declared in <root>.Delegates.start$match' type=kotlin.CharSequence origin=null
+        VAR IR_TEMPORARY_VARIABLE name:tmp_1 type:kotlin.Int [val]
+          WHEN type=kotlin.Int origin=null
+            BRANCH
+              if: WHEN type=kotlin.Boolean origin=null
+                BRANCH
+                  if: CALL 'public final fun lessOrEqual (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
+                    ARG arg0: CALL 'public final fun plus (other: kotlin.Int): kotlin.Int declared in kotlin.Int' type=kotlin.Int origin=null
+                      ARG <this>: GET_VAR 'pos: kotlin.Int declared in <root>.Delegates.start$match' type=kotlin.Int origin=null
+                      ARG other: CONST Int type=kotlin.Int value=1
+                    ARG arg1: GET_VAR 'val tmp_0: kotlin.Int declared in <root>.Delegates.start$match' type=kotlin.Int origin=null
+                  then: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+                    ARG arg0: CALL 'public abstract fun get (index: kotlin.Int): kotlin.Char declared in kotlin.CharSequence' type=kotlin.Char origin=null
+                      ARG <this>: GET_VAR 'input: kotlin.CharSequence declared in <root>.Delegates.start$match' type=kotlin.CharSequence origin=null
+                      ARG index: GET_VAR 'pos: kotlin.Int declared in <root>.Delegates.start$match' type=kotlin.Int origin=null
+                    ARG arg1: CONST Char type=kotlin.Char value='b'
+                BRANCH
+                  if: CONST Boolean type=kotlin.Boolean value=true
+                  then: CONST Boolean type=kotlin.Boolean value=false
+              then: CALL 'public final fun plus (other: kotlin.Int): kotlin.Int declared in kotlin.Int' type=kotlin.Int origin=null
+                ARG <this>: GET_VAR 'pos: kotlin.Int declared in <root>.Delegates.start$match' type=kotlin.Int origin=null
+                ARG other: CONST Int type=kotlin.Int value=1
+            BRANCH
+              if: CONST Boolean type=kotlin.Boolean value=true
+              then: CONST Int type=kotlin.Int value=-1
+        RETURN type=kotlin.Nothing from='public final fun start$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.Delegates'
+          GET_VAR 'val tmp_1: kotlin.Int declared in <root>.Delegates.start$match' type=kotlin.Int origin=null
+    FUN name:start visibility:public modality:FINAL returnType:io.github.amplextro.akord.Rule
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Delegates
+      annotations:
+        Start
+        AkordRuleInfo(nullable = false, alwaysSucceeds = false, leftCalls = "")
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun start (): io.github.amplextro.akord.Rule declared in <root>.Delegates'
+          CALL 'public final fun lit (c: kotlin.Char): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
+            ARG c: CONST Char type=kotlin.Char value='b'
+  CLASS OBJECT name:Extends modality:FINAL visibility:public superTypes:[<root>.Base]
+    annotations:
+      Ruleset(memoize = <null>)
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Extends
+    CONSTRUCTOR visibility:private returnType:<root>.Extends [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in <root>.Base'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS OBJECT name:Extends modality:FINAL visibility:public superTypes:[<root>.Base]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:dash visibility:public modality:FINAL returnType:io.github.amplextro.akord.Rule [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Base
+      overridden:
+        public final fun dash (): io.github.amplextro.akord.Rule declared in <root>.Base
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in <root>.Base
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in <root>.Base
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in <root>.Base
+    FUN GENERATED[io.github.amplextro.akord.compiler.ir.RuleMatcherGenerator.Key] name:letter$match visibility:public modality:FINAL returnType:kotlin.Int
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Extends
+      VALUE_PARAMETER kind:Regular name:input index:1 type:kotlin.CharSequence
+      VALUE_PARAMETER kind:Regular name:pos index:2 type:kotlin.Int
+      VALUE_PARAMETER kind:Regular name:state index:3 type:io.github.amplextro.akord.MatchState
+      annotations:
+        Deprecated(message = "Generated by the aKord compiler plugin for code generated in other modules.", replaceWith = <null>, level = DeprecationLevel.HIDDEN)
+        AkordInternalApi
+      BLOCK_BODY
+        VAR IR_TEMPORARY_VARIABLE name:tmp_2 type:kotlin.Int [val]
+          CALL 'public abstract fun <get-length> (): kotlin.Int declared in kotlin.CharSequence' type=kotlin.Int origin=null
+            ARG <this>: GET_VAR 'input: kotlin.CharSequence declared in <root>.Extends.letter$match' type=kotlin.CharSequence origin=null
+        VAR IR_TEMPORARY_VARIABLE name:tmp_3 type:kotlin.Int [val]
+          WHEN type=kotlin.Int origin=null
+            BRANCH
+              if: WHEN type=kotlin.Boolean origin=null
+                BRANCH
+                  if: CALL 'public final fun lessOrEqual (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
+                    ARG arg0: CALL 'public final fun plus (other: kotlin.Int): kotlin.Int declared in kotlin.Int' type=kotlin.Int origin=null
+                      ARG <this>: GET_VAR 'pos: kotlin.Int declared in <root>.Extends.letter$match' type=kotlin.Int origin=null
+                      ARG other: CONST Int type=kotlin.Int value=1
+                    ARG arg1: GET_VAR 'val tmp_2: kotlin.Int declared in <root>.Extends.letter$match' type=kotlin.Int origin=null
+                  then: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+                    ARG arg0: CALL 'public abstract fun get (index: kotlin.Int): kotlin.Char declared in kotlin.CharSequence' type=kotlin.Char origin=null
+                      ARG <this>: GET_VAR 'input: kotlin.CharSequence declared in <root>.Extends.letter$match' type=kotlin.CharSequence origin=null
+                      ARG index: GET_VAR 'pos: kotlin.Int declared in <root>.Extends.letter$match' type=kotlin.Int origin=null
+                    ARG arg1: CONST Char type=kotlin.Char value='c'
+                BRANCH
+                  if: CONST Boolean type=kotlin.Boolean value=true
+                  then: CONST Boolean type=kotlin.Boolean value=false
+              then: CALL 'public final fun plus (other: kotlin.Int): kotlin.Int declared in kotlin.Int' type=kotlin.Int origin=null
+                ARG <this>: GET_VAR 'pos: kotlin.Int declared in <root>.Extends.letter$match' type=kotlin.Int origin=null
+                ARG other: CONST Int type=kotlin.Int value=1
+            BRANCH
+              if: CONST Boolean type=kotlin.Boolean value=true
+              then: CONST Int type=kotlin.Int value=-1
+        RETURN type=kotlin.Nothing from='public final fun letter$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.Extends'
+          GET_VAR 'val tmp_3: kotlin.Int declared in <root>.Extends.letter$match' type=kotlin.Int origin=null
+    FUN name:byName visibility:public modality:FINAL returnType:io.github.amplextro.akord.Rule?
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Extends
+      VALUE_PARAMETER kind:Regular name:name index:1 type:kotlin.String
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun byName (name: kotlin.String): io.github.amplextro.akord.Rule? declared in <root>.Extends'
+          WHEN type=io.github.amplextro.akord.Rule? origin=IF
+            BRANCH
+              if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+                ARG arg0: GET_VAR 'name: kotlin.String declared in <root>.Extends.byName' type=kotlin.String origin=null
+                ARG arg1: CONST String type=kotlin.String value="letter"
+              then: CALL 'public open fun letter (): io.github.amplextro.akord.Rule declared in <root>.Extends' type=io.github.amplextro.akord.Rule origin=null
+                ARG <this>: GET_VAR '<this>: <root>.Extends declared in <root>.Extends.byName' type=<root>.Extends origin=IMPLICIT_ARGUMENT
+            BRANCH
+              if: CONST Boolean type=kotlin.Boolean value=true
+              then: CONST Null type=kotlin.Nothing? value=null
+    FUN name:letter visibility:public modality:OPEN returnType:io.github.amplextro.akord.Rule
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Extends
+      annotations:
+        AkordRuleInfo(nullable = false, alwaysSucceeds = false, leftCalls = "")
+      overridden:
+        public abstract fun letter (): io.github.amplextro.akord.Rule declared in <root>.Base
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public open fun letter (): io.github.amplextro.akord.Rule declared in <root>.Extends'
+          CALL 'public final fun lit (c: kotlin.Char): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
+            ARG c: CONST Char type=kotlin.Char value='c'
+  CLASS OBJECT name:Inherits modality:FINAL visibility:public superTypes:[<root>.Described]
+    annotations:
+      Grammar(memoize = <null>)
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Inherits
+    CONSTRUCTOR visibility:private returnType:<root>.Inherits [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS OBJECT name:Inherits modality:FINAL visibility:public superTypes:[<root>.Described]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:describe visibility:public modality:OPEN returnType:io.github.amplextro.akord.Rule [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Described
+      overridden:
+        public open fun describe (): io.github.amplextro.akord.Rule declared in <root>.Described
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in <root>.Described
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in <root>.Described
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in <root>.Described
+    FUN GENERATED[io.github.amplextro.akord.compiler.fir.MatchesGenerator.Key] name:matches visibility:public modality:FINAL returnType:kotlin.Boolean
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Inherits
+      VALUE_PARAMETER GENERATED[io.github.amplextro.akord.compiler.fir.MatchesGenerator.Key] kind:Regular name:input index:1 type:kotlin.CharSequence
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun matches (input: kotlin.CharSequence): kotlin.Boolean declared in <root>.Inherits'
+          CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+            ARG arg0: CALL 'public final fun start$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.Inherits' type=kotlin.Int origin=null
+              ARG <this>: GET_VAR '<this>: <root>.Inherits declared in <root>.Inherits.matches' type=<root>.Inherits origin=null
+              ARG input: GET_VAR 'input: kotlin.CharSequence declared in <root>.Inherits.matches' type=kotlin.CharSequence origin=null
+              ARG pos: CONST Int type=kotlin.Int value=0
+              ARG state: CONSTRUCTOR_CALL 'public constructor <init> (recording: kotlin.Boolean) declared in io.github.amplextro.akord.MatchState' type=io.github.amplextro.akord.MatchState origin=null
+                ARG recording: CONST Boolean type=kotlin.Boolean value=false
+            ARG arg1: CALL 'public abstract fun <get-length> (): kotlin.Int declared in kotlin.CharSequence' type=kotlin.Int origin=null
+              ARG <this>: GET_VAR 'input: kotlin.CharSequence declared in <root>.Inherits.matches' type=kotlin.CharSequence origin=null
+    FUN GENERATED[io.github.amplextro.akord.compiler.ir.RuleMatcherGenerator.Key] name:start$match visibility:public modality:FINAL returnType:kotlin.Int
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Inherits
+      VALUE_PARAMETER kind:Regular name:input index:1 type:kotlin.CharSequence
+      VALUE_PARAMETER kind:Regular name:pos index:2 type:kotlin.Int
+      VALUE_PARAMETER kind:Regular name:state index:3 type:io.github.amplextro.akord.MatchState
+      annotations:
+        Deprecated(message = "Generated by the aKord compiler plugin for code generated in other modules.", replaceWith = <null>, level = DeprecationLevel.HIDDEN)
+        AkordInternalApi
+      BLOCK_BODY
+        VAR IR_TEMPORARY_VARIABLE name:tmp_4 type:kotlin.Int [val]
+          CALL 'public abstract fun <get-length> (): kotlin.Int declared in kotlin.CharSequence' type=kotlin.Int origin=null
+            ARG <this>: GET_VAR 'input: kotlin.CharSequence declared in <root>.Inherits.start$match' type=kotlin.CharSequence origin=null
+        VAR IR_TEMPORARY_VARIABLE name:tmp_5 type:kotlin.Int [val]
+          WHEN type=kotlin.Int origin=null
+            BRANCH
+              if: WHEN type=kotlin.Boolean origin=null
+                BRANCH
+                  if: CALL 'public final fun lessOrEqual (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
+                    ARG arg0: CALL 'public final fun plus (other: kotlin.Int): kotlin.Int declared in kotlin.Int' type=kotlin.Int origin=null
+                      ARG <this>: GET_VAR 'pos: kotlin.Int declared in <root>.Inherits.start$match' type=kotlin.Int origin=null
+                      ARG other: CONST Int type=kotlin.Int value=1
+                    ARG arg1: GET_VAR 'val tmp_4: kotlin.Int declared in <root>.Inherits.start$match' type=kotlin.Int origin=null
+                  then: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+                    ARG arg0: CALL 'public abstract fun get (index: kotlin.Int): kotlin.Char declared in kotlin.CharSequence' type=kotlin.Char origin=null
+                      ARG <this>: GET_VAR 'input: kotlin.CharSequence declared in <root>.Inherits.start$match' type=kotlin.CharSequence origin=null
+                      ARG index: GET_VAR 'pos: kotlin.Int declared in <root>.Inherits.start$match' type=kotlin.Int origin=null
+                    ARG arg1: CONST Char type=kotlin.Char value='a'
+                BRANCH
+                  if: CONST Boolean type=kotlin.Boolean value=true
+                  then: CONST Boolean type=kotlin.Boolean value=false
+              then: CALL 'public final fun plus (other: kotlin.Int): kotlin.Int declared in kotlin.Int' type=kotlin.Int origin=null
+                ARG <this>: GET_VAR 'pos: kotlin.Int declared in <root>.Inherits.start$match' type=kotlin.Int origin=null
+                ARG other: CONST Int type=kotlin.Int value=1
+            BRANCH
+              if: CONST Boolean type=kotlin.Boolean value=true
+              then: CONST Int type=kotlin.Int value=-1
+        RETURN type=kotlin.Nothing from='public final fun start$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.Inherits'
+          GET_VAR 'val tmp_5: kotlin.Int declared in <root>.Inherits.start$match' type=kotlin.Int origin=null
+    FUN name:start visibility:public modality:FINAL returnType:io.github.amplextro.akord.Rule
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Inherits
+      annotations:
+        Start
+        AkordRuleInfo(nullable = false, alwaysSucceeds = false, leftCalls = "")
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun start (): io.github.amplextro.akord.Rule declared in <root>.Inherits'
+          CALL 'public final fun lit (c: kotlin.Char): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
+            ARG c: CONST Char type=kotlin.Char value='a'
+  CLASS OBJECT name:SharedImpl modality:FINAL visibility:public superTypes:[<root>.Shared]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.SharedImpl
+    CONSTRUCTOR visibility:private returnType:<root>.SharedImpl [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS OBJECT name:SharedImpl modality:FINAL visibility:public superTypes:[<root>.Shared]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in <root>.Shared
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in <root>.Shared
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in <root>.Shared
+    FUN name:space visibility:public modality:OPEN returnType:io.github.amplextro.akord.Rule
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.SharedImpl
+      overridden:
+        public abstract fun space (): io.github.amplextro.akord.Rule declared in <root>.Shared
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public open fun space (): io.github.amplextro.akord.Rule declared in <root>.SharedImpl'
+          CALL 'public final fun lit (c: kotlin.Char): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
+            ARG c: CONST Char type=kotlin.Char value=' '
+  CLASS OBJECT name:UsesOverride modality:FINAL visibility:public superTypes:[kotlin.Any]
+    annotations:
+      Grammar(memoize = <null>)
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.UsesOverride
+    CONSTRUCTOR visibility:private returnType:<root>.UsesOverride [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS OBJECT name:UsesOverride modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+    FUN GENERATED[io.github.amplextro.akord.compiler.fir.MatchesGenerator.Key] name:matches visibility:public modality:FINAL returnType:kotlin.Boolean
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.UsesOverride
+      VALUE_PARAMETER GENERATED[io.github.amplextro.akord.compiler.fir.MatchesGenerator.Key] kind:Regular name:input index:1 type:kotlin.CharSequence
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun matches (input: kotlin.CharSequence): kotlin.Boolean declared in <root>.UsesOverride'
+          CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+            ARG arg0: CALL 'public final fun start$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.UsesOverride' type=kotlin.Int origin=null
+              ARG <this>: GET_VAR '<this>: <root>.UsesOverride declared in <root>.UsesOverride.matches' type=<root>.UsesOverride origin=null
+              ARG input: GET_VAR 'input: kotlin.CharSequence declared in <root>.UsesOverride.matches' type=kotlin.CharSequence origin=null
+              ARG pos: CONST Int type=kotlin.Int value=0
+              ARG state: CONSTRUCTOR_CALL 'public constructor <init> (recording: kotlin.Boolean) declared in io.github.amplextro.akord.MatchState' type=io.github.amplextro.akord.MatchState origin=null
+                ARG recording: CONST Boolean type=kotlin.Boolean value=false
+            ARG arg1: CALL 'public abstract fun <get-length> (): kotlin.Int declared in kotlin.CharSequence' type=kotlin.Int origin=null
+              ARG <this>: GET_VAR 'input: kotlin.CharSequence declared in <root>.UsesOverride.matches' type=kotlin.CharSequence origin=null
+    FUN GENERATED[io.github.amplextro.akord.compiler.ir.RuleMatcherGenerator.Key] name:start$match visibility:public modality:FINAL returnType:kotlin.Int
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.UsesOverride
+      VALUE_PARAMETER kind:Regular name:input index:1 type:kotlin.CharSequence
+      VALUE_PARAMETER kind:Regular name:pos index:2 type:kotlin.Int
+      VALUE_PARAMETER kind:Regular name:state index:3 type:io.github.amplextro.akord.MatchState
+      annotations:
+        Deprecated(message = "Generated by the aKord compiler plugin for code generated in other modules.", replaceWith = <null>, level = DeprecationLevel.HIDDEN)
+        AkordInternalApi
+      BLOCK_BODY
+        VAR IR_TEMPORARY_VARIABLE name:tmp_6 type:kotlin.Int [val]
+          CALL 'public abstract fun <get-length> (): kotlin.Int declared in kotlin.CharSequence' type=kotlin.Int origin=null
+            ARG <this>: GET_VAR 'input: kotlin.CharSequence declared in <root>.UsesOverride.start$match' type=kotlin.CharSequence origin=null
+        VAR IR_TEMPORARY_VARIABLE name:tmp_7 type:kotlin.Int [val]
+          BLOCK type=kotlin.Int origin=null
+            VAR IR_TEMPORARY_VARIABLE name:tmp_8 type:kotlin.Int [val]
+              CALL 'public final fun letter$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.Extends' type=kotlin.Int origin=null
+                ARG <this>: GET_OBJECT 'CLASS OBJECT name:Extends modality:FINAL visibility:public superTypes:[<root>.Base]' type=<root>.Extends
+                ARG input: GET_VAR 'input: kotlin.CharSequence declared in <root>.UsesOverride.start$match' type=kotlin.CharSequence origin=null
+                ARG pos: GET_VAR 'pos: kotlin.Int declared in <root>.UsesOverride.start$match' type=kotlin.Int origin=null
+                ARG state: GET_VAR 'state: io.github.amplextro.akord.MatchState declared in <root>.UsesOverride.start$match' type=io.github.amplextro.akord.MatchState origin=null
+            WHEN type=kotlin.Int origin=null
+              BRANCH
+                if: CALL 'public final fun less (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
+                  ARG arg0: GET_VAR 'val tmp_8: kotlin.Int declared in <root>.UsesOverride.start$match' type=kotlin.Int origin=null
+                  ARG arg1: CONST Int type=kotlin.Int value=0
+                then: CONST Int type=kotlin.Int value=-1
+              BRANCH
+                if: CONST Boolean type=kotlin.Boolean value=true
+                then: WHEN type=kotlin.Int origin=null
+                  BRANCH
+                    if: WHEN type=kotlin.Boolean origin=null
+                      BRANCH
+                        if: CALL 'public final fun lessOrEqual (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=null
+                          ARG arg0: CALL 'public final fun plus (other: kotlin.Int): kotlin.Int declared in kotlin.Int' type=kotlin.Int origin=null
+                            ARG <this>: GET_VAR 'val tmp_8: kotlin.Int declared in <root>.UsesOverride.start$match' type=kotlin.Int origin=null
+                            ARG other: CONST Int type=kotlin.Int value=1
+                          ARG arg1: GET_VAR 'val tmp_6: kotlin.Int declared in <root>.UsesOverride.start$match' type=kotlin.Int origin=null
+                        then: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+                          ARG arg0: CALL 'public abstract fun get (index: kotlin.Int): kotlin.Char declared in kotlin.CharSequence' type=kotlin.Char origin=null
+                            ARG <this>: GET_VAR 'input: kotlin.CharSequence declared in <root>.UsesOverride.start$match' type=kotlin.CharSequence origin=null
+                            ARG index: GET_VAR 'val tmp_8: kotlin.Int declared in <root>.UsesOverride.start$match' type=kotlin.Int origin=null
+                          ARG arg1: CONST Char type=kotlin.Char value='!'
+                      BRANCH
+                        if: CONST Boolean type=kotlin.Boolean value=true
+                        then: CONST Boolean type=kotlin.Boolean value=false
+                    then: CALL 'public final fun plus (other: kotlin.Int): kotlin.Int declared in kotlin.Int' type=kotlin.Int origin=null
+                      ARG <this>: GET_VAR 'val tmp_8: kotlin.Int declared in <root>.UsesOverride.start$match' type=kotlin.Int origin=null
+                      ARG other: CONST Int type=kotlin.Int value=1
+                  BRANCH
+                    if: CONST Boolean type=kotlin.Boolean value=true
+                    then: CONST Int type=kotlin.Int value=-1
+        RETURN type=kotlin.Nothing from='public final fun start$match (input: kotlin.CharSequence, pos: kotlin.Int, state: io.github.amplextro.akord.MatchState): kotlin.Int declared in <root>.UsesOverride'
+          GET_VAR 'val tmp_7: kotlin.Int declared in <root>.UsesOverride.start$match' type=kotlin.Int origin=null
+    FUN name:start visibility:public modality:FINAL returnType:io.github.amplextro.akord.Rule
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.UsesOverride
+      annotations:
+        Start
+        AkordRuleInfo(nullable = false, alwaysSucceeds = false, leftCalls = "Extends`letter")
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun start (): io.github.amplextro.akord.Rule declared in <root>.UsesOverride'
+          CALL 'public final fun plus (<this>: io.github.amplextro.akord.Rule, other: io.github.amplextro.akord.Rule): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=PLUS
+            ARG <this>: CALL 'public final fun ruleRef (name: kotlin.String, body: kotlin.Function0<io.github.amplextro.akord.Rule>): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
+              ARG name: CONST String type=kotlin.String value="Extends.letter"
+              ARG body: FUN_EXPR type=kotlin.Function0<io.github.amplextro.akord.Rule> origin=LAMBDA
+                FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:io.github.amplextro.akord.Rule
+                  BLOCK_BODY
+                    RETURN type=kotlin.Nothing from='local final fun <anonymous> (): io.github.amplextro.akord.Rule declared in <root>.UsesOverride.start'
+                      CALL 'public open fun letter (): io.github.amplextro.akord.Rule declared in <root>.Extends' type=io.github.amplextro.akord.Rule origin=null
+                        ARG <this>: GET_OBJECT 'CLASS OBJECT name:Extends modality:FINAL visibility:public superTypes:[<root>.Base]' type=<root>.Extends
+            ARG other: CALL 'public final fun lit (c: kotlin.Char): io.github.amplextro.akord.Rule declared in io.github.amplextro.akord' type=io.github.amplextro.akord.Rule origin=null
+              ARG c: CONST Char type=kotlin.Char value='!'
+  FUN name:box visibility:public modality:FINAL returnType:kotlin.String
+    BLOCK_BODY
+      VAR name:problems type:kotlin.collections.List<kotlin.String> [val]
+        CALL 'public final fun listOfNotNull <T> (vararg elements: T of kotlin.collections.listOfNotNull?): kotlin.collections.List<T of kotlin.collections.listOfNotNull> declared in kotlin.collections' type=kotlin.collections.List<kotlin.String> origin=null
+          TYPE_ARG T: kotlin.String
+          ARG elements: VARARG type=kotlin.Array<out kotlin.String?> varargElementType=kotlin.String?
+            CALL 'public final fun takeUnless <T> (<this>: T of kotlin.takeUnless, predicate: kotlin.Function1<T of kotlin.takeUnless, kotlin.Boolean>): T of kotlin.takeUnless? declared in kotlin' type=kotlin.String? origin=null
+              TYPE_ARG T: kotlin.String
+              ARG <this>: CONST String type=kotlin.String value="Inherits"
+              ARG predicate: FUN_EXPR type=kotlin.Function1<kotlin.String, kotlin.Boolean> origin=LAMBDA
+                FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Boolean
+                  VALUE_PARAMETER kind:Regular name:it index:0 type:kotlin.String
+                  BLOCK_BODY
+                    RETURN type=kotlin.Nothing from='local final fun <anonymous> (it: kotlin.String): kotlin.Boolean declared in <root>.box'
+                      WHEN type=kotlin.Boolean origin=ANDAND
+                        BRANCH
+                          if: CALL 'public final fun matches (input: kotlin.CharSequence): kotlin.Boolean declared in <root>.Inherits' type=kotlin.Boolean origin=null
+                            ARG <this>: GET_OBJECT 'CLASS OBJECT name:Inherits modality:FINAL visibility:public superTypes:[<root>.Described]' type=<root>.Inherits
+                            ARG input: CONST String type=kotlin.String value="a"
+                          then: CALL 'public final fun not (): kotlin.Boolean declared in kotlin.Boolean' type=kotlin.Boolean origin=null
+                            ARG <this>: CALL 'public final fun matches (input: kotlin.CharSequence): kotlin.Boolean declared in <root>.Inherits' type=kotlin.Boolean origin=null
+                              ARG <this>: GET_OBJECT 'CLASS OBJECT name:Inherits modality:FINAL visibility:public superTypes:[<root>.Described]' type=<root>.Inherits
+                              ARG input: CONST String type=kotlin.String value="x"
+                        BRANCH
+                          if: CONST Boolean type=kotlin.Boolean value=true
+                          then: CONST Boolean type=kotlin.Boolean value=false
+            CALL 'public final fun takeUnless <T> (<this>: T of kotlin.takeUnless, predicate: kotlin.Function1<T of kotlin.takeUnless, kotlin.Boolean>): T of kotlin.takeUnless? declared in kotlin' type=kotlin.String? origin=null
+              TYPE_ARG T: kotlin.String
+              ARG <this>: CONST String type=kotlin.String value="inherited member"
+              ARG predicate: FUN_EXPR type=kotlin.Function1<kotlin.String, kotlin.Boolean> origin=LAMBDA
+                FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Boolean
+                  VALUE_PARAMETER kind:Regular name:it index:0 type:kotlin.String
+                  BLOCK_BODY
+                    RETURN type=kotlin.Nothing from='local final fun <anonymous> (it: kotlin.String): kotlin.Boolean declared in <root>.box'
+                      CALL 'public final fun matches (<this>: io.github.amplextro.akord.Rule, input: kotlin.CharSequence): kotlin.Boolean declared in io.github.amplextro.akord' type=kotlin.Boolean origin=null
+                        ARG <this>: CALL 'public open fun describe (): io.github.amplextro.akord.Rule declared in <root>.Inherits' type=io.github.amplextro.akord.Rule origin=null
+                          ARG <this>: GET_OBJECT 'CLASS OBJECT name:Inherits modality:FINAL visibility:public superTypes:[<root>.Described]' type=<root>.Inherits
+                        ARG input: CONST String type=kotlin.String value="x"
+            CALL 'public final fun takeUnless <T> (<this>: T of kotlin.takeUnless, predicate: kotlin.Function1<T of kotlin.takeUnless, kotlin.Boolean>): T of kotlin.takeUnless? declared in kotlin' type=kotlin.String? origin=null
+              TYPE_ARG T: kotlin.String
+              ARG <this>: CONST String type=kotlin.String value="Delegates"
+              ARG predicate: FUN_EXPR type=kotlin.Function1<kotlin.String, kotlin.Boolean> origin=LAMBDA
+                FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Boolean
+                  VALUE_PARAMETER kind:Regular name:it index:0 type:kotlin.String
+                  BLOCK_BODY
+                    RETURN type=kotlin.Nothing from='local final fun <anonymous> (it: kotlin.String): kotlin.Boolean declared in <root>.box'
+                      CALL 'public final fun matches (input: kotlin.CharSequence): kotlin.Boolean declared in <root>.Delegates' type=kotlin.Boolean origin=null
+                        ARG <this>: GET_OBJECT 'CLASS OBJECT name:Delegates modality:FINAL visibility:public superTypes:[<root>.Shared]' type=<root>.Delegates
+                        ARG input: CONST String type=kotlin.String value="b"
+            CALL 'public final fun takeUnless <T> (<this>: T of kotlin.takeUnless, predicate: kotlin.Function1<T of kotlin.takeUnless, kotlin.Boolean>): T of kotlin.takeUnless? declared in kotlin' type=kotlin.String? origin=null
+              TYPE_ARG T: kotlin.String
+              ARG <this>: CONST String type=kotlin.String value="delegated member"
+              ARG predicate: FUN_EXPR type=kotlin.Function1<kotlin.String, kotlin.Boolean> origin=LAMBDA
+                FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Boolean
+                  VALUE_PARAMETER kind:Regular name:it index:0 type:kotlin.String
+                  BLOCK_BODY
+                    RETURN type=kotlin.Nothing from='local final fun <anonymous> (it: kotlin.String): kotlin.Boolean declared in <root>.box'
+                      CALL 'public final fun matches (<this>: io.github.amplextro.akord.Rule, input: kotlin.CharSequence): kotlin.Boolean declared in io.github.amplextro.akord' type=kotlin.Boolean origin=null
+                        ARG <this>: CALL 'public open fun space (): io.github.amplextro.akord.Rule declared in <root>.Delegates' type=io.github.amplextro.akord.Rule origin=null
+                          ARG <this>: GET_OBJECT 'CLASS OBJECT name:Delegates modality:FINAL visibility:public superTypes:[<root>.Shared]' type=<root>.Delegates
+                        ARG input: CONST String type=kotlin.String value=" "
+            CALL 'public final fun takeUnless <T> (<this>: T of kotlin.takeUnless, predicate: kotlin.Function1<T of kotlin.takeUnless, kotlin.Boolean>): T of kotlin.takeUnless? declared in kotlin' type=kotlin.String? origin=null
+              TYPE_ARG T: kotlin.String
+              ARG <this>: CONST String type=kotlin.String value="member of the base class"
+              ARG predicate: FUN_EXPR type=kotlin.Function1<kotlin.String, kotlin.Boolean> origin=LAMBDA
+                FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Boolean
+                  VALUE_PARAMETER kind:Regular name:it index:0 type:kotlin.String
+                  BLOCK_BODY
+                    RETURN type=kotlin.Nothing from='local final fun <anonymous> (it: kotlin.String): kotlin.Boolean declared in <root>.box'
+                      CALL 'public final fun matches (<this>: io.github.amplextro.akord.Rule, input: kotlin.CharSequence): kotlin.Boolean declared in io.github.amplextro.akord' type=kotlin.Boolean origin=null
+                        ARG <this>: CALL 'public final fun dash (): io.github.amplextro.akord.Rule declared in <root>.Extends' type=io.github.amplextro.akord.Rule origin=null
+                          ARG <this>: GET_OBJECT 'CLASS OBJECT name:Extends modality:FINAL visibility:public superTypes:[<root>.Base]' type=<root>.Extends
+                        ARG input: CONST String type=kotlin.String value="-"
+            CALL 'public final fun takeUnless <T> (<this>: T of kotlin.takeUnless, predicate: kotlin.Function1<T of kotlin.takeUnless, kotlin.Boolean>): T of kotlin.takeUnless? declared in kotlin' type=kotlin.String? origin=null
+              TYPE_ARG T: kotlin.String
+              ARG <this>: CONST String type=kotlin.String value="override"
+              ARG predicate: FUN_EXPR type=kotlin.Function1<kotlin.String, kotlin.Boolean> origin=LAMBDA
+                FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Boolean
+                  VALUE_PARAMETER kind:Regular name:it index:0 type:kotlin.String
+                  BLOCK_BODY
+                    RETURN type=kotlin.Nothing from='local final fun <anonymous> (it: kotlin.String): kotlin.Boolean declared in <root>.box'
+                      WHEN type=kotlin.Boolean origin=ANDAND
+                        BRANCH
+                          if: CALL 'public final fun matches (input: kotlin.CharSequence): kotlin.Boolean declared in <root>.UsesOverride' type=kotlin.Boolean origin=null
+                            ARG <this>: GET_OBJECT 'CLASS OBJECT name:UsesOverride modality:FINAL visibility:public superTypes:[kotlin.Any]' type=<root>.UsesOverride
+                            ARG input: CONST String type=kotlin.String value="c!"
+                          then: CALL 'public final fun not (): kotlin.Boolean declared in kotlin.Boolean' type=kotlin.Boolean origin=null
+                            ARG <this>: CALL 'public final fun matches (input: kotlin.CharSequence): kotlin.Boolean declared in <root>.UsesOverride' type=kotlin.Boolean origin=null
+                              ARG <this>: GET_OBJECT 'CLASS OBJECT name:UsesOverride modality:FINAL visibility:public superTypes:[kotlin.Any]' type=<root>.UsesOverride
+                              ARG input: CONST String type=kotlin.String value="c"
+                        BRANCH
+                          if: CONST Boolean type=kotlin.Boolean value=true
+                          then: CONST Boolean type=kotlin.Boolean value=false
+            CALL 'public final fun takeUnless <T> (<this>: T of kotlin.takeUnless, predicate: kotlin.Function1<T of kotlin.takeUnless, kotlin.Boolean>): T of kotlin.takeUnless? declared in kotlin' type=kotlin.String? origin=null
+              TYPE_ARG T: kotlin.String
+              ARG <this>: CONST String type=kotlin.String value="Rule?"
+              ARG predicate: FUN_EXPR type=kotlin.Function1<kotlin.String, kotlin.Boolean> origin=LAMBDA
+                FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Boolean
+                  VALUE_PARAMETER kind:Regular name:it index:0 type:kotlin.String
+                  BLOCK_BODY
+                    RETURN type=kotlin.Nothing from='local final fun <anonymous> (it: kotlin.String): kotlin.Boolean declared in <root>.box'
+                      WHEN type=kotlin.Boolean origin=ANDAND
+                        BRANCH
+                          if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+                            ARG arg0: BLOCK type=kotlin.Boolean? origin=SAFE_CALL
+                              VAR IR_TEMPORARY_VARIABLE name:tmp_9 type:io.github.amplextro.akord.Rule? [val]
+                                CALL 'public final fun byName (name: kotlin.String): io.github.amplextro.akord.Rule? declared in <root>.Extends' type=io.github.amplextro.akord.Rule? origin=null
+                                  ARG <this>: GET_OBJECT 'CLASS OBJECT name:Extends modality:FINAL visibility:public superTypes:[<root>.Base]' type=<root>.Extends
+                                  ARG name: CONST String type=kotlin.String value="letter"
+                              WHEN type=kotlin.Boolean? origin=null
+                                BRANCH
+                                  if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+                                    ARG arg0: GET_VAR 'val tmp_9: io.github.amplextro.akord.Rule? declared in <root>.box.<anonymous>' type=io.github.amplextro.akord.Rule? origin=null
+                                    ARG arg1: CONST Null type=kotlin.Nothing? value=null
+                                  then: CONST Null type=kotlin.Nothing? value=null
+                                BRANCH
+                                  if: CONST Boolean type=kotlin.Boolean value=true
+                                  then: CALL 'public final fun matches (<this>: io.github.amplextro.akord.Rule, input: kotlin.CharSequence): kotlin.Boolean declared in io.github.amplextro.akord' type=kotlin.Boolean origin=null
+                                    ARG <this>: TYPE_OP type=io.github.amplextro.akord.Rule origin=IMPLICIT_CAST typeOperand=io.github.amplextro.akord.Rule
+                                      GET_VAR 'val tmp_9: io.github.amplextro.akord.Rule? declared in <root>.box.<anonymous>' type=io.github.amplextro.akord.Rule? origin=null
+                                    ARG input: CONST String type=kotlin.String value="c"
+                            ARG arg1: CONST Boolean type=kotlin.Boolean value=true
+                          then: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+                            ARG arg0: CALL 'public final fun byName (name: kotlin.String): io.github.amplextro.akord.Rule? declared in <root>.Extends' type=io.github.amplextro.akord.Rule? origin=null
+                              ARG <this>: GET_OBJECT 'CLASS OBJECT name:Extends modality:FINAL visibility:public superTypes:[<root>.Base]' type=<root>.Extends
+                              ARG name: CONST String type=kotlin.String value="other"
+                            ARG arg1: CONST Null type=kotlin.Nothing? value=null
+                        BRANCH
+                          if: CONST Boolean type=kotlin.Boolean value=true
+                          then: CONST Boolean type=kotlin.Boolean value=false
+      RETURN type=kotlin.Nothing from='public final fun box (): kotlin.String declared in <root>'
+        CALL 'public final fun ifEmpty <C, R> (<this>: C of kotlin.text.ifEmpty, defaultValue: kotlin.Function0<R of kotlin.text.ifEmpty>): R of kotlin.text.ifEmpty declared in kotlin.text' type=kotlin.String origin=null
+          TYPE_ARG C: kotlin.String
+          TYPE_ARG R: kotlin.String
+          ARG <this>: CALL 'public final fun joinToString <T> (<this>: kotlin.collections.Iterable<T of kotlin.collections.joinToString>, separator: kotlin.CharSequence, prefix: kotlin.CharSequence, postfix: kotlin.CharSequence, limit: kotlin.Int, truncated: kotlin.CharSequence, transform: kotlin.Function1<T of kotlin.collections.joinToString, kotlin.CharSequence>?): kotlin.String declared in kotlin.collections' type=kotlin.String origin=null
+            TYPE_ARG T: kotlin.String
+            ARG <this>: GET_VAR 'val problems: kotlin.collections.List<kotlin.String> declared in <root>.box' type=kotlin.collections.List<kotlin.String> origin=null
+            ARG separator: CONST String type=kotlin.String value="\n"
+          ARG defaultValue: FUN_EXPR type=kotlin.Function0<kotlin.String> origin=LAMBDA
+            FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.String
+              BLOCK_BODY
+                RETURN type=kotlin.Nothing from='local final fun <anonymous> (): kotlin.String declared in <root>.box'
+                  CONST String type=kotlin.String value="OK"

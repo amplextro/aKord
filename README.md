@@ -78,11 +78,13 @@ compiler plugin is built for each Kotlin version, and the Gradle plugin picks th
 does not support yet, the Gradle plugin stops the build with an error. To try it anyway (such as a new patch release) at your own
 risk, set `akord.kotlinVersionCheck=false` in `gradle.properties`; the compiler plugin for the nearest older version is used.
 
-For JVM compilations with a language version below 2.4, the Gradle plugin adds the compiler flag `-Xannotations-in-metadata`
+For JVM and Android compilations with a language version below 2.4, the Gradle plugin adds the compiler flag `-Xannotations-in-metadata`
 (experimental there; the default from language version 2.4). It writes the annotations of the whole compilation into the Kotlin
 metadata too, and incremental builds need that to notice when a rule changes in a way that matters to the rules calling it
 (see [Troubleshooting](#diagnostics-differ-between-an-incremental-build-and-a-clean-build)).
 To leave the flag out, set `akord.annotationsInMetadata=false` in `gradle.properties`.
+From Kotlin 2.3.0 the Gradle plugin also passes `-Xcompiler-plugin-order`, so that aKord runs before the Compose compiler plugin
+when a project applies both.
 
 It works with Kotlin/JVM and Kotlin Multiplatform, on any Gradle and JDK your Kotlin version supports (Gradle 7.6.3 and later);
 the JVM runtime needs Java 8 or later. The runtime is published for JVM, JS, Wasm (`wasmJs`, `wasmWasi`),
@@ -109,7 +111,8 @@ import io.github.amplextro.akord.*
 ### Rules
 
 Every function that returns `Rule` inside a `@Grammar` or `@Ruleset` object is a rule.
-There is no per-rule annotation. Functions that do not return `Rule` are ordinary functions.
+There is no per-rule annotation. Functions that do not return `Rule` (`Rule?` included) are ordinary functions.
+So are the members an object inherits or delegates: only functions written in the object itself are rules.
 
 Rules call each other like any other functions, including recursively:
 
@@ -223,6 +226,32 @@ HttpsUrl.matchEntire(s)?.uri?.authority
 The rule's body must be just the call to the other grammar's `@Start` rule. A nested `Match` only sees what
 was matched inside that rule, so each element of a `List<Param.Match>` has its own values.
 
+In turn, what matches inside a nested `Match` belongs to that `Match` alone: the enclosing `Match` does not
+list it. So a grammar can nest its own `Match` and read a tree one level at a time:
+
+```kotlin
+@Grammar
+object Tree {
+    @Start
+    fun node(): Rule = label() + opt(lit('(') + child() + many(lit(',') + child()) + lit(')'))
+    fun label(): Rule = some(charIn('a'..'z'))
+    fun child(): Rule = node()
+
+    interface Match {
+        val label: String             // this node's own label
+        val child: List<Tree.Match>   // its direct children only
+    }
+}
+
+Tree.matchEntire("a(b(c,d),e)")?.child?.map { it.label }  // [b, e]
+```
+
+The property types are counted within one level too: `label` matches exactly once in each node, so it is a
+`String`. Only a rule captured as a `Match` hides what is inside it. A rule that recurses by a plain call, or one
+captured as `String`, lists the matches of every level together (an enclosing match comes before the ones
+inside it). If the nested grammar calls back into this grammar by a plain call, those matches are inside the
+nested `Match` as well: to reach them, the other grammar has to nest this grammar's `Match` in the same way.
+
 ### Memoization
 
 When an alternative uses a rule and then fails, the next alternative may try the same rule again at the same
@@ -274,6 +303,7 @@ from annotations or looked up by name at run time.
 | `UNREACHABLE_ALTERNATIVE` (warning) | An alternative can never be chosen because an earlier one always succeeds first, as in `lit("a") or lit("ab")`, `opt(x) or y`, or `charIn('a'..'z') or lit('x')`. Only cases that are certain are reported |
 | `INACCESSIBLE_RULE` | A rule of a `@Grammar` other than its `@Start` rule is called or referenced (`Grammar::rule`) from outside the grammar |
 | `MISSING_START_RULE` / `MULTIPLE_START_RULES` / `START_IN_RULESET` | The number of entry points is wrong |
+| `START_OUTSIDE_GRAMMAR` | `@Start` is on a function outside a `@Grammar` / `@Ruleset` object, such as in an object whose `@Grammar` is missing (in a `@Ruleset` it is `START_IN_RULESET`) |
 | `NOT_AN_OBJECT` / `GRAMMAR_AND_RULESET` | The annotations are on the wrong kind of declaration |
 | `UNSUPPORTED_GRAMMAR_EXPRESSION` | A rule body contains something other than the DSL and calls to rules |
 | `INVALID_RULE_DECLARATION` | A rule takes parameters, is a `suspend` function, its body is not a single expression, or a `@Start` function does not return `Rule` |
@@ -282,7 +312,7 @@ from annotations or looked up by name at run time.
 | `CAPTURE_TYPE_TOO_NARROW` / `CAPTURE_TYPE_TOO_WIDE` (warning) | The type of a `Match` property does not fit how many times the rule matches |
 | `UNKNOWN_CAPTURE` / `INVALID_CAPTURE_TYPE` | A `Match` property is not named after a rule of the grammar, or its type is not `String`, `String?`, `List<String>`, or the same with another grammar's `Match` |
 | `INVALID_NESTED_CAPTURE` | A rule captured as another grammar's `Match` is not just a call to that grammar's `@Start` rule |
-| `INVALID_MATCH_DECLARATION` | `Match` is not an interface, extends other types, or has members other than `val` properties |
+| `INVALID_MATCH_DECLARATION` | `Match` is not an interface, is sealed, extends other types, or has members other than `val` properties |
 | `MATCHES_IS_GENERATED` / `MATCH_ENTIRE_IS_GENERATED` | A grammar declares a function named `matches` / `matchEntire`. These names are reserved for the generated functions, including overloads |
 | `MEMOIZE_ON_NON_RULE` / `REDUNDANT_MEMOIZE` (warning) | `@Memoize` is on something that is not a rule, or on a rule of a `memoize = true` object |
 | `RULE_FROM_LIBRARY` | A rule comes from a library that was not compiled with aKord |
@@ -305,6 +335,13 @@ To load aKord:
 A `@Start` rule is called only by the generated `matches` and `matchEntire`, which the IDE's unused-declaration
 inspection cannot see. Press Alt+Enter (Option+Enter on macOS) on the warning and choose to suppress it for functions annotated with
 `io.github.amplextro.akord.Start`. This adds the annotation to the inspection's entry points.
+
+### A rule with hundreds of alternatives does not compile
+
+The matcher of a rule is one function, and each literal in it is compared character by character. A rule that lists a few
+hundred literals (`lit("…") or lit("…") or …`, such as a table of keywords or entity names) grows past what a JVM method can
+hold, and the compiler fails with `Method too large: …$match`; with more than about a thousand alternatives the compiler can
+also run out of stack. Split the list into several rules and join those with `or`.
 
 ### Diagnostics differ between an incremental build and a clean build
 

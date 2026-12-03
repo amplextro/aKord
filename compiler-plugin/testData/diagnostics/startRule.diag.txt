@@ -3,3 +3,7 @@
 /startRule.kt:12:9: error: A grammar needs exactly one rule marked with @Start, but several were found.
 
 /startRule.kt:15:9: error: A grammar needs exactly one rule marked with @Start, but several were found.
+
+/startRule.kt:20:5: error: @Start marks the entry rule of a grammar, so it can only be applied to a function in a @Grammar object.
+
+/startRule.kt:24:1: error: @Start marks the entry rule of a grammar, so it can only be applied to a function in a @Grammar object.
