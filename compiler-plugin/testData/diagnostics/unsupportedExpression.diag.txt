@@ -1,6 +1,6 @@
 /unsupportedExpression.kt:16:42: error: Only grammar DSL calls and calls to rules are allowed in a rule body.
 
-/unsupportedExpression.kt:19:29: error: Only grammar DSL calls and calls to rules are allowed in a rule body.
+/unsupportedExpression.kt:19:29: error: 'helper' returns Rule, but it is not a rule. Only a function written in a @Grammar or @Ruleset object is a rule: an inherited or delegated member, or a function outside such an object, is not.
 
 /unsupportedExpression.kt:21:34: error: Arguments of 'lit' and 'charIn' must be literals, like lit('a'), lit("ab") or charIn('0'..'9').
 

@@ -286,7 +286,7 @@ object Doc { ... }
 ```
 
 `RuntimeVisibleAnnotations` だけを残すと、ライブラリの文法が文法として認識されなくなり、使う側で
-`UNSUPPORTED_GRAMMAR_EXPRESSION` が出る。アプリ全体を圧縮する場合は、aKord のためのルールは要らない。実行時に
+`NOT_A_RULE` が出る。アプリ全体を圧縮する場合は、aKord のためのルールは要らない。実行時に
 アノテーションを読んだり、名前で探したりするものはない。
 
 ## 診断
@@ -302,6 +302,7 @@ object Doc { ... }
 | `START_OUTSIDE_GRAMMAR` | `@Grammar` / `@Ruleset` の object の外にある関数に `@Start` を付けている（object に `@Grammar` を付け忘れた場合など。`@Ruleset` の中なら `START_IN_RULESET`） |
 | `NOT_AN_OBJECT` / `GRAMMAR_AND_RULESET` | アノテーションを付けた宣言の種類がおかしい |
 | `UNSUPPORTED_GRAMMAR_EXPRESSION` | 規則の本体に、DSL と規則の呼び出し以外のものがある |
+| `NOT_A_RULE` | 規則の本体で、`Rule` を返すが規則ではない関数を呼んでいる（継承・委譲したメンバーや、`@Grammar` / `@Ruleset` の object の外にある関数） |
 | `INVALID_RULE_DECLARATION` | 規則が引数を取る、`suspend` 関数である、本体が単一の式でない、`@Start` の関数が `Rule` を返さない |
 | `NON_LITERAL_ARGUMENT` / `INVALID_REPEAT_COUNT` | `lit` / `charIn` / 回数の引数がリテラルでない、値がおかしい |
 | `EMPTY_CHAR_RANGE` | `charIn('9'..'0')` のように範囲が逆向きで、何にもマッチしない |

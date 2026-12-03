@@ -290,7 +290,7 @@ aKord's annotations are, and the compiler of the library's users reads them from
 ```
 
 With only `RuntimeVisibleAnnotations` kept, the library's grammars are no longer recognized and its users get
-`UNSUPPORTED_GRAMMAR_EXPRESSION`. An application that is shrunk as a whole needs no rules for aKord: nothing is read
+`NOT_A_RULE`. An application that is shrunk as a whole needs no rules for aKord: nothing is read
 from annotations or looked up by name at run time.
 
 ## Diagnostics
@@ -306,6 +306,7 @@ from annotations or looked up by name at run time.
 | `START_OUTSIDE_GRAMMAR` | `@Start` is on a function outside a `@Grammar` / `@Ruleset` object, such as in an object whose `@Grammar` is missing (in a `@Ruleset` it is `START_IN_RULESET`) |
 | `NOT_AN_OBJECT` / `GRAMMAR_AND_RULESET` | The annotations are on the wrong kind of declaration |
 | `UNSUPPORTED_GRAMMAR_EXPRESSION` | A rule body contains something other than the DSL and calls to rules |
+| `NOT_A_RULE` | A rule body calls a function that returns `Rule` but is not a rule: an inherited or delegated member, or a function outside a `@Grammar` / `@Ruleset` object |
 | `INVALID_RULE_DECLARATION` | A rule takes parameters, is a `suspend` function, its body is not a single expression, or a `@Start` function does not return `Rule` |
 | `NON_LITERAL_ARGUMENT` / `INVALID_REPEAT_COUNT` | An argument of `lit`, `charIn`, or a repeat count is not a literal, or has an invalid value |
 | `EMPTY_CHAR_RANGE` | A range like `charIn('9'..'0')` is reversed and matches nothing |

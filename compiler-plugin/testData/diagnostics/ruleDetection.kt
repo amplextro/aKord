@@ -56,8 +56,8 @@ object Inherits : Described, Shared by SharedImpl {
     @Start
     fun start(): Rule = lit('a') + inherited() + delegated()
 
-    fun inherited(): Rule = <!UNSUPPORTED_GRAMMAR_EXPRESSION!>describe()<!>
-    fun delegated(): Rule = <!UNSUPPORTED_GRAMMAR_EXPRESSION!>space()<!>
+    fun inherited(): Rule = <!NOT_A_RULE!>describe()<!>
+    fun delegated(): Rule = <!NOT_A_RULE!>space()<!>
 }
 
 fun inheritedFromOutside() = Inherits.describe()

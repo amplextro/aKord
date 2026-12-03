@@ -66,8 +66,12 @@ The decisions behind the spec, and the alternatives that were rejected. For usag
   apply to calls made inside the delegate
 - **Only functions written in the object are rules.** An object can still have supertypes (it may implement an ordinary interface),
   and a member it inherits or delegates can return `Rule`. Such a member is an ordinary function: it has no grammar expression in the
-  object to check or to generate a matcher from, and using it in a rule body is `UNSUPPORTED_GRAMMAR_EXPRESSION`, like any other
-  call that is not a rule. An override written in the object is a rule
+  object to check or to generate a matcher from, and using it in a rule body is an error. That error has its own diagnostic
+  (`NOT_A_RULE`, also for a function outside a `@Grammar` / `@Ruleset` object that returns `Rule`): the function looks like a rule
+  to the person who wrote it, and "only the DSL and calls to rules are allowed" does not say why it is not one. An override
+  written in the object is a rule. A call through the supertype (`val shared: Shared = Grammar; shared.part()`) resolves to the
+  supertype's member, so it is not checked as a call to a rule of the grammar, even when `part` is not `@Start`: declaring the
+  rule in a public supertype is what exposes it, and the call only builds a `Rule` value for the interpreter
 - **`@Start` outside a `@Grammar` / `@Ruleset` object is an error (`START_OUTSIDE_GRAMMAR`).** Without it, an object whose
   `@Grammar` was forgotten gets no aKord diagnostic at all; the only sign is that `matches` does not exist
 - **Narrowing is written with lookahead.** `ahead(condition) + OtherGrammar's @Start`. What follows the lookahead is the original format

@@ -16,7 +16,7 @@ object NotDsl {
     fun conditional(): Rule = lit('a') + <!UNSUPPORTED_GRAMMAR_EXPRESSION!>if (flag) lit('b') else lit('c')<!>
 
     // A function outside the grammar is not a rule, even if it returns Rule
-    fun viaHelper(): Rule = <!UNSUPPORTED_GRAMMAR_EXPRESSION!>helper()<!> or lit('v')
+    fun viaHelper(): Rule = <!NOT_A_RULE!>helper()<!> or lit('v')
 
     fun nonLiteral(): Rule = lit(<!NON_LITERAL_ARGUMENT!>text<!>) + lit("ok")
 

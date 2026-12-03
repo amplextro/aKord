@@ -260,7 +260,14 @@ internal class GrammarExtractor(private val session: FirSession, private val own
             }
             AkordNames.AHEAD -> convert(arguments.single())?.let { Lookahead(it, negated = false, source) }
             AkordNames.NOT_AHEAD -> convert(arguments.single())?.let { Lookahead(it, negated = true, source) }
-            else -> unsupported()
+            // A function that returns Rule but is neither a rule nor the DSL: an inherited or delegated member, or a function
+            // outside a @Grammar / @Ruleset object. It looks like a rule to the person who wrote it, so say why it is not
+            else -> if (symbol.returnsRule()) {
+                reporter.reportOn(expr.source, AkordErrors.NOT_A_RULE, symbol.name.asString())
+                null
+            } else {
+                unsupported()
+            }
         }
     }
 

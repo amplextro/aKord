@@ -4,6 +4,6 @@
 
 /ruleDetection.kt:35:17: error: Rule 'digit' is internal to grammar 'Detected'. Only the @Start rule of a grammar can be used from outside.
 
-/ruleDetection.kt:59:29: error: Only grammar DSL calls and calls to rules are allowed in a rule body.
+/ruleDetection.kt:59:29: error: 'describe' returns Rule, but it is not a rule. Only a function written in a @Grammar or @Ruleset object is a rule: an inherited or delegated member, or a function outside such an object, is not.
 
-/ruleDetection.kt:60:29: error: Only grammar DSL calls and calls to rules are allowed in a rule body.
+/ruleDetection.kt:60:29: error: 'space' returns Rule, but it is not a rule. Only a function written in a @Grammar or @Ruleset object is a rule: an inherited or delegated member, or a function outside such an object, is not.

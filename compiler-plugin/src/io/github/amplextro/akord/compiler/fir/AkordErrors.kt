@@ -35,6 +35,7 @@ internal object AkordErrors : CompatDiagnosticsContainer() {
     // Definition of rules
     val INVALID_RULE_DECLARATION by error1<KtElement, String>(SourceElementPositioningStrategies.DECLARATION_NAME)
     val UNSUPPORTED_GRAMMAR_EXPRESSION by error0<KtElement>()
+    val NOT_A_RULE by error1<KtElement, String>()
     val NON_LITERAL_ARGUMENT by error0<KtElement>()
     val INVALID_REPEAT_COUNT by error0<KtElement>()
     val EMPTY_CHAR_RANGE by error2<KtElement, Char, Char>()
@@ -111,6 +112,12 @@ internal object AkordErrors : CompatDiagnosticsContainer() {
             put(
                 UNSUPPORTED_GRAMMAR_EXPRESSION,
                 "Only grammar DSL calls and calls to rules are allowed in a rule body.",
+            )
+            put(
+                NOT_A_RULE,
+                "''{0}'' returns Rule, but it is not a rule. Only a function written in a @Grammar or @Ruleset object is a rule: " +
+                    "an inherited or delegated member, or a function outside such an object, is not.",
+                TO_STRING,
             )
             put(
                 NON_LITERAL_ARGUMENT,
