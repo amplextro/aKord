@@ -1,6 +1,6 @@
 # Releasing aKord
 
-Pushing a tag `v<version>` starts [the release workflow](.github/workflows/release.yml). It publishes:
+Pushing a tag `v<version>` starts [the release workflow](../.github/workflows/release.yml). It publishes:
 
 | What | Where | How many |
 |---|---|---|
@@ -22,6 +22,9 @@ environment with their secrets, which the owner has set up.
    - `gradle.properties`: set `akord.version`
    - `README.md` and `README.ja.md`: the version badge, the version in the setup example, and the Status section. First
      release only: remove the note that aKord is not published yet
+   - `COMPATIBILITY.md` and `COMPATIBILITY.ja.md`, when the release changes what is supported: first copy both files as they
+     are to `docs/compatibility/<version of the newest row>.md` and `.ja.md` (fix the relative links in the copies) and link
+     that row to them; then add a row to "aKord versions" and update the rest
    - `SECURITY.md`: "Supported versions" (first release only: it says that aKord has not been released yet)
 2. Push it and wait for CI to pass.
 3. Tag and push the tag:

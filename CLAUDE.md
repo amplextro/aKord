@@ -17,12 +17,14 @@ The name is `aKord`. The spelling follows the convention of each place: `akord` 
 |---|---|
 | `README.md` (English) | **The source of truth for the spec.** For users: the DSL, `@Grammar` / `@Ruleset`, matching, capture, memoization, other modules, the list of diagnostics |
 | `README.ja.md` | Japanese version of the README |
+| `COMPATIBILITY.md` (English), `COMPATIBILITY.ja.md` | What aKord works with (Kotlin, targets, build tools, libraries, incremental builds, shrinkers) and how each is tested |
 | `docs/architecture.md` | How it works: modules and files, the FIR and IR flow, generated code, source layout, kinds of tests and how to write them |
 | `docs/design.md` | Design decisions and rejected alternatives (imported below) |
 | `docs/compiler-notes.md` | Notes on the Kotlin compiler plugin API, the pitfalls hit so far, and what differs between Kotlin versions |
-| `RELEASING.md` | How a release is published (Maven Central, the Gradle Plugin Portal, the release workflow) |
+| `docs/releasing.md` | How a release is published (Maven Central, the Gradle Plugin Portal, the release workflow) |
 
-- When the spec changes, always update both `README.md` and `README.ja.md`. Keep the README for users; write how things work in
+- When the spec changes, always update both `README.md` and `README.ja.md`. `COMPATIBILITY.md` and `COMPATIBILITY.ja.md` are
+  kept in sync the same way. Keep the README for users; write how things work in
   `docs/architecture.md`
 - The README examples are pinned by `testData/box/readme.kt` and `testData/diagnostics/readme.kt`. Update them when the README examples change
 

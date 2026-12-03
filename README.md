@@ -87,6 +87,7 @@ To leave the flag out, set `akord.annotationsInMetadata=false` in `gradle.proper
 It works with Kotlin/JVM and Kotlin Multiplatform, on any Gradle and JDK your Kotlin version supports (Gradle 7.6.3 and later);
 the JVM runtime needs Java 8 or later. The runtime is published for JVM, JS, Wasm (`wasmJs`, `wasmWasi`),
 and Native (`linuxX64`, `linuxArm64`, `mingwX64`, `macosArm64`, `iosArm64`, `iosSimulatorArm64`).
+The details, including mixing Kotlin versions and what was tested, are in [Compatibility](COMPATIBILITY.md).
 
 ```kotlin
 // build.gradle.kts

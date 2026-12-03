@@ -75,14 +75,20 @@ interface Match {
 aKord がまだ対応していないバージョンなら、Gradle プラグインがエラーでビルドを止める。自分の責任で試すとき（新しいパッチリリースなど）は、
 `gradle.properties` に `akord.kotlinVersionCheck=false` を書く。いちばん近い古いバージョン向けのコンパイラプラグインを使う。
 
-言語バージョンが 2.4 より前の JVM のコンパイルには、Gradle プラグインがコンパイラのフラグ `-Xannotations-in-metadata` を足す
-（そこでは実験的な機能。言語バージョン 2.4 からは既定）。そのコンパイル全体のアノテーションが Kotlin のメタデータにも書かれる。
-規則が、それを呼ぶ規則に関わる形で変わったことにインクリメンタルビルドが気づくために要る
-（[トラブルシューティング](#インクリメンタルビルドとクリーンビルドで診断が違う)を参照）。フラグを足さないようにするには、`gradle.properties` に `akord.annotationsInMetadata=false` を書く。
+JVM 向けのコンパイルで言語バージョンが 2.4 より前の場合、Gradle プラグインはコンパイラのフラグ
+`-Xannotations-in-metadata` を追加する。これは、言語バージョン 2.4 から既定で有効になる機能を先に有効にするもので、
+それより前のバージョンでは実験的な機能にあたる。有効にすると、そのコンパイルで扱うすべてのアノテーションが
+Kotlin のメタデータにも書き込まれる。
+
+このフラグがないと、ある規則を書き換えた影響でそれを呼ぶ別の規則がエラーになっても、インクリメンタルビルドは
+呼び出し側をコンパイルし直さず、エラーが報告されない
+（[トラブルシューティング](#インクリメンタルビルドとクリーンビルドで診断が違う)を参照）。
+フラグを追加したくないときは、`gradle.properties` に `akord.annotationsInMetadata=false` と書く。
 
 Kotlin/JVM と Kotlin Multiplatform で使える。Gradle と JDK は、使う Kotlin が対応しているものならどれでもよい（Gradle 7.6.3 以降）。
 JVM の runtime は Java 8 以降で動く。runtime は JVM、JS、Wasm（`wasmJs`、`wasmWasi`）、
 Native（`linuxX64`、`linuxArm64`、`mingwX64`、`macosArm64`、`iosArm64`、`iosSimulatorArm64`）向けに公開する。
+Kotlin のバージョンを混ぜる場合や、何をどう確かめたかなどの詳しいことは [互換性](COMPATIBILITY.ja.md)にある。
 
 ```kotlin
 // build.gradle.kts

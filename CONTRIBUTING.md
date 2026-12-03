@@ -15,6 +15,7 @@ Thanks for your interest in aKord.
 
 - [Architecture](docs/architecture.md): modules, what the FIR and IR parts do, the generated code, and the tests
 - [Design decisions](docs/design.md): the decisions behind the spec, and the alternatives that were rejected
+- [Compatibility](COMPATIBILITY.md): what aKord works with, what has to match what, and how each is tested
 - [Compiler API notes](docs/compiler-notes.md): pitfalls of the Kotlin compiler plugin API found while building aKord,
   and what differs between Kotlin versions
 

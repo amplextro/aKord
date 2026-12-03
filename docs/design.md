@@ -48,7 +48,7 @@ The decisions behind the spec, and the alternatives that were rejected. For usag
 - **One branch (`master`), released by tags.** A maintenance branch for an older release is created only when one needs a fix
 - **The runtime and the compiler plugins go to Maven Central; the Gradle plugin only to the Gradle Plugin Portal.** The Plugin Portal is
   where Gradle looks for plugins by default, so users need no repository setup, and the plugin pulls the rest from Maven Central.
-  A release starts from a pushed tag and waits for approval before publishing (see `RELEASING.md`). The POM names the developer by
+  A release starts from a pushed tag and waits for approval before publishing (see `docs/releasing.md`). The POM names the developer by
   GitHub account only, without an email address
 - **The lazy reference `ruleRef` is an internal API.** Generated code calls it, so it is public, but `@AkordInternalApi` (opt-in required)
   keeps users from writing it. Recursion is written by just calling functions, and that should stay so

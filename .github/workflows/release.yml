@@ -1,4 +1,4 @@
-# Publishes a release when a tag v<version> is pushed. See RELEASING.md.
+# Publishes a release when a tag v<version> is pushed. See docs/releasing.md.
 #
 # The jobs that publish use the `release` environment, which holds the secrets and requires approval. They wait twice: once for
 # Maven Central (the runtime and every compiler plugin), and once more for the Gradle Plugin Portal, so the Gradle plugin is published
