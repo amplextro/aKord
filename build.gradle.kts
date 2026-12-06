@@ -16,7 +16,7 @@ for (lifecycle in listOf("build", "check", "assemble")) {
     }
 }
 
-// Publishes everything sample/ needs to build/test-repo. -Pakord.kotlinVersion selects the compiler plugin variant
+// Publishes everything sample/ needs to build/test-repo. The compiler plugin is one artifact for every Kotlin version
 tasks.register("publishToTestRepo") {
     group = "publishing"
     dependsOn(":akord-compiler-plugin:publishAllPublicationsToTestRepository")

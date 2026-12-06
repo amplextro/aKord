@@ -21,8 +21,8 @@ from that time, kept in `docs/compatibility/`.
 
 | | Supported | Notes |
 |---|---|---|
-| Kotlin compiler | every release from 2.2.0, up to 2.4.21 for aKord 0.9.0 (`akord.kotlinVersions` in `gradle.properties`) | K2 only. The compiler plugin is built and tested for each release; the Gradle plugin picks `akord-compiler-plugin:<Kotlin version>-<aKord version>` |
-| A Kotlin version not in the list | the build stops with an error | `akord.kotlinVersionCheck=false` turns it into a warning and uses the compiler plugin of the nearest older supported version, at your own risk. A version older than 2.2.0 has no such compiler plugin and is always an error |
+| Kotlin compiler | every release from 2.2.0, up to 2.4.21 for aKord 0.9.0 (`akord.kotlinVersions` in `gradle.properties`) | K2 only. One compiler plugin artifact serves all of them: it holds a build for each generation of the compiler API and picks one by the compiler it runs in. Every release is tested. (0.9.0-beta.1 had an artifact per Kotlin version instead, `<Kotlin version>-0.9.0-beta.1`, picked by the Gradle plugin) |
+| A Kotlin version not in the list | the build stops with an error | `akord.kotlinVersionCheck=false` turns it into a warning, and the compiler plugin uses its build for the nearest older supported version, at your own risk. A version older than 2.2.0 has no such build and is always an error |
 | Language version | whatever the compiler accepts | Below 2.4, on JVM and Android, the Gradle plugin adds `-Xannotations-in-metadata` (see "Incremental builds") |
 | Standard library | the one of the project | The runtime is built with Kotlin 2.2.0, so it never raises a project's standard library |
 
@@ -51,7 +51,7 @@ targets are; each target's compilation checks the same sources again in full.
 |---|---|---|
 | Gradle | 7.6.3 and later: any Gradle the project's Kotlin Gradle plugin supports | CI runs Gradle 7.6.3 on JDK 17 and the current Gradle on JDK 21. 8.14.8 checked by hand |
 | JDK running the build | any JDK the project's Kotlin and Gradle support | The published jars target Java 8 |
-| Other build tools (Maven, the command line) | not supported | Only the Gradle plugin picks the compiler plugin and its flags (`-Xannotations-in-metadata`, and `-Xcompiler-plugin-order` from Kotlin 2.3.0 so that aKord runs before the Compose compiler plugin). The compiler plugin jar can be passed by hand, but that is not tested |
+| Other build tools (Maven, the command line) | not supported | Only the Gradle plugin adds the compiler plugin and its flags (`-Xannotations-in-metadata`, and `-Xcompiler-plugin-order` from Kotlin 2.3.0 so that aKord runs before the Compose compiler plugin). The compiler plugin jar can be passed by hand, but that is not tested |
 | kapt, KSP | work | Checked by hand on Kotlin 2.2.0 with `-Xannotations-in-metadata`: kapt with Dagger, KSP with Moshi |
 | IntelliJ IDEA | K2 mode, after a registry change | See [Troubleshooting](README.md#generated-functions-are-unresolved-in-intellij-idea). Checked by hand with `sample/` on IntelliJ IDEA 2026.3: the generated functions resolve and aKord's diagnostics appear. Diagnostics that follow rules into other files of the same module were not checked in the editor; when the editor and the build disagree, the build is right |
 

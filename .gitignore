@@ -13,3 +13,5 @@ out/
 /sample/gradle/
 /sample/gradlew
 /sample/gradlew.bat
+
+.DS_Store

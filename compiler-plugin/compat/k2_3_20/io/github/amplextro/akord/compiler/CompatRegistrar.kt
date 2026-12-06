@@ -7,7 +7,7 @@ import org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrar
 
 abstract class CompatCompilerPluginRegistrar : CompilerPluginRegistrar() {
     override val pluginId: String
-        get() = BuildConfig.KOTLIN_PLUGIN_ID
+        get() = KOTLIN_PLUGIN_ID
 }
 
 abstract class CompatFirExtensionRegistrar : FirExtensionRegistrar() {

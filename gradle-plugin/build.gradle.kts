@@ -50,7 +50,7 @@ buildConfig {
 
     buildConfigField("String", "KOTLIN_PLUGIN_ID", "\"${rootProject.group}\"")
     buildConfigField("String", "AKORD_VERSION", "\"${rootProject.version}\"")
-    // A compiler plugin artifact is published for each of these Kotlin versions, as <Kotlin version>-<aKord version>
+    // The Kotlin versions the compiler plugin has a build for
     buildConfigField("String", "KOTLIN_VERSIONS", "\"${providers.gradleProperty("akord.kotlinVersions").get().replace(" ", "")}\"")
 
     val pluginProject = project(":akord-compiler-plugin")

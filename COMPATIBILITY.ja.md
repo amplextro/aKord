@@ -22,8 +22,8 @@ aKord がどの環境で動くかと、何と何のバージョンをそろえ�
 
 | | 対応 | 補足 |
 |---|---|---|
-| Kotlin コンパイラ | 2.2.0 以降のすべてのリリース。aKord 0.9.0 では 2.4.21 まで（`gradle.properties` の `akord.kotlinVersions`） | K2 のみ。コンパイラプラグインはリリースごとにビルドしてテストする。Gradle プラグインが `akord-compiler-plugin:<Kotlin のバージョン>-<aKord のバージョン>` を選ぶ |
-| 一覧にない Kotlin のバージョン | ビルドがエラーで止まる | `akord.kotlinVersionCheck=false` を指定すると警告になり、対応しているバージョンのうち一番近い古いバージョンのコンパイラプラグインを使う。動作は保証しない。2.2.0 より古いバージョンには使えるコンパイラプラグインがないので、常にエラーになる |
+| Kotlin コンパイラ | 2.2.0 以降のすべてのリリース。aKord 0.9.0 では 2.4.21 まで（`gradle.properties` の `akord.kotlinVersions`） | K2 のみ。コンパイラプラグインの artifact は 1 つで、すべてのバージョンに使う。コンパイラの API の世代ごとのビルドが中に入っていて、動いているコンパイラに合うものが使われる。テストはリリースごとに実行している。（0.9.0-beta.1 だけは、Kotlin のバージョンごとの artifact `<Kotlin のバージョン>-0.9.0-beta.1` を Gradle プラグインが選ぶ形だった） |
+| 一覧にない Kotlin のバージョン | ビルドがエラーで止まる | `akord.kotlinVersionCheck=false` を指定すると警告になり、コンパイラプラグインは、対応しているバージョンのうち一番近い古いバージョン向けのビルドを使う。動作は保証しない。2.2.0 より古いバージョンには使えるビルドがないので、常にエラーになる |
 | 言語バージョン | コンパイラが受け付けるものならどれでも | JVM と Android で 2.4 より前の場合、Gradle プラグインが `-Xannotations-in-metadata` を追加する（「インクリメンタルビルド」を参照） |
 | 標準ライブラリ | プロジェクトのものをそのまま使う | runtime は Kotlin 2.2.0 でビルドしているので、プロジェクトの標準ライブラリのバージョンを引き上げない |
 
@@ -53,7 +53,7 @@ Kotlin Multiplatform のプロジェクトでは、共有ソースセットの�
 |---|---|---|
 | Gradle | 7.6.3 以降で、プロジェクトの Kotlin Gradle プラグインが対応しているもの | CI では、Gradle 7.6.3 を JDK 17 で、現行の Gradle を JDK 21 で実行している。8.14.8 は手動で確認 |
 | ビルドを実行する JDK | プロジェクトの Kotlin と Gradle が対応しているもの | 公開する jar は Java 8 向け |
-| Gradle 以外（Maven、コマンドライン） | 対応していない | コンパイラプラグインのバージョンとフラグを選ぶのは Gradle プラグインだけ（フラグは `-Xannotations-in-metadata` と、Kotlin 2.3.0 以降で aKord を Compose のコンパイラプラグインより先に実行させる `-Xcompiler-plugin-order`）。コンパイラプラグインの jar を自分で渡すことはできるが、動作は確認していない |
+| Gradle 以外（Maven、コマンドライン） | 対応していない | コンパイラプラグインとフラグを追加するのは Gradle プラグインだけ（フラグは `-Xannotations-in-metadata` と、Kotlin 2.3.0 以降で aKord を Compose のコンパイラプラグインより先に実行させる `-Xcompiler-plugin-order`）。コンパイラプラグインの jar を自分で渡すことはできるが、動作は確認していない |
 | kapt、KSP | 使える | Kotlin 2.2.0 に `-Xannotations-in-metadata` を付けた状態で手動で確認（kapt は Dagger、KSP は Moshi） |
 | IntelliJ IDEA | K2 モード。Registry の設定を変える必要がある | [トラブルシューティング](README.ja.md#intellij-idea-で生成された関数が解決されない)を参照。IntelliJ IDEA 2026.3 で `sample/` を開いて手動で確認した（生成された関数が解決され、aKord の診断が表示される）。同じモジュールの別のファイルにある規則をたどる診断は、エディタ上では確認していない。エディタの表示とビルドの結果が違うときは、ビルドの結果が正しい |
 

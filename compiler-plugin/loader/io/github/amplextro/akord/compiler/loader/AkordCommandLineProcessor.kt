@@ -1,10 +1,12 @@
-package io.github.amplextro.akord.compiler
+package io.github.amplextro.akord.compiler.loader
 
+import io.github.amplextro.akord.compiler.BuildConfig
 import org.jetbrains.kotlin.compiler.plugin.AbstractCliOption
 import org.jetbrains.kotlin.compiler.plugin.CliOption
 import org.jetbrains.kotlin.compiler.plugin.CommandLineProcessor
 import org.jetbrains.kotlin.config.CompilerConfiguration
 
+/** The plugin has no options, so this is the same for every Kotlin version and needs no implementation behind it. */
 @Suppress("unused") // The compiler instantiates this via reflection
 class AkordCommandLineProcessor : CommandLineProcessor {
     override val pluginId: String

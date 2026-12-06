@@ -8,8 +8,8 @@ How aKord works inside. For usage, see the [README](../README.md); for the reaso
 | Module | Contents |
 |---|---|
 | `runtime` | Annotations (`@Grammar` `@Ruleset` `@Start` `@Memoize`), the DSL (`Rule` and functions such as `lit`), the interpreter for `Rule` values, and the API used only by generated code. A separate Gradle build, built with the oldest supported Kotlin |
-| `compiler-plugin` | The compiler plugin itself (K2 / FIR and IR). Built once per supported Kotlin version |
-| `gradle-plugin` | Applies the plugin from Gradle: picks the compiler plugin for the project's Kotlin version and adds the runtime as a dependency |
+| `compiler-plugin` | The compiler plugin itself (K2 / FIR and IR). One jar that holds a build for each generation of the compiler API, and a loader that picks one |
+| `gradle-plugin` | Applies the plugin from Gradle: checks the project's Kotlin version, adds the compiler plugin and the runtime, and the compiler flags aKord needs |
 | `sample` | A project that uses the published artifacts the way users do (a library module and an app module). Integration test |
 
 ### Files
@@ -48,6 +48,7 @@ compiler-plugin/
       LazyRuleCallTransformer.kt Rule calls inside rule bodies → ruleRef { ... }
       RuleFunctions.kt           Which IR functions are rules (the same condition as in FIR), and reading a rule body
   compat/<first version>/      Code for the compiler API that differs between Kotlin versions (see "Kotlin versions" below)
+  loader/                      The entry point the compiler sees, the same for every Kotlin version: picks and loads a generation
   testData/                    Test data (see below)
   test/                        Unit tests written by hand (the generated test classes go to build/test-gen)
   test-fixtures/               Test infrastructure
@@ -186,21 +187,30 @@ When a `$match` is not found (compiled with another version of aKord), only that
 `akord.kotlinVersions` in `gradle.properties` lists the supported Kotlin versions; the last is the primary version, the Kotlin the root
 build itself uses (`gradle/libs.versions.toml`).
 
-- **compiler-plugin** is built for one version at a time: `-Pakord.kotlinVersion=2.2.0` (the default is the primary version). That
-  switches the `kotlin-compiler` it compiles against, the test infrastructure and the stdlib given to the compiler under test, and the
-  `compat/` directory. The published version is `<Kotlin version>-<aKord version>`
-- **compat directories** are named after the first Kotlin version they apply to (`k2_3_20` = 2.3.20 up to the next directory).
-  `build.gradle.kts` picks the one with the greatest version not above the target. Common code calls `Compat…` declarations
+- **compat directories** are named after the first Kotlin version they apply to (`k2_3_20` = 2.3.20 up to the next directory):
+  one per generation of the compiler API. Common code calls `Compat…` declarations
   (`CompatNamedFunction`, `SymbolFinder`, `compatAnnotation`, `CompatFirExtensionRegistrar`, …). What differs is listed in
   [compiler-notes.md](compiler-notes.md#differences-between-kotlin-versions)
-- **gradle-plugin** reads the project's Kotlin version from the Kotlin Gradle plugin and asks for the compiler plugin artifact of that
-  version. The list of versions is compiled into it (`BuildConfig.KOTLIN_VERSIONS`). It also adds two compiler flags where they
+- **compiler-plugin** is one jar. Each generation is a source set of its own (`src/` plus its `compat/` directory), compiled against
+  the first Kotlin version it serves, and the jar holds their classes under `META-INF/akord/<generation>/`, where they are not on
+  the class path. The main source set is `loader/`: `AkordPluginLoader` is the registrar the compiler finds. It reads the
+  compiler's version (`KotlinCompilerVersion`), picks the generation with the greatest first version not above it
+  (`Generations.kt`; the list comes from `META-INF/akord/generations`, which the build writes from the `compat/` directories), and
+  loads that generation's registrar with `GenerationClassLoader`, a child of the jar's own class loader. The loader may use only
+  what is the same in every supported compiler, and is compiled against the oldest
+- **The plugin tests** run on one version at a time: `-Pakord.kotlinVersion=2.2.0` (the default is the primary version). That
+  switches the test infrastructure, the stdlib given to the compiler under test, and which generation's classes are tested. The
+  tests register that generation's plugin directly, without the loader, so the later versions of a generation run classes that
+  were compiled against its first version
+- **gradle-plugin** reads the project's Kotlin version from the Kotlin Gradle plugin and stops the build if aKord does not support
+  it. The list of versions is compiled into it (`BuildConfig.KOTLIN_VERSIONS`). It also adds two compiler flags where they
   are needed: `-Xcompiler-plugin-order` (from Kotlin 2.3.0) and `-Xannotations-in-metadata` (JVM and Android, language version below 2.4; see
   "Incremental builds")
 - **runtime** is built with the oldest version, so that every supported compiler can read it and it never raises a project's stdlib
 
 To support a new Kotlin version: add it to `akord.kotlinVersions` (and bump `kotlin` in `gradle/libs.versions.toml` if it becomes the
-primary version), run the plugin tests with `-Pakord.kotlinVersion=<version>`, and add a `compat/` directory if the API changed.
+primary version), run the plugin tests with `-Pakord.kotlinVersion=<version>`, and add a `compat/` directory if the API changed
+(and the new generation to `GenerationsTest`).
 When the primary version changes, regenerate the dumps and `.diag.txt` with `-PupdateTestData` (they are pinned to the primary
 version) and check the diff by eye.
 
@@ -214,7 +224,7 @@ version) and check the diff by eye.
 ./gradlew :akord-runtime:jvmTest                        # runtime tests (JVM)
 ./gradlew :akord-runtime:allTests                       # runtime tests (every target this host can run)
 ./gradlew :akord-runtime:updateLegacyAbi                # update the runtime's public API dump (runtime/api/)
-./gradlew publishToTestRepo && ./gradlew -p sample build  # integration test (add -Pakord.kotlinVersion=… to both for another version)
+./gradlew publishToTestRepo && ./gradlew -p sample build  # integration test (add -Pakord.kotlinVersion=… to the second for another version)
 ./gradlew :akord-compiler-plugin:test -PupdateTestData  # overwrite expected output with the actual output
 ```
 
@@ -259,7 +269,8 @@ CI (`.github/workflows/build.yml`) runs on Linux (ubuntu-latest) with JDK 21, ex
 - `runtime (every target, on macOS)`: builds every target of the runtime and puts together its publications, which is what the
   release does before it uploads
 - `compiler-plugin (Kotlin …)`: the plugin tests on each of the other supported versions
-- `sample (Kotlin …)`: `publishToTestRepo` and the sample build, on the oldest and the primary version
+- `sample (Kotlin …)`: `publishToTestRepo` and the sample build, on every supported version. This is where the compiler plugin
+  jar is used the way users get it, through its loader
 - `sample (…, Gradle 7.6.3, JDK 17)`: the sample on the oldest Gradle the Kotlin Gradle plugin supports, with the oldest Kotlin
 
 Runtime tests run on the targets that run on Linux (jvm, js, wasmJs, wasmWasi, linuxX64). linuxArm64 and mingwX64 are only

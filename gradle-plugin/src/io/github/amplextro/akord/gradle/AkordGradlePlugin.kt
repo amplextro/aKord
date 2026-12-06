@@ -13,39 +13,37 @@ import org.jetbrains.kotlin.gradle.plugin.SubpluginOption
 
 @Suppress("unused") // Gradle instantiates it via reflection
 class AkordGradlePlugin : KotlinCompilerPluginSupportPlugin {
-    /** The Kotlin version whose compiler plugin artifact is used. Set when the Kotlin plugin is applied to the project. */
-    private var compilerPluginKotlinVersion: String? = null
-
     /** The project's Kotlin version. Set when the Kotlin plugin is applied to the project. */
     private var projectKotlinVersion: String? = null
 
     // Nothing to configure yet, so no `akord { }` extension
     override fun apply(target: Project) {
-        // The compiler plugin API is not stable, so a compiler plugin is built for each supported Kotlin version, and one built for
-        // another version can break in unpredictable ways. Pick the one for the project's Kotlin version, or stop with a clear
-        // message. `akord.kotlinVersionCheck=false` lets users try an unsupported version (such as a new patch release) at their
-        // own risk, with the compiler plugin of the nearest older supported version
+        // The compiler plugin API is not stable. The compiler plugin jar holds a build for each supported Kotlin version and picks
+        // one by the compiler it runs in, and with a version it was not built for it can break in unpredictable ways. So stop
+        // with a clear message instead. `akord.kotlinVersionCheck=false` lets users try an unsupported version (such as a new patch
+        // release) at their own risk: the compiler plugin then uses its build for the nearest older supported version
         val check = target.providers.gradleProperty(VERSION_CHECK_PROPERTY).orNull != "false"
         target.plugins.withType(KotlinBasePlugin::class.java).configureEach { kotlin ->
             projectKotlinVersion = kotlin.pluginVersion
-            compilerPluginKotlinVersion = selectKotlinVersion(kotlin.pluginVersion, check, target)
+            checkKotlinVersion(kotlin.pluginVersion, check, target)
         }
     }
 
-    private fun selectKotlinVersion(projectVersion: String, check: Boolean, project: Project): String {
-        if (projectVersion in SUPPORTED_KOTLIN_VERSIONS) return projectVersion
+    private fun checkKotlinVersion(projectVersion: String, check: Boolean, project: Project) {
+        if (projectVersion in SUPPORTED_KOTLIN_VERSIONS) return
         val supported = "aKord ${BuildConfig.AKORD_VERSION} supports Kotlin ${SUPPORTED_KOTLIN_VERSIONS.joinToString()}"
-        val nearest = SUPPORTED_KOTLIN_VERSIONS.lastOrNull { compareVersions(it, projectVersion) < 0 }
-        if (check || nearest == null) {
-            val hint = if (nearest == null) "" else
-                " To try anyway with the compiler plugin for Kotlin $nearest, set $VERSION_CHECK_PROPERTY=false in gradle.properties."
+        // Which build the compiler plugin then uses is its own choice (by the compiler's version), so no version is named here
+        val tooOld = compareVersions(projectVersion, SUPPORTED_KOTLIN_VERSIONS.first()) < 0
+        if (check || tooOld) {
+            val hint = if (tooOld) "" else
+                " To try anyway, with what the compiler plugin has for the nearest older Kotlin version, set " +
+                    "$VERSION_CHECK_PROPERTY=false in gradle.properties."
             throw GradleException("$supported, but this project uses Kotlin $projectVersion.$hint")
         }
         project.logger.warn(
             "w: $supported, but this project uses Kotlin $projectVersion. $VERSION_CHECK_PROPERTY=false is set, so the build " +
-                "continues with the compiler plugin for Kotlin $nearest, but it may fail or misbehave."
+                "continues with what the compiler plugin has for the nearest older Kotlin version, but it may fail or misbehave."
         )
-        return nearest
     }
 
     override fun isApplicable(kotlinCompilation: KotlinCompilation<*>): Boolean = true
@@ -55,8 +53,7 @@ class AkordGradlePlugin : KotlinCompilerPluginSupportPlugin {
     override fun getPluginArtifact(): SubpluginArtifact = SubpluginArtifact(
         groupId = BuildConfig.KOTLIN_PLUGIN_GROUP,
         artifactId = BuildConfig.KOTLIN_PLUGIN_NAME,
-        // The Kotlin plugin asks for the artifact only after it has been applied, so the version is known by then
-        version = "${checkNotNull(compilerPluginKotlinVersion) { "The Kotlin plugin has not been applied" }}-${BuildConfig.AKORD_VERSION}",
+        version = BuildConfig.AKORD_VERSION,
     )
 
     override fun applyToCompilation(
@@ -115,8 +112,8 @@ class AkordGradlePlugin : KotlinCompilerPluginSupportPlugin {
         val SUPPORTED_KOTLIN_VERSIONS: List<String> = BuildConfig.KOTLIN_VERSIONS.split(",")
 
         /**
-         * Compares release versions like 2.2.20. Pre-release suffixes are dropped, so 2.4.20-RC compares equal to 2.4.20; as it is not
-         * in the supported list itself, it falls back to the version before (2.4.10).
+         * Compares release versions like 2.2.20. Pre-release suffixes are dropped, so 2.4.20-RC compares equal to 2.4.20 (it is
+         * still not in the supported list itself).
          */
         fun compareVersions(a: String, b: String): Int {
             fun parts(version: String) = version.substringBefore('-').split(".").map { it.toIntOrNull() ?: 0 }

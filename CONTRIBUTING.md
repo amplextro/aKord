@@ -20,8 +20,9 @@ Thanks for your interest in aKord.
   and what differs between Kotlin versions
 
 aKord supports every Kotlin release from 2.2.0 on (`akord.kotlinVersions` in `gradle.properties`); the last one is the primary version
-this build uses. The compiler plugin is built and tested for each, and API that differs between versions goes into
-`compiler-plugin/compat/` (see [Kotlin versions](docs/architecture.md#kotlin-versions)). The compiler plugin API is not stable, so
+this build uses. The compiler plugin is tested on each, and API that differs between versions goes into
+`compiler-plugin/compat/` (see [Kotlin versions](docs/architecture.md#kotlin-versions)). `compiler-plugin/loader/` is loaded by every
+supported compiler, so it may use only what is the same in all of them. The compiler plugin API is not stable, so
 check the APIs you use against the compiler jar (see [Compiler API notes](docs/compiler-notes.md)) rather than examples for other
 Kotlin versions, and run the plugin tests on the oldest version too.
 

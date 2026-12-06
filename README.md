@@ -77,10 +77,10 @@ interface Match {
 > aKord is in beta. Until 1.0, the DSL, the diagnostics and binary compatibility can change between releases: a library compiled
 > with aKord may have to be compiled again after aKord is updated.
 
-aKord supports **Kotlin 2.2.0 and later** (every release up to 2.4.21 for aKord 0.9.0). Compiler plugin APIs are not stable, so a
-compiler plugin is built for each Kotlin version, and the Gradle plugin picks the one for your project. With a Kotlin version aKord
+aKord supports **Kotlin 2.2.0 and later** (every release up to 2.4.21 for aKord 0.9.0). Compiler plugin APIs are not stable, so the
+compiler plugin holds a build for each of them and uses the one for the compiler of your project. With a Kotlin version aKord
 does not support yet, the Gradle plugin stops the build with an error. To try it anyway (such as a new patch release) at your own
-risk, set `akord.kotlinVersionCheck=false` in `gradle.properties`; the compiler plugin for the nearest older version is used.
+risk, set `akord.kotlinVersionCheck=false` in `gradle.properties`; the build for the nearest older version is used.
 
 For JVM and Android compilations with a language version below 2.4, the Gradle plugin adds the compiler flag `-Xannotations-in-metadata`
 (experimental there; the default from language version 2.4). It writes the annotations of the whole compilation into the Kotlin

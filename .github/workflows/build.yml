@@ -60,14 +60,16 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       versions: ${{ steps.versions.outputs.versions }}
-      sample: ${{ steps.versions.outputs.sample }}
+      all: ${{ steps.versions.outputs.all }}
+      oldest: ${{ steps.versions.outputs.oldest }}
     steps:
       - uses: actions/checkout@v7
       - id: versions
         run: |
           all=$(sed -n 's/^akord.kotlinVersions=//p' gradle.properties | jq -Rc 'split(",")')
           echo "versions=$(echo "$all" | jq -c '.[:-1]')" >> "$GITHUB_OUTPUT"
-          echo "sample=$(echo "$all" | jq -c '[first, last]')" >> "$GITHUB_OUTPUT"
+          echo "all=$all" >> "$GITHUB_OUTPUT"
+          echo "oldest=$(echo "$all" | jq -r 'first')" >> "$GITHUB_OUTPUT"
 
   compiler-plugin:
     name: compiler-plugin (Kotlin ${{ matrix.kotlin }})
@@ -94,8 +96,9 @@ jobs:
           path: '**/build/test-results/**/TEST-*.xml'
           retention-days: 1
 
-  # sample/ uses the published artifacts the way users do (through the Gradle plugin, with a library module), on the oldest and the
-  # primary version. This catches problems the plugin tests cannot see, such as the runtime raising the project's stdlib version
+  # sample/ uses the published artifacts the way users do (through the Gradle plugin, with a library module), on every supported
+  # version. This catches problems the plugin tests cannot see: the compiler plugin jar picking the wrong build for a compiler
+  # (the plugin tests register the plugin directly), or the runtime raising the project's stdlib version
   sample:
     name: sample (Kotlin ${{ matrix.kotlin }})
     needs: kotlin-versions
@@ -103,7 +106,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kotlin: ${{ fromJSON(needs.kotlin-versions.outputs.sample) }}
+        kotlin: ${{ fromJSON(needs.kotlin-versions.outputs.all) }}
 
     steps:
       - uses: actions/checkout@v7
@@ -112,7 +115,7 @@ jobs:
           distribution: 'zulu'
           java-version: 21
       - uses: gradle/actions/setup-gradle@v5
-      - run: ./gradlew publishToTestRepo -Pakord.kotlinVersion=${{ matrix.kotlin }}
+      - run: ./gradlew publishToTestRepo
       - run: ./gradlew -p sample build --continue -Pakord.kotlinVersion=${{ matrix.kotlin }}
 
       - uses: actions/upload-artifact@v7
@@ -125,7 +128,7 @@ jobs:
   # The oldest setup users can have: the oldest Gradle the Kotlin Gradle plugin supports, on JDK 17, with the oldest supported Kotlin.
   # Older Gradle compiles build scripts with an older Kotlin, which cannot read every class file a newer Kotlin writes
   sample-oldest-gradle:
-    name: sample (Kotlin ${{ fromJSON(needs.kotlin-versions.outputs.sample)[0] }}, Gradle 7.6.3, JDK 17)
+    name: sample (Kotlin ${{ needs.kotlin-versions.outputs.oldest }}, Gradle 7.6.3, JDK 17)
     needs: kotlin-versions
     runs-on: ubuntu-latest
 
@@ -141,8 +144,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: 7.6.3
-      - run: ./gradlew publishToTestRepo -Pakord.kotlinVersion=${{ fromJSON(needs.kotlin-versions.outputs.sample)[0] }}
-      - run: gradle -p sample build --continue -Pakord.kotlinVersion=${{ fromJSON(needs.kotlin-versions.outputs.sample)[0] }}
+      - run: ./gradlew publishToTestRepo
+      - run: gradle -p sample build --continue -Pakord.kotlinVersion=${{ needs.kotlin-versions.outputs.oldest }}
         env:
           JAVA_HOME: ${{ env.JAVA_HOME_17_X64 }}
 

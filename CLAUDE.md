@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A Kotlin compiler plugin (K2 / FIR and IR) that lets you write recursive PEG-style grammars as Kotlin functions, detects mistakes in
 them at compile time, and generates matching code. Supports every Kotlin release from **2.2.0** on (`akord.kotlinVersions` in
-`gradle.properties`, the last is the primary version); the compiler plugin is built per Kotlin version.
+`gradle.properties`, the last is the primary version); the compiler plugin is one jar that holds a build per generation of the compiler API.
 
 The name is `aKord`. The spelling follows the convention of each place: `akord` for packages and project names (the package is
 `io.github.amplextro.akord`), `Akord…` for class names.
@@ -58,6 +58,8 @@ The name is `aKord`. The spelling follows the convention of each place: `akord` 
 - **The compiler API differs between supported Kotlin versions.** Code that differs goes into `compiler-plugin/compat/<first version>/`
   for every API generation; common code calls only the `Compat…` declarations. Run the plugin tests with
   `-Pakord.kotlinVersion=` the oldest version as well, and add what differs to the table in `docs/compiler-notes.md`
+- **`compiler-plugin/loader/` is loaded by every supported compiler.** It may use only what is the same in all of them (check with
+  `javap` in the oldest and the newest), and a new `compat/` directory also goes into `GenerationsTest`
 - **Confirm anything that affects the spec or the API with the user before implementing it.** Add decisions to `docs/design.md`
 - Keep `grammar/` independent of both FIR and IR (the same analysis is used from the FIR checkers and from IR)
 - When the runtime's public API (including `@AkordInternalApi`) changes, `checkLegacyAbi` (part of `build`) fails.

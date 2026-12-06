@@ -3,7 +3,7 @@
 //
 //     ./gradlew publishToTestRepo && ./gradlew -p sample build
 //
-// -Pakord.kotlinVersion=2.2.0 (on both commands) uses another supported Kotlin version. The default is the primary version
+// -Pakord.kotlinVersion=2.2.0 (on the second command) uses another supported Kotlin version. The default is the primary version
 // (the last of akord.kotlinVersions in ../gradle.properties)
 pluginManagement {
     val rootProperties = java.util.Properties().apply { file("../gradle.properties").inputStream().use(::load) }

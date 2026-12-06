@@ -1,1 +1,1 @@
-io.github.amplextro.akord.compiler.AkordCompilerPluginRegistrar
+io.github.amplextro.akord.compiler.loader.AkordPluginLoader

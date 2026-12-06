@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The compiler plugin is one artifact for every Kotlin version, `akord-compiler-plugin:<aKord version>`, instead of one per
+  Kotlin version (`<Kotlin version>-<aKord version>`). It holds a build for each generation of the compiler API and picks one by
+  the compiler it runs in. Projects that apply the Gradle plugin need no change
+
 ## [0.9.0-beta.1] - 2026-12-04
 
 The first release. A beta: the DSL, the diagnostics and binary compatibility can still change before 1.0.

@@ -154,10 +154,23 @@ versions; check the real thing before using it.
 
 ## Differences between Kotlin versions
 
-The compiler plugin is compiled once per supported Kotlin version (`-Pakord.kotlinVersion`), with this build's own Kotlin but against
-the target version's compiler. The code that differs lives in `compiler-plugin/compat/<first version>/` (and
-`compat-test-fixtures/` for the tests); `compiler-plugin/build.gradle.kts` picks the directory with the greatest version not above the
-target. Common code calls the `Compat…` declarations and never the API that differs.
+The compiler plugin is compiled once per generation of the compiler API, with this build's own Kotlin but against the first Kotlin
+version of the generation. The code that differs lives in `compiler-plugin/compat/<first version>/` (and `compat-test-fixtures/`
+for the tests); a version uses the directory with the greatest version not above it. Common code calls the `Compat…` declarations
+and never the API that differs. The jar holds every generation, and a loader picks one by the compiler it runs in
+(see [Architecture](architecture.md#kotlin-versions)).
+
+What the loader relies on, checked with `javap` in 2.2.0, 2.3.0 and 2.4.21:
+
+- `CompilerPluginRegistrar` has the same `registerExtensions(ExtensionStorage, CompilerConfiguration)` and `getSupportsK2()`.
+  `getPluginId()` is abstract from 2.3.0 and does not exist before, so the loader declares `pluginId` without `override`
+  (it is compiled against 2.2.0) and the newer compilers find it as the implementation
+- `CommandLineProcessor` keeps `getPluginId`, `getPluginOptions` and `processOption(AbstractCliOption, …)`.
+  `processOption(CliOption, …)` is gone in 2.4
+- `KotlinCompilerVersion.VERSION` is a `static final String` but not a compile-time constant, so it is read from the running
+  compiler and not copied into the loader. The loader calls `getVersion()` to be sure
+- The services files (`META-INF/services/…`) name the loader. A generation's classes are under `META-INF/akord/<generation>/`
+  with their normal names, so a class loader that finds them only there keeps the generations apart without renaming packages
 
 - The API changes in x.y.0 and x.y.20 releases, not in bugfix releases (x.y.10, x.y.21). Even so, every supported version is built and
   tested: do not assume a release keeps the API of the one before

@@ -21,18 +21,26 @@ The decisions behind the spec, and the alternatives that were rejected. For usag
 - **Annotations use BINARY retention.** The plugin only reads metadata, and there is no reason to expose them to reflection.
   Widening BINARY to RUNTIME later breaks nothing; narrowing does
 - **The Gradle plugin has no configuration block (`akord { }`).** There is nothing to configure yet. Adding one later breaks nothing
-- **Each aKord release supports every Kotlin release from 2.2.0 on (`akord.kotlinVersions` in `gradle.properties`), with a compiler
-  plugin built for each.** The compiler plugin API changes between Kotlin releases, including between x.y.0 and x.y.20, so one jar
-  cannot serve them all. Each Kotlin version gets its own compiler plugin artifact, `akord-compiler-plugin:<Kotlin version>-<aKord
-  version>`, and the Gradle plugin picks the one matching the project. An exact match per version: so far the API changed only in
-  x.y.0 and x.y.20 releases, but nothing promises that, so every release is built and tested on its own. The differences live in `compiler-plugin/compat/<first version>/`, one directory per API
-  generation. Rejected: one Kotlin version per aKord release (projects and libraries on an older Kotlin could not use the current
-  aKord); one jar that picks an implementation at runtime by the compiler version (works too, but a mistake in the version dispatch
-  breaks silently, and every variant ships in every jar)
+- **Each aKord release supports every Kotlin release from 2.2.0 on (`akord.kotlinVersions` in `gradle.properties`).** The compiler
+  plugin API changes between Kotlin releases, including between x.y.0 and x.y.20, so the same classes cannot serve them all. The
+  plugin is compiled once per API generation; the differences live in `compiler-plugin/compat/<first version>/`, one directory per
+  generation. So far the API changed only in x.y.0 and x.y.20 releases, but nothing promises that, so every release is tested on
+  its own. Rejected: one Kotlin version per aKord release (projects and libraries on an older Kotlin could not use the current aKord)
+- **The compiler plugin is one artifact for every Kotlin version, and picks its build when it is loaded.** The jar holds the plugin
+  of every generation next to each other, off the class path, and a small loader that looks at the version of the compiler it runs
+  in and loads the matching one with a class loader of its own. The first release (0.9.0-beta.1) published an artifact per Kotlin
+  version instead, `akord-compiler-plugin:<Kotlin version>-<aKord version>`, picked by the Gradle plugin. That was simpler, and a
+  wrong pick was impossible, but Maven Central limits how many releases and files an organization publishes a month: twelve
+  artifacts were thirteen releases for one aKord release, above the limit at once, and the number grows with every Kotlin release.
+  One artifact stays the same size in files however many Kotlin versions are supported. What the old form guarded against is now
+  checked instead: the loader's choice has a unit test that lists every supported version, the plugin tests run the classes of a
+  generation on every Kotlin version it serves (they are compiled against the first), and the sample is built through the real jar
+  on every supported version. Rejected: one artifact per generation (half the files, but still growing); relocating each
+  generation into its own package (a bytecode rewrite in the build, for what a class loader does at run time)
 - **Unsupported Kotlin versions stop the build.** A compiler plugin built for another version breaks in unpredictable ways, so the
-  Gradle plugin reports the supported versions instead. `akord.kotlinVersionCheck=false` turns the error into a warning and uses the
-  compiler plugin of the nearest older supported version, so users can try a new patch release before aKord supports it.
-  A version older than the oldest supported one has no such compiler plugin and stays an error
+  Gradle plugin reports the supported versions instead. `akord.kotlinVersionCheck=false` turns the error into a warning, and the
+  compiler plugin uses its build for the nearest older supported version, so users can try a new patch release before aKord
+  supports it. A version older than the oldest supported one has no such build and stays an error
 - **The runtime is built with the oldest supported Kotlin.** A compiler reads metadata and klibs at most one version newer than itself,
   and the runtime's stdlib dependency becomes the project's stdlib version. A runtime built with newer Kotlin (even with a lower
   `languageVersion`) breaks projects on older Kotlin, and for klib targets there is no option to build for an older compiler. So the
